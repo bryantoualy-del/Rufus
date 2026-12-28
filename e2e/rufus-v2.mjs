@@ -99,6 +99,7 @@ try{
   await tap('[data-combat-save=DEX]');
   await $('#rpgPlayerSavePopup [data-save-manual]').fill('11');
   await tap('#rpgPlayerSavePopup [data-save-roll]');
+  await page.getByRole('button',{name:'Conserver le jet',exact:true}).click();
   await page.waitForFunction(()=>window.RPGPlayerSaves.lastLocal?.total===18);
   assert.match(await $('.rpg-native-dialog p').innerText(),/JdS DEX.*18/);
   await tap('.rpg-native-dialog [data-dialog-accept]');
