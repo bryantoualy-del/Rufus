@@ -9,7 +9,7 @@ const server=createServer(async(req,res)=>{try{
  if(!serving){res.writeHead(503);res.end();return;}
  const u=new URL(req.url,'http://localhost'),file=resolve(root,'.'+u.pathname.replace(/\/$/,'/index.html'));
  if(!file.startsWith(root+'/'))throw Error('Path outside repo');
- const data=await readFile(file);res.setHeader('Content-Type',({'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'})[extname(file)]||'application/octet-stream');res.end(data);
+ const data=await readFile(file);res.setHeader('Content-Type',({'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'})[extname(file)]||'application/octet-stream');res.end(data);
 }catch{res.writeHead(404).end()}});
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 const base='http://127.0.0.1:'+server.address().port;
@@ -51,20 +51,57 @@ try{
   const undo=()=>page.evaluate(()=>window.__CompanionBridge.commands.undo());
 
   const loadedIcons=()=>page.evaluate(()=>{
-    const icons=[...document.querySelectorAll('.rufus-weapon-icon, #ammoOptions img')];
-    return icons.length===9&&icons.every(icon=>icon.complete&&icon.naturalWidth>0&&icon.src.endsWith('.png'));
+    const icons=[...document.querySelectorAll('.cockpit-weapon img, #ammoOptions img')];
+    return icons.length===9&&icons.every(icon=>icon.complete&&icon.naturalWidth>0&&/\.(webp|png)$/.test(icon.src));
   });
-  await page.waitForFunction(()=>[...document.querySelectorAll('.rufus-weapon-icon, #ammoOptions img')]
+  assert.equal(await $('[data-weapon-card=bow]').isDisabled(),true);
+  assert.equal(await $('#cockpitAmmo').isHidden(),true);
+  for(const key of ['hexen','psychic','veille','crossbow']){
+    await tap('[data-weapon-card='+key+']');
+    assert.equal(await $('[data-weapon-card='+key+']').getAttribute('aria-pressed'),'true');
+    assert.equal((await state()).economy.action,true);
+    assert.equal((await state()).pending,null);
+  }
+  await page.waitForFunction(()=>[...document.querySelectorAll('.cockpit-weapon img, #ammoOptions img')]
     .every(icon=>icon.complete&&icon.naturalWidth>0));
   assert.equal(await loadedIcons(),true);
   assert.equal(await stock('bolt'),20);
   assert.equal(await stock('fire'),0);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),1180);
-  assert.equal(await page.evaluate(()=>document.querySelector('.rufus-quick').getBoundingClientRect().bottom<=innerHeight),true);
-  await page.evaluate(()=>scrollTo(0,320));
-  assert.equal(await page.evaluate(()=>document.querySelector('.top').getBoundingClientRect().top),0);
-  assert.ok(await page.evaluate(()=>document.querySelector('#cc-turnbar-standard').getBoundingClientRect().top>=document.querySelector('.top').getBoundingClientRect().bottom));
-  await page.evaluate(()=>scrollTo(0,0));
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight),820);
+  assert.ok(await page.evaluate(()=>document.querySelector('#ammoShoot').getBoundingClientRect().bottom<=innerHeight));
+  await tap('[data-weapon-card=hexen]');
+  await tap('[data-hex-step="-1"]');
+  assert.equal((await state()).hexCharges,4);
+  assert.equal((await state()).economy.action,true);
+  await tap('[data-hex-step="1"]');
+  await $('#cockpitActiveWeapon').getByRole('button',{name:'Image miroir · 2'}).click();
+  assert.equal((await state()).hexCharges,3);
+  assert.equal((await state()).economy.action,false);
+  await undo();
+  assert.equal((await state()).hexCharges,5);
+  assert.equal((await state()).economy.action,true);
+  await tap('[data-native-control="#hexDawnBtn"]');
+  assert.equal((await state()).hexCharges,5);
+  await tap('[data-weapon-card=veille]');
+  assert.equal(await $('[data-attack=kori]').isDisabled(),true);
+  await manual(12);
+  await tap('[data-miss]');
+  await result();
+  await closeResult();
+  assert.equal(await $('[data-attack=kori]').isEnabled(),true);
+  await manual(12,'[data-attack=kori]');
+  assert.equal((await state()).economy.bonus,false);
+  await tap('[data-cancel-attack]');
+  assert.equal((await state()).economy.bonus,true);
+  await undo();
+  await tap('#cockpitDesktopSaves');
+  assert.equal(await $('[data-combat-save=DEX]').isVisible(),true);
+  await tap('[data-cockpit-close]');
+  await tap('[data-weapon-card=crossbow]');
+  await tap('[data-projectile=fire]');
+  assert.equal(await $('#ammoShoot').isDisabled(),true);
+  await tap('[data-projectile=bolt]');
 
   await manual(12);
   assert.equal(await stock('bolt'),19);
@@ -130,23 +167,75 @@ try{
   await undo();
   assert.equal(await stock('fire'),2);
 
-  await tap('[data-cond=allyAdjacent]');
-  await manual(12,'[data-attack=psychic]');
-  assert.equal((await state()).pending.projectile,null);
-  assert.match(await $('[data-hit-sneak]').innerText(),/6d6/);
-  await tap('[data-hit-sneak]');
+  await tap('[data-weapon-card=psychic]');
+  await tap('#armSneak');
+  await tap('#fireBladeBtn');
+  await manual(12);
+  await tap('[data-hit]');
   await result();
-  assert.match(await $('#companion-result-focus').innerText(),/6d6/);
+  assert.equal((await state()).sneakArmed,true);
+  assert.equal((await state()).fireBlade.armed,true);
+  assert.equal((await state()).sneakOwn,false);
   await closeResult();
+  await undo();
+  await tap('[data-cond=allyAdjacent]');
+  await manual(12);
+  assert.equal((await state()).pending.projectile,null);
+  await tap('[data-miss]');
+  await result();
+  assert.equal((await state()).sneakArmed,true);
+  assert.equal((await state()).fireBlade.armed,true);
+  await closeResult();
+  await undo();
+  await manual(20);
+  assert.match(await $('#pendingAttack').innerText(),/Sournoise armée/);
+  await tap('[data-hit]');
+  assert.equal(await $('#companion-result-focus').isHidden(),true);
+  await result();
+  const damage=await $('#companion-result-focus').innerText();
+  assert.match(damage,/Sournoise.*12d6/);
+  assert.match(damage,/Lame du Feu Caché.*4d6/);
+  assert.match(damage,/TOTAL DES DÉGÂTS/);
+  assert.equal((await state()).sneakArmed,false);
+  assert.equal((await state()).fireBlade.ready,false);
+  assert.equal((await state()).sneakOwn,true);
+  await closeResult();
+  await tap('#restoreSneak');
+  assert.equal((await state()).sneakOwn,false);
   await manual(12,'[data-attack=psychic2]');
   assert.equal((await state()).economy.bonus,false);
   await tap('[data-miss]');
   await closeResult();
   await undo();
-  await tap('.rufus-quick details:first-child summary');
+  await tap('.cc-turn-bonus');
+  assert.equal((await state()).economy.bonus,true);
   await tap('[data-cunning=Foncer]');
   assert.equal((await state()).economy.bonus,false);
+  await tap('.cc-turn-reaction');
+  assert.equal((await state()).economy.reaction,true);
   await tap('.reaction-action');
+  assert.equal((await state()).economy.reaction,false);
+
+  await page.evaluate(()=>{
+    const bridge=window.__CompanionBridge;
+    bridge.read().economy.reaction=true;
+    bridge.read().sneakOwn=true;
+    bridge.combatTurn({combatId:'test-fight',activeParticipantId:'enemy-a',round:2,turnStartRevision:5});
+  });
+  await tap('.cc-turn-reaction');
+  await tap('#cockpitReactionSneak');
+  await manual(12,'[data-reaction-attack=veille]');
+  assert.equal((await state()).pending.sneakBucket,'sneakReaction');
+  await tap('[data-hit]');
+  await result();
+  assert.equal((await state()).sneakReaction,true);
+  assert.equal((await state()).sneakOwn,true);
+  await closeResult();
+  await page.evaluate(()=>window.__CompanionBridge.combatTurn({
+    combatId:'test-fight',activeParticipantId:'enemy-b',round:2,turnStartRevision:6
+  }));
+  assert.equal((await state()).sneakReaction,false);
+  assert.equal((await state()).sneakOwn,true);
   assert.equal((await state()).economy.reaction,false);
 
   await page.evaluate(()=>{
@@ -155,7 +244,8 @@ try{
     value.economy.action=true;
     window.__CompanionBridge.healthRefresh();
   });
-  await tap('[data-select-ranged=bow]');
+  await tap('[data-weapon-card=bow]');
+  assert.equal(await $('[data-projectile=arrow]').getAttribute('aria-pressed'),'true');
   await tap('#sharpshooterToggle');
   await manual(12);
   assert.equal((await state()).pending.key,'bow');
@@ -165,7 +255,12 @@ try{
   await closeResult();
   await undo();
   await tap('#sharpshooterToggle');
-  await tap('[data-select-ranged=crossbow]');
+  await tap('[data-weapon-card=crossbow]');
+  assert.equal(await $('[data-projectile=fire]').getAttribute('aria-pressed'),'true');
+  await manual(12);
+  await tap('[data-cancel-attack]');
+  assert.equal(await stock('fire'),2);
+  assert.equal((await state()).economy.action,true);
   await tap('.desktop-main-nav [data-view=arsenal]');
   await tap('[data-subtabs=arsenal] [data-subtab=powers]');
   await page.evaluate(()=>{window.RPGDialogs.prompt=async()=>'+7';});
@@ -209,6 +304,60 @@ try{
   await page.close();
   serving=true;
 
+  const guided=await browser.newPage({viewport:{width:1180,height:820},hasTouch:true});
+  guided.on('pageerror',error=>errors.push(error.message));
+  await guided.route('https://**',route=>route.abort());
+  const guidedWire=[];
+  const command=(socket,id,type,payload)=>socket.send(JSON.stringify({
+    type:'command',characterId:'rufus',event:{id,type,payload}
+  }));
+  await guided.routeWebSocket('ws://127.0.0.1:9999/',socket=>socket.onMessage(raw=>{
+    const msg=JSON.parse(raw);
+    guidedWire.push(msg);
+    if(msg.type==='hello'){
+      socket.send(JSON.stringify({type:'welcome',protocolVersion:1,
+        capabilities:msg.clientCapabilities,room:'guided-qa',payload:{sessionMode:'guided'}}));
+      command(socket,'target-guided','targets:set',{
+        targets:[{id:'enemy-a',name:'Cible de recette'}],selectedTargetId:'enemy-a'
+      });
+    }
+    if(msg.type==='event'&&msg.event.type==='attack:pending-hit'){
+      const id=msg.event.payload.attackId;
+      socket.send(JSON.stringify({type:'event-ack',id:msg.event.id}));
+      setTimeout(()=>{
+        command(socket,'verdict-guided','attack:decision',{attackId:id,hit:true});
+        command(socket,'verdict-guided','attack:decision',{attackId:id,hit:true});
+      },300);
+    }
+  }));
+  await guided.goto(base,{waitUntil:'domcontentloaded'});
+  await guided.evaluate(()=>{
+    const node=document.querySelector('.rpg-connect');
+    node.querySelector('[name=endpoint]').value='ws://127.0.0.1:9999/';
+    node.querySelector('[name=room]').value='guided-qa';
+    node.querySelector('[name=token]').value='local-qa';
+    node.querySelector('[data-connect]').click();
+  });
+  await guided.waitForFunction(()=>window.RPGConnect.getStatus().controlled&&window.RPGConnect.getStatus().target);
+  await guided.locator('[data-weapon-card=crossbow]').click();
+  await guided.locator('[data-cond=allyAdjacent]').click();
+  await guided.locator('#armSneak').click();
+  await guided.locator('#manualRoll').fill('12');
+  await guided.locator('#ammoShoot').click();
+  await guided.locator('#pendingAttack').waitFor({state:'visible'});
+  assert.equal(await guided.locator('#pendingAttack [data-hit]').isHidden(),true);
+  assert.equal(await guided.locator('[data-network-sneak]').count(),0);
+  await guided.locator('#companion-result-focus').waitFor({state:'visible'});
+  assert.match(await guided.locator('#companion-result-focus').innerText(),/Sournoise.*6d6/);
+  const guidedResult=await guided.evaluate(()=>{
+    const state=window.__CompanionBridge.read();
+    return {sneak:state.sneakOwn,pending:state.pending,stock:window.RufusAmmo.stock(state.inventory,'bolt'),
+      hits:state.journal.filter(row=>row.title==='Touché · Arbalète légère duergar').length};
+  });
+  assert.deepEqual(guidedResult,{sneak:true,pending:null,stock:20,hits:1});
+  assert.equal(guidedWire.filter(msg=>msg.type==='event'&&msg.event.type==='attack:damage').length,1);
+  await guided.close();
+
   const mobile=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
   mobile.on('pageerror',error=>errors.push(error.message));
   await mobile.route('https://**',route=>route.abort());
@@ -218,5 +367,5 @@ try{
   await mobile.locator('.mobile-main-nav [data-view=combat]').click();
   assert.equal(await mobile.locator('.identity').isVisible(),true);
   assert.deepEqual(errors,[]);
-  console.log('Rufus V2 browser smoke passed:',process.env.E2E_BROWSER||'chromium');
+  console.log('Rufus V3 cockpit browser smoke passed:',process.env.E2E_BROWSER||'chromium');
 }finally{await browser?.close();await new Promise(ok=>server.close(ok));}

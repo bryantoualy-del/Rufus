@@ -155,6 +155,7 @@
       const entry=figure(type?(damageLabels[type]):'DÉGÂTS',part.amount,'damage',type);
       const rolls=Array.isArray(part.dice)?part.dice.filter(Number.isFinite):[];
       detailLine(entry,[
+        part.label?safe(part.label):'',
         part.formula?String(part.formula):'',
         rolls.length?'['+rolls.join(', ')+']':'',
         Number.isFinite(part.bonus)?'Bonus '+(part.bonus>=0?'+':'')+part.bonus:''
@@ -172,6 +173,7 @@
       if(!Number.isFinite(effect.amount))continue;
       body.appendChild(figure(safe(effect.label)||'PROTECTION',effect.amount,'temp','temporary'));
     }
+    if(action.damageTotal&&totalDamage>0)body.appendChild(figure('TOTAL DES DÉGÂTS',totalDamage,'damage'));
     detailLine(body,action.note);
     if(!body.children.length)return false;
     if(id) { renderedActionIds.add(id);if(renderedActionIds.size>300)renderedActionIds.delete(renderedActionIds.values().next().value); }

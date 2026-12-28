@@ -1,8 +1,10 @@
 /* Cache only Rufus's static shell. Character data stays in localStorage. */
-const CACHE='rufus-shell-ecosystem-2.3-storage';
+const CACHE='rufus-shell-dynamic-cockpit-v3';
 const scope=new URL(self.registration.scope);
 const home=new URL('index.html',scope).href;
 const icons=['explosive','fire','lightning','poison'].map(name=>'assets/ammo/'+name+'.png');
+icons.push(...['veille-songe','lame-psychique','hexen-blade','arbalete-legere-duergar','arc-standard']
+  .map(name=>'assets/weapons/premium-v1/'+name+'.png'));
 
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const index=await fetch(home,{cache:'reload'});
@@ -10,7 +12,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   const html=await index.clone().text();
   const local=[...html.matchAll(/\b(?:src|href)="([^"<>]+)"/g)]
     .map(match=>new URL(match[1],scope))
-    .filter(url=>url.href.startsWith(scope.href)&&/\.(js|css|png|svg|webmanifest)$/.test(url.pathname));
+    .filter(url=>url.href.startsWith(scope.href)&&/\.(js|css|png|webp|svg|webmanifest)$/.test(url.pathname));
   const iconNames=['Acide','Contondant','Feu','Force','Foudre','Froid','Necrotique','Perforant','Poison','Psychique','Radiant','Tonnerre','Tranchant'];
   const states=['Agrippe','Assourdi','Aveugle','A_terre','Charme','Effraye','Empoisonne','Entrave','Epuise','Etourdi','Incapacite','Inconscient','Invisible','Paralyse','Petrifie'];
   icons.push(...iconNames.map(name=>'assets/icons/damage/degats_'+name.toLowerCase()+'.png'),...states.map(name=>'assets/icons/conditions/'+name+'.png'));

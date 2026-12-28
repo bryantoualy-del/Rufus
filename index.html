@@ -69,6 +69,7 @@
     <button class="next" id="nextTurn">Fin du tour de Rufus ›</button>
     <button class="restquick" id="quickShortRestBtn" title="Repos court">↻ Court</button>
     <button class="restquick long" id="quickLongRestBtn" title="Repos long">☾ Long</button>
+    <button type="button" class="economy" data-cockpit-menu="saves" aria-label="Jets de sauvegarde">JDS</button>
   </section>
   <section class="mobile-hud" id="mobileHud" aria-label="HUD mobile Rufus">
     <div class="mobile-hudtop">
@@ -90,6 +91,7 @@
       <button class="mobile-econ free" data-mobile-econ="bonus" type="button">Bonus</button>
       <button class="mobile-econ free" data-mobile-econ="reaction" type="button">Réaction</button>
       <button class="mobile-econ free" data-mobile-econ="move" type="button">Mvt</button>
+      <button type="button" class="mobile-econ" data-cockpit-menu="saves" aria-label="Jets de sauvegarde">JDS</button>
       <button class="mobile-next" id="mobileNextTurn" type="button">Suivant ›</button>
     </div>
   </section>
@@ -102,31 +104,151 @@
   </nav>
 
   <section class="view active" id="combat">
-    <div class="rufus-combat-grid">
-      <div class="fire-ribbon" id="fireBladeRibbon">
-          <div class="fire-ribbon-copy">
-            <span class="fire-ribbon-kicker">1 / jour · prochaine Sournoise réussie</span>
-            <div class="fire-ribbon-main"><b>Lame du Feu Caché</b><span>+2d6 feu · CON DD 16 ou aveuglé</span></div>
-          </div>
-          <div class="fire-ribbon-state" id="fireBladeStatus"></div>
-          <button class="fire-ribbon-action" id="fireBladeBtn">Armer</button>
+    <div class="rufus-cockpit">
+      <section class="cockpit-selector" aria-labelledby="cockpitWeaponSelector">
+        <h2 id="cockpitWeaponSelector">Sélection de l’arme</h2>
+        <div class="cockpit-weapon-grid">
+        <button type="button" class="cockpit-weapon" data-weapon-card="veille" aria-pressed="false">
+          <img src="assets/weapons/premium-v1/veille-songe.webp" width="82" height="82" alt="">
+          <span><strong>Veille-songe</strong><b data-weapon-bonus>+9</b><small data-weapon-state></small></span>
+        </button>
+        <button type="button" class="cockpit-weapon" data-weapon-card="psychic" aria-pressed="false">
+          <img src="assets/weapons/premium-v1/lame-psychique.webp" width="82" height="82" alt="">
+          <span><strong>Lame psychique</strong><b data-weapon-bonus>+7</b><small data-weapon-state></small></span>
+        </button>
+        <button type="button" class="cockpit-weapon" data-weapon-card="hexen" aria-pressed="false">
+          <img src="assets/weapons/premium-v1/hexen-blade.webp" width="82" height="82" alt="">
+          <span><strong>Hexen Blade</strong><b data-weapon-bonus>+8</b><small data-weapon-state></small></span>
+        </button>
+        <button type="button" class="cockpit-weapon" data-weapon-card="crossbow" aria-pressed="false">
+          <img src="assets/weapons/premium-v1/arbalete-legere-duergar.webp" width="82" height="82" alt="">
+          <span><strong>Arbalète légère duergar</strong><b data-weapon-bonus>+7</b><small data-weapon-state></small></span>
+        </button>
+        <button type="button" class="cockpit-weapon" data-weapon-card="bow" aria-pressed="false">
+          <img src="assets/weapons/premium-v1/arc-standard.webp" width="82" height="82" alt="">
+          <span><strong>Arc standard</strong><b data-weapon-bonus>+7</b><small data-weapon-state></small></span>
+        </button>
         </div>
-      <section class="rufus-panel rufus-tactics" aria-labelledby="rufus-tactics-heading">
-        <h2 id="rufus-tactics-heading">Tactique</h2>
-        <article class="card full combat-console" id="attackStage">
-          <div class="combat-console-main">
-            <div class="combat-console-title"><div class="sneak-line"><b>Sournoise</b><span class="sneak-badge" id="sneakBadge">6d6 prêts</span><button type="button" id="restoreSneak" class="ghost" aria-label="Restaurer l’attaque sournoise" title="Restaurer l’attaque sournoise">↻</button></div><small id="sneakStatus">Disponible · avantage ou allié adjacent.</small></div>
-            <div class="condition-grid soulknife-conditions"><button class="toggle" data-cond="allyAdjacent"><b>Allié proche</b><small>autorise Sournoise</small></button><button class="toggle" data-cond="agony"><b>Agonie</b><small>Œil du Destin</small></button></div>
+      </section>
+      <div class="cockpit-panels">
+        <section class="cockpit-active" id="cockpitActiveWeapon" data-weapon="veille" aria-labelledby="cockpitWeaponName">
+          <h2>Arme active</h2>
+          <div class="cockpit-weapon-body">
+            <div class="cockpit-portrait"><img id="cockpitWeaponImage" width="176" height="176" alt=""></div>
+            <div class="cockpit-weapon-info">
+              <h3 id="cockpitWeaponName">Veille-songe</h3>
+              <p class="attack-dice" id="cockpitWeaponDice"></p>
+              <p class="meta" id="cockpitWeaponProperties"></p>
+              <div class="cockpit-context" data-weapon-context="veille" hidden>
+                <button type="button" class="ability" data-attack="kori">Kori · Bonus après Veille-songe</button>
+                <button type="button" class="ability" data-cockpit-menu="veille">Propriétés et effets</button>
+              </div>
+              <div class="cockpit-context" data-weapon-context="psychic" hidden>
+                <button type="button" class="ability" data-attack="psychic2">Seconde lame · +7 · 1d4+3</button>
+                <button type="button" class="ability" data-cockpit-menu="resources">Dé psionique · <span id="cockpitPsiDie"></span></button>
+              </div>
+              <div class="cockpit-context" data-weapon-context="hexen" hidden>
+                <div class="cockpit-hex-spells">
+                  <button type="button" class="ability" data-native-control=".hex-spell[data-cost='1']">Déguisement · 1</button>
+                  <button type="button" class="ability" data-native-control=".hex-spell[data-cost='2']">Image miroir · 2</button>
+                  <button type="button" class="ability" data-native-control=".hex-spell[data-cost='3']">Motif hypnotique · 3</button>
+                </div>
+                <div class="cockpit-charges">
+                  <button type="button" class="ability" data-hex-step="-1" aria-label="Retirer une charge Hexen">−</button>
+                  <button type="button" class="ability" id="cockpitHexCharges" aria-label="Corriger les charges Hexen"></button>
+                  <button type="button" class="ability" data-hex-step="1" aria-label="Ajouter une charge Hexen">+</button>
+                  <button type="button" class="ability" data-native-control="#hexDawnBtn">Aube · +1d4+1</button>
+                </div>
+              </div>
+              <button type="button" class="toggle sharpshooter" id="sharpshooterToggle" hidden aria-pressed="false" title="Ignore les abris partiel et important. Aucun désavantage à longue portée.">Tireur d’élite <small>−5 / +10</small></button>
+            </div>
           </div>
-          <div class="roll-modes compact-rolls" aria-label="Mode de jet"><button class="toggle on" data-roll-mode="normal">Normal</button><button class="toggle" data-roll-mode="adv">Avantage</button><button class="toggle" data-roll-mode="dis">Désavantage</button><label class="manual">d20 <input id="manualRoll" type="number" min="1" max="20" inputmode="numeric" placeholder="—"></label></div>
-        </article>
-        <article class="card resource-card">
-          <div class="resource-title"><h2>Dé psionique</h2><b id="psiDieValue">d10</b></div>
-        </article>
-        <details class="rufus-resource-details">
-          <summary>Ressources et effets</summary>
+          <section class="cockpit-ammo" id="cockpitAmmo" hidden aria-label="Projectiles compatibles">
+            <h4>Projectiles compatibles</h4>
+            <div class="cockpit-ammo-row">
+              <div class="rufus-ammo-options" id="ammoOptions" role="group" aria-label="Projectile"></div>
+              <button class="ability" id="ammoManageBtn" type="button" aria-expanded="false" aria-controls="ammoManager">Stocks</button>
+            </div>
+            <p class="rufus-ammo-summary" id="ammoSummary" aria-live="polite"></p>
+          </section>
+        </section>
+        <section class="cockpit-sneak" aria-labelledby="cockpitSneakTitle">
+          <h2 id="cockpitSneakTitle">Attaque sournoise</h2>
+          <div class="cockpit-sneak-top">
+            <strong>6d6</strong>
+            <div><b id="sneakBadge" aria-live="polite"></b><small id="sneakStatus">1 fois par tour · avantage ou allié proche</small></div>
+            <button type="button" class="ability" id="armSneak" aria-pressed="false">Armer</button>
+            <button type="button" class="ability" id="restoreSneak" hidden>Restaurer</button>
+          </div>
+          <div class="cockpit-conditions">
+            <button type="button" class="toggle" data-cond="allyAdjacent" aria-pressed="false">Allié proche</button>
+            <span id="cockpitAdvantage">Avantage selon le jet et les effets actifs</span>
+          </div>
+          <div class="cockpit-fire" id="cockpitFire">
+            <div><b>Lame du Feu Caché · <span id="fireBladeStatus"></span></b><small>+2d6 feu · CON DD 16 ou aveuglé · 1/jour</small></div>
+            <button type="button" class="ability" id="fireBladeBtn">Armer</button>
+          </div>
+          <div class="cockpit-secondary">
+            <button type="button" class="ability" data-cockpit-menu="resources">Ressources et effets</button>
+            <button type="button" class="ability" id="cockpitLastResult" aria-controls="resultRibbon" aria-expanded="false">Dernier résultat</button>
+          </div>
+        </section>
+      </div>
+      <div class="cockpit-strike">
+        <div class="roll-modes cockpit-rolls" aria-label="Mode de jet">
+          <button type="button" class="toggle on" data-roll-mode="normal">Normal</button>
+          <button type="button" class="toggle" data-roll-mode="adv">Avantage</button>
+          <button type="button" class="toggle" data-roll-mode="dis">Désavantage</button>
+          <label class="manual">d20 manuel <input id="manualRoll" type="number" min="1" max="20" inputmode="numeric" placeholder="—"></label>
+        </div>
+        <button type="button" class="primary attack-btn cockpit-attack" id="ammoShoot" data-attack="veille">Attaquer · Veille-songe</button>
+      </div>
+    </div>
+    <div id="cockpitPopup" class="cockpit-popup" role="region" aria-labelledby="cockpitMenuTitle" hidden>
+      <header><h2 id="cockpitMenuTitle"></h2><button type="button" class="ability" data-cockpit-close aria-label="Fermer">×</button></header>
+      <section data-cockpit-pane="action" hidden>
+        <button type="button" class="ability" data-native-control="#psiWhispersBtn">Murmures psychiques</button>
+        <button type="button" class="ability" data-native-control="#visionBtn" data-open-arsenal="powers">Vision de la Vérité</button>
+        <button type="button" class="ability" data-native-control="#woundBtn">Blessure</button>
+        <button type="button" class="ability" data-native-control="#invisibilityBtn">Invisibilité</button>
+        <button type="button" class="ability" data-economy-correction="action">Corriger l’action</button>
+      </section>
+      <section data-cockpit-pane="bonus" hidden>
+        <b>Ruse</b>
+        <div class="cockpit-menu-row">
+          <button type="button" class="ability bonus-action" data-cunning="Foncer">Foncer</button>
+          <button type="button" class="ability bonus-action" data-cunning="Se désengager">Se désengager</button>
+          <button type="button" class="ability bonus-action" data-cunning="Se cacher">Se cacher</button>
+        </div>
+        <button type="button" class="ability" data-native-control="[data-attack=kori]">Kori</button>
+        <button type="button" class="ability" data-native-control="[data-attack=psychic2]">Seconde lame psychique</button>
+        <button type="button" class="ability" data-native-control="#psiTeleportBtn">Téléportation psychique · 12 m</button>
+        <button type="button" class="ability" data-native-control="#psiRestoreBtn">Reconstitution du psi</button>
+        <button type="button" class="ability" data-economy-correction="bonus">Corriger l’action bonus</button>
+      </section>
+      <section data-cockpit-pane="reaction" hidden>
+        <button type="button" class="ability reaction-action" title="Divise par deux les dégâts d’une attaque visible qui touche Rufus.">Esquive instinctive</button>
+        <b id="opportunityMain">Opportunité · choisir l’arme</b>
+        <button type="button" class="ability" id="cockpitReactionSneak" aria-pressed="false">Armer la sournoise</button>
+        <div id="opportunityOptions" class="cockpit-menu-row">
+          <button type="button" class="ability reaction-attack" data-reaction-attack="veille">Veille-songe</button>
+          <button type="button" class="ability reaction-attack" data-reaction-attack="hexen">Hexen Blade</button>
+        </div>
+        <button type="button" class="ability" data-economy-correction="reaction">Corriger la réaction</button>
+      </section>
+      <section data-cockpit-pane="saves" hidden><details data-combat-saves><summary>Jets de sauvegarde</summary><div role="group" aria-label="Jets de sauvegarde"><button type="button" data-combat-save="FOR">FOR</button><button type="button" data-combat-save="DEX">DEX</button><button type="button" data-combat-save="CON">CON</button><button type="button" data-combat-save="INT">INT</button><button type="button" data-combat-save="SAG">SAG</button><button type="button" data-combat-save="CHA">CHA</button></div></details></section>
+      <section data-cockpit-pane="veille" hidden>
+        <p>Finesse. Lorsque Veille-songe est portée, elle modifie les PV maximum selon les règles de Rufus et donne +2 aux jets de concentration.</p>
+        <p>Kori est accessible après une attaque avec Veille-songe et consomme l’action bonus.</p>
+      </section>
+      <section data-cockpit-pane="resources" hidden>
+        <p class="meta" id="rufusPassives"></p>
+        <div class="resource-title"><b>Dé psionique</b><b id="psiDieValue"></b></div>
+        <button type="button" class="ability" id="cockpitCorrectLuck">Corriger les points de Chance</button>
+        <button type="button" class="ability" id="cockpitAdvancedResources">Corrections avancées</button>
+        <button type="button" class="ability" data-native-control="#psiKnackBtn">Truc de psi</button>
+        <button type="button" class="ability" data-open-arsenal="linceul">Linceul et Œil du Destin</button>
           <div class="rufus-resource-list">
-            <p class="rufus-passives meta" id="rufusPassives" title="Esquive totale : sur un JdS DEX qui permet moitié, réussite = 0 dégât, échec = moitié."></p>
             <div class="psi-buttons" role="group" aria-label="Corriger le dé psionique"><button class="ability" data-psi="10">d10</button><button class="ability" data-psi="8">d8</button><button class="ability" data-psi="6">d6</button><button class="ability" data-psi="4">d4</button><button class="ability" data-psi="0">Épuisé</button></div>
             <article class="card resource-card">
               <div class="resource-title"><div><div class="eyebrow">Don · repos long</div><h2>Chanceux</h2></div><b id="luckValue">3 / 3</b></div>
@@ -154,44 +276,9 @@
               <button class="ability" id="undoBtn">↶ Annuler dernière action</button>
             </article>
           </div>
-        </details>
-      </section>
-      <section class="rufus-panel rufus-attacks" aria-labelledby="rufus-attacks-heading">
-        <h2 id="rufus-attacks-heading">Attaques</h2>
-        <article class="rufus-weapon" data-weapon-card="veille"><img class="rufus-weapon-icon" src="assets/weapons/veille.png" width="24" height="24" alt=""><div><h3>Veille-songe</h3><div class="attack-dice">+9 · 1d4+5 perforants + 1d6 psychiques</div></div><div class="rufus-weapon-actions"><button class="primary attack-btn" data-attack="veille" aria-label="Attaquer · Veille-songe">Attaquer</button><button class="ability" data-attack="kori" aria-label="Dague kori · Action bonus · +7 au toucher · 1d4 perforants" disabled>Kori · bonus</button></div></article>
-<article class="rufus-weapon" data-weapon-card="psychic"><img class="rufus-weapon-icon" src="assets/weapons/psychic.png" width="24" height="24" alt=""><div><h3>Lame psychique</h3><div class="attack-dice">+7 · 1d6+3 psychiques</div></div><div class="rufus-weapon-actions"><button class="primary attack-btn" data-attack="psychic" aria-label="Attaquer · Lame psychique">Attaquer</button><button class="ability" data-attack="psychic2" disabled>2e lame · +7 · 1d4+3</button></div></article>
-<article class="rufus-weapon" data-weapon-card="hexen"><img class="rufus-weapon-icon" src="assets/weapons/hexen.png" width="24" height="24" alt=""><div><h3>Hexen Blade</h3><div class="attack-dice">+8 · 1d6+4 perforants</div></div><div class="rufus-weapon-actions"><button class="primary attack-btn" data-attack="hexen" aria-label="Attaquer · Hexen Blade">Attaquer</button></div></article>
-<article class="rufus-weapon" data-weapon-card="crossbow"><img class="rufus-weapon-icon" src="assets/weapons/crossbow.png" width="24" height="24" alt=""><div><h3>Arbalète légère duergar</h3><div class="attack-dice" id="crossbowDice">+7 · 1d8+3 perforants</div></div><div class="rufus-weapon-actions"><button class="ability" data-select-ranged="crossbow">Choisir</button></div></article>
-<article class="rufus-weapon" data-weapon-card="bow" hidden><img class="rufus-weapon-icon" src="assets/weapons/bow.png" width="24" height="24" alt=""><div><h3>Arc standard</h3><div class="attack-dice" id="bowDice">+7 · 1d6+3 perforants</div></div><div class="rufus-weapon-actions"><button class="ability" data-select-ranged="bow">Choisir</button></div></article>
 
       </section>
-      <aside class="rufus-panel rufus-ammo" aria-labelledby="rufus-ammo-heading">
-        <div class="rufus-ammo-head"><h2 id="rufus-ammo-heading">Munitions</h2>
-          <button class="ability" id="ammoManageBtn" type="button" aria-label="Configurer les munitions" aria-expanded="false" aria-controls="ammoManager">⚙</button>
-        </div>
-        <label class="rufus-ammo-weapon">Arme à distance
-          <select id="ammoWeapon"><option value="crossbow">Arbalète légère duergar</option><option value="bow">Arc standard</option></select>
-        </label>
-        <p id="ammoEmptyWeapons" class="meta" hidden>Équipe une arme à distance dans Inventaire.</p>
-        <div class="rufus-ammo-options" id="ammoOptions" role="group" aria-label="Projectile"></div>
-        <p class="rufus-ammo-summary" id="ammoSummary" aria-live="polite"></p>
-        <button class="primary attack-btn rufus-shoot" id="ammoShoot" data-attack="crossbow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v5m0 10v5M2 12h5m10 0h5M19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" /></svg> Tirer</button>
-        <p class="meta" id="ammoUnavailable" hidden>Projectile épuisé.</p>
-      </aside>
-      <div class="rufus-quick" aria-label="Actions rapides">
-        <details><summary>Ruse</summary><div class="rufus-quick-options">
-          <button class="ability bonus-action" data-cunning="Foncer">Foncer</button>
-          <button class="ability bonus-action" data-cunning="Se désengager">Se désengager</button>
-          <button class="ability bonus-action" data-cunning="Se cacher">Se cacher</button>
-        </div></details>
-        <button class="ability reaction-action" title="Divise par deux les dégâts d’une attaque visible qui touche Rufus."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c-5-2-8-6-8-11V5l8-3 8 3v6c0 5-3 9-8 11Z" /></svg> Esquive instinctive</button>
-        <button class="toggle sharpshooter" id="sharpshooterToggle" title="Ignore les abris partiel et important. Aucun désavantage à longue portée." aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v5m0 10v5M2 12h5m10 0h5M19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" /></svg> Tireur d’élite <small>−5 / +10</small></button>
-        <details><summary id="opportunityMain">Opportunité</summary><div class="rufus-quick-options" id="opportunityOptions">
-          <button class="ability reaction-attack" data-reaction-attack="veille">Veille-songe</button>
-          <button class="ability reaction-attack" data-reaction-attack="hexen">Hexen Blade</button>
-        </div></details>
-        <details data-combat-saves><summary>JDS</summary><div role="group" aria-label="Jets de sauvegarde"><button type="button" data-combat-save="FOR">FOR</button><button type="button" data-combat-save="DEX">DEX</button><button type="button" data-combat-save="CON">CON</button><button type="button" data-combat-save="INT">INT</button><button type="button" data-combat-save="SAG">SAG</button><button type="button" data-combat-save="CHA">CHA</button></div></details>
-      </div>
+    </div>
       <section class="rufus-panel rufus-ammo-manager" id="ammoManager" hidden aria-labelledby="ammoManagerTitle">
         <div class="rufus-ammo-head"><h2 id="ammoManagerTitle">Gérer les munitions</h2><button class="ability" id="ammoManagerClose" type="button">Fermer</button></div>
         <p class="meta">Configurer les effets avec le MJ. Les effets secondaires se résolvent à la table.</p>
@@ -223,16 +310,15 @@
           <div class="rufus-ammo-controls"><button class="primary" type="submit">Enregistrer</button><button class="ability" id="ammoEditCancel" type="button">Annuler</button></div>
         </form>
       </section>
-    </div>
     <div class="pending" id="pendingAttack" hidden aria-live="polite" role="dialog" aria-modal="true" aria-label="Résolution de l’attaque"></div>
   </section>
   <section class="view" id="arsenal">
     <div class="subtabs" data-subtabs="arsenal"><button class="subtab active" data-subtab="psi">Âme Acérée</button><button class="subtab" data-subtab="hexen">Hexen</button><button class="subtab" data-subtab="linceul">Linceul</button><button class="subtab" data-subtab="powers">Pouvoirs</button></div>
     <div class="subpane active" data-subpane="psi"><div class="grid">
-      <article class="card full psi-hero"><div class="section-head"><div><div class="eyebrow">Archétype actif · Âme Acérée</div><h2>Talent psionique</h2><p class="meta">Sur le maximum du dé, il diminue d’une taille ; sur 1, il augmente d’une taille, sans dépasser d8.</p></div><div class="resource-big"><span id="psiDieHeroValue">d8</span><small>dé psionique</small></div></div></article>
+      <article class="card full psi-hero"><div class="section-head"><div><div class="eyebrow">Archétype actif · Âme Acérée</div><h2>Talent psionique</h2><p class="meta">Sur le maximum du dé, il diminue d’une taille ; sur 1, il augmente d’une taille, sans dépasser d10.</p></div><div class="resource-big"><span id="psiDieHeroValue">d10</span><small>dé psionique</small></div></div></article>
       <article class="card"><div class="eyebrow">Après un test maîtrisé raté</div><h2>Truc de psi</h2><p class="meta">Lancer le dé psionique et l’ajouter au test.</p><button class="primary" id="psiKnackBtn">Lancer le dé psi</button><div class="status-line" id="psiKnackResult">Prêt.</div></article>
       <article class="card"><div class="eyebrow">Action</div><h2>Murmures psychiques</h2><p class="meta">Lancer le dé psi : jusqu’à ce nombre de créatures visibles, télépathie 1 h à 1,5 km.</p><button class="primary" id="psiWhispersBtn">Créer le lien</button><div class="status-line" id="psiWhispersResult">Prêt.</div></article>
-      <article class="card"><div class="eyebrow">Action bonus · 1 / repos long</div><h2>Reconstitution du psi</h2><p class="meta">Ramène le dé psionique à d8.</p><button class="primary" id="psiRestoreBtn">Restaurer d8</button><div class="status-line" id="psiRestoreStatus"></div></article>
+      <article class="card"><div class="eyebrow">Action bonus · 1 / repos long</div><h2>Reconstitution du psi</h2><p class="meta">Ramène le dé psionique à d10.</p><button class="primary" id="psiRestoreBtn">Restaurer d10</button><div class="status-line" id="psiRestoreStatus"></div></article>
       <article class="card"><div class="eyebrow">Lames de l’âme</div><h2>Frappes autoguidées</h2><p class="meta">Après un raté avec une Lame psychique, utilisez le bouton dans la fenêtre de résolution. Si le bonus transforme le raté en touche, le dé diminue d’une taille.</p></article>
       <article class="card"><div class="eyebrow">Action bonus</div><h2>Téléportation psychique</h2><p class="meta">Espace libre visible à 12 m maximum, puis le dé psionique diminue d’une taille.</p><button class="primary" id="psiTeleportBtn">Se téléporter · 12 m</button></article>
       <article class="card wide"><div class="eyebrow">Arme signature</div><h2>Lames psychiques</h2><div class="pillrow"><span class="pill">+7</span><span class="pill">1d6+3 psy</span><span class="pill">18 m</span><span class="pill">finesse</span><span class="pill">seconde lame bonus</span></div></article>
@@ -286,7 +372,7 @@
         <button class="ability linceul-use" data-linceul-use="pilgrim">Invoquer</button>
       </article>
       <article class="card linceul-card awakened-only">
-        <div class="eyebrow">Éveillé · passif · 1 fois / round</div><h2>Œil du Destin</h2>
+        <div class="eyebrow">Éveillé · passif · 1 fois / round</div><h2>Œil du Destin</h2><button type="button" class="toggle" data-cond="agony" aria-pressed="false">Agonie</button>
         <p class="meta">Connaître l’état vital d’une créature visible. Si elle est en agonie finale, vos attaques ont avantage.</p>
       </article>
     </div>
@@ -362,13 +448,15 @@
 </aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="rufus-ammo.js?v=1"></script>
-<script src="rufus-ammo-ui.js?v=2"></script>
-<script src="companion-v3.js?v=24-lot3-dagues"></script>
+<script src="rufus-ammo-ui.js?v=cockpit3-2"></script>
+<link rel="stylesheet" href="rufus-cockpit.css?v=3">
+<script src="rufus-cockpit.js?v=3"></script>
+<script src="companion-v3.js?v=cockpit3-24-lot3-dagues"></script>
 <link rel="stylesheet" href="companion-feedback.css?v=audit1"><script src="companion-feedback.js?v=4-lot1-dialogs"></script>
 <script src="companion-api.js?v=24-lot2-inspiration"></script>
 <script src="rpg-visual-types.js?v=2.3"></script>
 <script src="rpg-table-session.js?v=24-turns"></script><script src="rpg-resolution.js?v=5-table-free-1"></script><script src="rpg-connect-icon-registry.js?v=2.3"></script><script src="rpg-reactions.js?v=4-lot1-dialogs"></script><script src="rpg-rufus-defenses.js?v=4-lot1-dialogs"></script><script src="rpg-concentration.js?v=24-lot2-concentration"></script><script src="rpg-player-saves.js?v=24-lot2-inspiration"></script>
-<script src="rpg-turn-start.js?v=24-turns"></script><script src="rpg-correction-schema.js?v=24-turns"></script><script src="rpg-corrections.js?v=v5-undo-revision-2"></script><script src="rpg-connect-client.js?v=24-lot2-support-sync"></script><script src="rpg-multi-target.js?v=4-lot1-dialogs"></script><script>window.RPGMultiTargetUIConfig={"bindings":[]};</script><script src="rpg-effective-damage.js?v=4-lot1-dialogs"></script><script src="rpg-multi-target-ui.js?v=4-lot1-dialogs"></script><script src="social-dice.js?v=4-lot1-dialogs"></script><script type="module" src="dice-engine.js?v=4-lot1-dialogs"></script><script src="companion-turnbar.js?v=24-turns"></script>
+<script src="rpg-turn-start.js?v=24-turns"></script><script src="rpg-correction-schema.js?v=24-turns"></script><script src="rpg-corrections.js?v=v5-undo-rufus3"></script><script src="rpg-connect-client.js?v=24-lot2-support-sync"></script><script src="rpg-multi-target.js?v=4-lot1-dialogs"></script><script>window.RPGMultiTargetUIConfig={"bindings":[]};</script><script src="rpg-effective-damage.js?v=4-lot1-dialogs"></script><script src="rpg-multi-target-ui.js?v=4-lot1-dialogs"></script><script src="social-dice.js?v=4-lot1-dialogs"></script><script type="module" src="dice-engine.js?v=4-lot1-dialogs"></script><script src="companion-turnbar.js?v=24-turns"></script>
 <script id="rufus-mobile-dock-lock">
 (()=>{
   if(window.__rufusMobileDockLock)return;
@@ -410,7 +498,7 @@
 })();
 </script>
 <script src="rpg-health.js?v=5-table-free-1"></script>
-<script>window.RPGOpportunityConfig=[{"id": "opportunity-veille", "label": "Opportunité · Veille-songe", "selector": "[data-reaction-attack=\"veille\"]"}, {"id": "opportunity-hexen", "label": "Opportunité · Hexen Blade", "selector": "[data-reaction-attack=\"hexen\"]"}];</script><script src="rpg-opportunities.js?v=4-lot1-dialogs"></script><script src="rpg-triggered-effects.js?v=4-lot1-dialogs"></script>
+<script>window.RPGOpportunityConfig=[{"id": "opportunity-veille", "label": "Opportunité · Veille-songe", "selector": "[data-reaction-attack=\"veille\"]"}, {"id": "opportunity-hexen", "label": "Opportunité · Hexen Blade", "selector": "[data-reaction-attack=\"hexen\"]"}];</script><script src="rpg-opportunities.js?v=cockpit3-4-lot1-dialogs"></script><script src="rpg-triggered-effects.js?v=4-lot1-dialogs"></script>
 <script src="mj-journal-model.js?v=4-lot1-dialogs"></script><script src="rpg-undo.js?v=v5-undo-revision-2"></script><script src="rpg-group.js?v=5-table-free-1"></script>
 <script src="rpg-resources.js?v=4-lot3v2"></script>
 <style id="rufus-compact-group-nav">
@@ -442,7 +530,7 @@
 <link rel="stylesheet" href="companion-result-card.css?v=2.3-damage-size">
 <style>:root{--crf-accent:#cbb2ff;--crf-damage:#d56e7e;--crf-heal:#68b995;--crf-panel:#151924;--crf-deep:#080a11;--crf-line:#5a3b83;--crf-text:#f2f4f8;--crf-muted:#9ea6b5}</style>
 <script>window.CompanionResultFocusConfig={name:"RUFUS",sources:["#resultRibbonText"],labels:["#resultRibbonTitle"]};</script>
-<script src="companion-result-card.js?v=2.3"></script>
+<script src="companion-result-card.js?v=2.3-rufus3"></script>
 <script>
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./rufus-offline.js').catch(console.warn);
 </script>

@@ -7,6 +7,7 @@ const MAX_JOURNAL=250;
 const MAX_HISTORY=24;
 const ammo=window.RufusAmmo;
 let renderAmmo=()=>{};
+let cockpit;
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,Number(n)||0));
@@ -49,7 +50,7 @@ function defaults(){
     economy:{action:true,bonus:true,reaction:true,move:true},
     concentration:null,rollMode:'normal',socialMode:'normal',
     conditions:{allyAdjacent:false,agony:false},
-    sneakOwn:false,sneakReaction:false,psychicFollowup:false,physicalFollowup:false,sharpshooter:false,
+    sneakOwn:false,sneakReaction:false,sneakArmed:false,psychicFollowup:false,physicalFollowup:false,sharpshooter:false,
     lucky:3,hexCharges:5,psiDie:10,psiReconstitutionReady:true,psiKnackLast:'',psiWhispersLast:'',
     fireBlade:{ready:true,armed:false},
     woundReady:true,invisibilityReady:true,
@@ -59,7 +60,7 @@ function defaults(){
     pending:null,
     inventory:clone(defaultItems),inventoryTab:'equipment',ammo:ammo.normalize(),
     notes:'',notesPreview:false,journal:[],history:[],
-    ui:{view:'combat',socialTab:'skills',subtabs:{arsenal:'psi',journal:'mechanics'}}
+    ui:{view:'combat',activeWeapon:'veille',socialTab:'skills',subtabs:{arsenal:'psi',journal:'mechanics'}}
   };
 }
 let S=defaults();
@@ -95,6 +96,7 @@ function normalize(x){
   o.schema=3;const previousMax=[53,58,80].includes(Number(x.maxHp))?Number(x.maxHp):58;const adjustedHp=Number(x.hp??previousMax);o.maxHp=80;o.hp=clamp(adjustedHp>0?adjustedHp+80-previousMax:0,0,80);if(previousMax===53&&Number(x.psiDie)===8)o.psiDie=10;o.tempHp=clamp(o.tempHp,0,999);
   o.turn=Math.max(1,parseInt(o.turn,10)||1);o.round=Math.max(1,parseInt(o.round,10)||1);o.turnDamage=Math.max(0,Number(o.turnDamage)||0);
   o.physicalFollowup=x.physicalFollowup===true;
+  o.sneakArmed=x.sneakArmed===true;
   o.economy={...d.economy,...(o.economy||{})};
   o.conditions={...d.conditions,...(o.conditions||{})};delete o.conditions.targetNotActed;delete o.conditions.surprised;
   o.fireBlade={...d.fireBlade,...(o.fireBlade||{})};
@@ -165,7 +167,7 @@ function combatSnapshot(){
   return {
     hp:S.hp,maxHp:S.maxHp,tempHp:S.tempHp,turn:S.turn,round:S.round,turnDamage:S.turnDamage,economy:clone(S.economy),
     concentration:S.concentration?clone(S.concentration):null,rollMode:S.rollMode,conditions:clone(S.conditions),
-    sneakOwn:S.sneakOwn,sneakReaction:S.sneakReaction,psychicFollowup:S.psychicFollowup,physicalFollowup:S.physicalFollowup,sharpshooter:S.sharpshooter,
+    sneakOwn:S.sneakOwn,sneakReaction:S.sneakReaction,sneakArmed:S.sneakArmed,psychicFollowup:S.psychicFollowup,physicalFollowup:S.physicalFollowup,sharpshooter:S.sharpshooter,
     lucky:S.lucky,hexCharges:S.hexCharges,psiDie:S.psiDie,psiReconstitutionReady:S.psiReconstitutionReady,psiKnackLast:S.psiKnackLast,psiWhispersLast:S.psiWhispersLast,fireBlade:clone(S.fireBlade),woundReady:S.woundReady,
     invisibilityReady:S.invisibilityReady,vision:clone(S.vision),linceul:clone(S.linceul),ravenMemoryBonus:S.ravenMemoryBonus,
     pending:S.pending?clone(S.pending):null,inventory:clone(S.inventory),journalLength:S.journal.length,journalHeadId:S.journal[0]?.id||null,journalTail:clone(S.journal.slice(-5))
@@ -243,7 +245,7 @@ function undo(){
   Object.assign(S,{
     hp:snap.hp,maxHp:snap.maxHp||S.maxHp,tempHp:snap.tempHp,turn:snap.turn,round:snap.round,turnDamage:snap.turnDamage,economy:snap.economy,
     concentration:snap.concentration,rollMode:snap.rollMode,conditions:snap.conditions,sneakOwn:snap.sneakOwn,
-    sneakReaction:snap.sneakReaction,psychicFollowup:snap.psychicFollowup,physicalFollowup:!!snap.physicalFollowup,sharpshooter:snap.sharpshooter,lucky:snap.lucky,
+    sneakReaction:snap.sneakReaction,sneakArmed:snap.sneakArmed===true,psychicFollowup:snap.psychicFollowup,physicalFollowup:!!snap.physicalFollowup,sharpshooter:snap.sharpshooter,lucky:snap.lucky,
     hexCharges:snap.hexCharges,psiDie:snap.psiDie,psiReconstitutionReady:snap.psiReconstitutionReady,psiKnackLast:snap.psiKnackLast,psiWhispersLast:snap.psiWhispersLast,fireBlade:snap.fireBlade,woundReady:snap.woundReady,
     invisibilityReady:snap.invisibilityReady,vision:snap.vision,linceul:snap.linceul,ravenMemoryBonus:snap.ravenMemoryBonus,
     pending:snap.pending,inventory:snap.inventory||S.inventory,ammo:snap.ammo?ammo.normalize(snap.ammo):S.ammo
@@ -266,7 +268,7 @@ function undo(){
 function toast(msg){
   const el=$('#toast');if(!el)return;el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600);
 }
-function playFx(kind,label){
+function playFx(kind,label,duration){
   const stage=$('#fxStage');if(!stage||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const kinds=String(kind||'raven').trim().split(/\s+/).filter(Boolean);
   stage.className='fx-stage '+kinds.join(' ');
@@ -274,16 +276,25 @@ function playFx(kind,label){
   stage.classList.toggle('no-label',label==='');
   const p=$('#fxParticles');p.innerHTML='';
   const add=(cls,style={})=>{const n=document.createElement('i');n.className=cls;for(const [k,v] of Object.entries(style))n.style.setProperty(k,v);p.appendChild(n);return n;};
-  const particles=kinds.includes('sneak')?30:kinds.includes('crit')?24:18;
+  const cinematic=!!duration;
+  stage.classList.toggle('cockpit-fx',cinematic);
+  stage.style.setProperty('--cockpit-fx-time',(duration||1050)+'ms');
+  const particles=cinematic?(kinds.includes('sneak')?18:10):kinds.includes('sneak')?30:kinds.includes('crit')?24:18;
   for(let i=0;i<particles;i++){const a=Math.random()*Math.PI*2,r=80+Math.random()*(kinds.includes('sneak')?390:270);add('fx-particle',{'--x':Math.cos(a)*r+'px','--y':Math.sin(a)*r+'px','--delay':(Math.random()*.12)+'s'});}
   if(kinds.includes('psychic'))for(let i=0;i<4;i++)add('fx-weapon-slash fx-psychic-slash',{'--rot':(-58+i*38)+'deg','--delay':(i*.045)+'s'});
+  if(kinds.includes('hexen')){for(let i=0;i<4;i++){const rune=add('fx-rune',{'--rune-x':(32+i*12)+'%','--rune-y':(36+i%2*20)+'%'});rune.textContent=['◇','△','✧','⋄'][i];}}
   if(kinds.includes('dagger'))for(let i=0;i<3;i++)add('fx-weapon-slash fx-dagger-slash',{'--rot':(-72+i*72)+'deg','--delay':(i*.05)+'s'});
   if(kinds.includes('crossbow')){add('fx-bolt');add('fx-impact-ring');}
-  if(kinds.includes('sneak')){for(let i=0;i<10;i++)add('fx-weapon-slash fx-sneak-slash',{'--rot':(-78+Math.random()*156)+'deg','--left':(36+Math.random()*28)+'%','--top':(39+Math.random()*22)+'%','--delay':(i*.035)+'s'});add('fx-sneak-ring');}
+  if(kinds.includes('sneak')){for(let i=0;i<(cinematic?4:10);i++)add('fx-weapon-slash fx-sneak-slash',{'--rot':(-78+Math.random()*156)+'deg','--left':(36+Math.random()*28)+'%','--top':(39+Math.random()*22)+'%','--delay':(i*.035)+'s'});add('fx-sneak-ring');}
   if(kinds.includes('teleport'))for(let i=0;i<5;i++)add('fx-tele-ring',{'--size':(84+i*34)+'px','--delay':(i*.055)+'s'});
   if(kinds.includes('sneak-ready'))add('fx-ready-ring');
   stage.classList.remove('play');void stage.offsetWidth;
-  requestAnimationFrame(()=>{stage.classList.add('play');clearTimeout(playFx.t);playFx.t=setTimeout(()=>stage.classList.remove('play'),kinds.includes('sneak')?1450:1050);});
+  cancelAnimationFrame(playFx.frame);
+  clearTimeout(playFx.t);
+  playFx.frame=requestAnimationFrame(()=>{
+    stage.classList.add('play');
+    playFx.t=setTimeout(()=>stage.classList.remove('play'),duration||(kinds.includes('sneak')?1450:1050));
+  });
 }
 
 function acInfo(){
@@ -349,12 +360,21 @@ function rollAttackD20(mode){
   const b=die(20);return {rolls:[a,b],nat:mode==='adv'?Math.max(a,b):Math.min(a,b)};
 }
 function sneakBucket(context){const table=window.RPGTable?.getContext();if(!table?.stale&&table?.session?.phase==='fight')return table.session.activeCharacterId==='rufus'&&(table.session.summonActor||'owner')==='owner'?'sneakOwn':'sneakReaction';const c=window.RPGHealth?.getContext();return context==='reaction'&&(!window.RPGConnect?.getStatus().controlled||c?.activeParticipantId!==c?.healthActorId)?'sneakReaction':'sneakOwn'}
+function activeWeapon(){return window.RufusCockpit.activeWeapon(S,equippedRanged());}
+function selectWeapon(key){
+  if(S.pending||!attacks[key]||(attacks[key].ranged&&!equippedRanged().includes(key)))return;
+  S.ui.activeWeapon=key;
+  if(attacks[key].ranged)S.ammo.weapon=key;
+  save();cockpit.render();renderAmmo();
+}
+function attackRollMode(){return window.RPGHealth?.weaponRollMode(effectiveRollMode())||effectiveRollMode();}
+function sneakTurnStamp(){return S.rpgSneakTurnStamp||'local:'+S.turn;}
 function sneakEligible(spec,context){
   if(!(spec.finesse||spec.ranged||spec.psychic))return false;
-  if((window.RPGHealth?.weaponRollMode(effectiveRollMode())||effectiveRollMode())==='dis')return false;
+  if(attackRollMode()==='dis')return false;
   const used=S[sneakBucket(context)];
   if(used)return false;
-  const advantage=(window.RPGHealth?.weaponRollMode(effectiveRollMode())||effectiveRollMode())==='adv';
+  const advantage=attackRollMode()==='adv';
   return advantage||S.conditions.allyAdjacent;
 }
 function breakInvisibilityForAttack(){
@@ -394,7 +414,7 @@ function startAttack(key,context='own'){
     if(key==='kori')S.physicalFollowup=false;
     if(key==='psychic'&&cost==='action')S.psychicFollowup=true;
     if(key==='psychic2')S.psychicFollowup=false;
-    S.pending={attackKind:'weapon',resultId:crypto.randomUUID(),kind:'attack',name:spec.name,key,sharp,projectile:projectile?clone(projectile):null,context:context==='reaction'?'reaction':'own',useSneak:sneakEligible(spec,context),targetId:window.RPGConnect?.getStatus()?.target?.id||null,visionCritical:visionMatches(),rolls:rr.rolls,nat:rr.nat,crit:rr.nat===20||(visionMatches()&&rr.nat>=17),total,bonus,mode,blessRoll:bless,luckyRoll:null,ravenRoll:null,guidedPsiRoll:null};
+    S.pending={attackKind:'weapon',resultId:crypto.randomUUID(),kind:'attack',name:spec.name,key,sharp,projectile:projectile?clone(projectile):null,context:context==='reaction'?'reaction':'own',sneakDeclared:S.sneakArmed===true,useSneak:S.sneakArmed===true&&sneakEligible(spec,context),sneakBucket:sneakBucket(context),sneakTurnStamp:sneakTurnStamp(),targetId:window.RPGConnect?.getStatus()?.target?.id||null,visionCritical:visionMatches(),rolls:rr.rolls,nat:rr.nat,crit:rr.nat===20||(visionMatches()&&rr.nat>=17),total,bonus,mode,blessRoll:bless,luckyRoll:null,ravenRoll:null,guidedPsiRoll:null};
   });
   beginPendingTransaction();
   return true;
@@ -452,7 +472,7 @@ function useGuidedStrikePending(){
 function rollDamage(count,sides){const arr=dice(count,sides);return {arr,total:sum(arr)};}
 function rufusEncounterSaveContext(label){const s=window.RPGConnect?.getStatus?.()||{};if(!s.connected)return{connected:false,target:null};if(!s.target){toast(label+' : sélectionne une cible Encounter.');return{connected:true,target:null}}return{connected:true,target:s.target}}
 function rufusRequestSave(effect){return window.RPGConnect?.requestSave?.(effect)}
-function resolveAttack(hit,useSneak=false){window.__lastAttackHit=hit;
+function resolveAttack(hit){window.__lastAttackHit=hit;
   const p=S.pending;if(!p||p.kind!=='attack')return;const spec=attacks[p.key];
   if(!hit){
     window.__lastDamageComponents=null;resolvePendingHistory(p);S.pending=null;logEvent('Attaque ratée · '+spec.name,'Jet '+p.total);save();render();window.CompanionResultFocus?.showStructured?.({eventId:p.resultId,title:spec.name+' — RATÉ',attack:{dice:p.rolls,mode:p.mode,bonus:p.bonus,extra:(p.guidedPsiRoll||0)+(p.ravenRoll||0),total:p.total}});
@@ -468,10 +488,11 @@ function resolveAttack(hit,useSneak=false){window.__lastAttackHit=hit;
   let total=primaryBase,sneakAmount=0,fireAmount=0,sneakDice=[],fireDice=[],veilPsychic=null;
   if(spec.extraPsychic){veilPsychic=rollDamage(multiplier,spec.extraPsychic);total+=veilPsychic.total;parts.push(veilPsychic.total+' psychiques');}
   let sneakText='',fireText='';
-  const eligible=sneakEligible(spec,p.context);
-  if(useSneak&&eligible){
+  const useSneak=p.sneakDeclared===true&&p.useSneak===true;
+  if(useSneak){
     const sneak=rollDamage(6*multiplier,6);sneakAmount=sneak.total;sneakDice=sneak.arr;total+=sneakAmount;sneakText=sneakAmount+' Sournoise';
-    S[sneakBucket(p.context)]=true;
+    if(p.sneakTurnStamp===sneakTurnStamp())S[p.sneakBucket]=true;
+    S.sneakArmed=false;
     if(S.fireBlade.armed&&S.fireBlade.ready){
       const fire=rollDamage(2*multiplier,6);fireAmount=fire.total;fireDice=fire.arr;total+=fireAmount;fireText=fireAmount+' feu';
       S.fireBlade.ready=false;S.fireBlade.armed=false;
@@ -489,15 +510,17 @@ function resolveAttack(hit,useSneak=false){window.__lastAttackHit=hit;
   if(window.RPGConnect?.getStatus?.().controlled){
     if(fireText)rufusRequestSave({ability:'CON',dc:16,source:'Lame du Feu Caché',condition:{name:'Aveuglé',durationType:'sourceTurnEnd',remaining:2,source:'Lame du Feu Caché',sourceCharacterId:'rufus'}});
   }
-  const fxDuration=useSneak&&eligible?1450:1050;
+  const fxDuration=crit||fireAmount?1260:useSneak?930:530;
   S.turnDamage+=total;if(p.guidedPsiRoll)S.psiDie=psiStepDown(S.psiDie);S.pending=null;logEvent('Touché · '+spec.name,detail+(window.RPGConnect?.getStatus?.().controlled&&!!fireText?' · JdS Encounter en attente':'')+(p.guidedPsiRoll?' · Frappes autoguidées : dé → '+(S.psiDie?'d'+S.psiDie:'épuisé'):''));save();render();{
     const fxKinds=[spec.psychic?'psychic':spec.ranged?'crossbow':'dagger'];
-    if(useSneak&&eligible)fxKinds.push('sneak');
+    if(p.key==='veille'||p.key==='hexen'||p.key==='bow')fxKinds.push(p.key);
+    if(projectile?.icon)fxKinds.push('ammo-'+projectile.icon);
+    if(useSneak)fxKinds.push('sneak');
     if(crit)fxKinds.push('crit');
     if(fireText)fxKinds.push('fire');
-    playFx(fxKinds.join(' '),useSneak&&eligible?'':crit?'Critique':spec.name);
+    playFx(fxKinds.join(' '),useSneak?'':crit?'Critique':spec.name,fxDuration);
   }
-  const shown=window.CompanionResultFocus?.showStructured?.({eventId:p.resultId,title:spec.name+(crit?' — CRITIQUE':''),attack:{dice:p.rolls,mode:p.mode,bonus:p.bonus,extra:(p.guidedPsiRoll||0)+(p.ravenRoll||0),total:p.total,critical:crit},damages:[{type:spec.type,amount:primaryBase,formula:(spec.count*multiplier)+'d'+spec.sides,dice:base.arr,bonus:spec.mod+sharp},...(veilPsychic?[{type:'psychiques',amount:veilPsychic.total,formula:multiplier+'d6',dice:veilPsychic.arr}]:[]),...(sneakAmount?[{type:spec.type,amount:sneakAmount,formula:(6*multiplier)+'d6',dice:sneakDice}]:[]),...(fireAmount?[{type:'feu',amount:fireAmount,formula:(2*multiplier)+'d6',dice:fireDice}]:[]),...(additional?.amount?[additional]:[])],note:refereeNote,fxDuration,potential:true});
+  const shown=window.CompanionResultFocus?.showStructured?.({eventId:p.resultId,title:spec.name+(crit?' — CRITIQUE':''),attack:{dice:p.rolls,mode:p.mode,bonus:p.bonus,extra:(p.guidedPsiRoll||0)+(p.ravenRoll||0),total:p.total,critical:crit},damageTotal:true,damages:[{label:'Arme',type:spec.type,amount:primaryBase,formula:(spec.count*multiplier)+'d'+spec.sides,dice:base.arr,bonus:spec.mod+sharp},...(veilPsychic?[{label:'Bonus de Veille-songe',type:'psychiques',amount:veilPsychic.total,formula:multiplier+'d6',dice:veilPsychic.arr}]:[]),...(sneakAmount?[{label:'Sournoise',type:spec.type,amount:sneakAmount,formula:(6*multiplier)+'d6',dice:sneakDice}]:[]),...(fireAmount?[{label:'Lame du Feu Caché',type:'feu',amount:fireAmount,formula:(2*multiplier)+'d6',dice:fireDice}]:[]),...(additional?.amount?[{...additional,label:p.projectile.name}]:[])],note:[fireText?'CON DD 16 ou Aveuglé':'',refereeNote].filter(Boolean).join(' · '),fxDuration,potential:true});
   if(!shown){
     if(matchMedia('(prefers-reduced-motion: reduce)').matches)toast(detail);
     else setTimeout(()=>toast(detail),fxDuration+32);
@@ -512,22 +535,22 @@ function renderPending(){
     el.innerHTML='<div class="pending-head"><div><div class="eyebrow">Blessure · attaque de sort</div><div class="pending-roll">'+esc(rolls)+' '+fmt(p.bonus||0)+' = '+esc(p.total??'—')+'</div></div><div class="sneak-badge">'+(p.crit?'CRITIQUE':'JET')+'</div></div><div class="pending-details">'+esc(p.mode||'normal')+' · 3d10 nécrotiques'+(p.crit?' doublés sur critique':'')+'</div><h3 class="pending-question">Est-ce que cette attaque touche ?</h3><div class="pending-actions"><button class="primary" data-special-hit="wound">Oui'+(p.crit?' · critique':'')+'</button><button class="ability" data-special-miss="wound">Non · raté</button>'+(window.RufusCombat?.online()&&S.lucky>0?'<button class="ability" data-lucky-pending>Chanceux · '+S.lucky+'/3</button>':'')+(window.RufusCombat?.online()&&S.ravenMemoryBonus?'<button class="ability" data-raven-pending>Ombre · +1d8</button>':'')+'</div>';
     return;
   }
-  const spec=attacks[p.key],eligible=sneakEligible(spec,p.context),critRange=p.visionCritical?'17–20':'20';
-  p.sneakEligible=eligible;const rolls=p.rolls.length>1?p.rolls.join(' / ')+' → '+p.nat:String(p.nat);
+  const spec=attacks[p.key],eligible=p.sneakDeclared===true&&p.useSneak===true,critRange=p.visionCritical?'17–20':'20';
+  const rolls=p.rolls.length>1?p.rolls.join(' / ')+' → '+p.nat:String(p.nat);
   if(p.nat===1){
     el.innerHTML='<div class="pending-head"><div><div class="eyebrow">'+esc(spec.name)+(p.projectile?.icon?' · '+esc(p.projectile.name):'')+' · '+esc(p.mode)+'</div><div class="pending-roll">'+esc(rolls)+' '+fmt(p.bonus)+' = '+p.total+'</div></div><div class="sneak-badge used">1 naturel</div></div>'+
       '<div class="pending-details">Échec automatique. Chanceux peut encore fournir un autre d20 avant la résolution.</div>'+
       '<h3 class="pending-question">1 naturel · attaque ratée</h3>'+
-      '<div class="pending-actions"><button class="ability dangerish" data-miss>Confirmer le raté</button>'+(S.lucky>0?'<button class="ability" data-lucky-pending>Chanceux · '+S.lucky+'/3</button>':'')+'</div>';
+      '<div class="pending-actions"><button class="ability dangerish" data-miss>Confirmer le raté</button>'+(S.lucky>0?'<button class="ability" data-lucky-pending>Chanceux · '+S.lucky+'/3</button>':'')+(!controlledCombat()?'<button class="ability" data-cancel-attack>Annuler le jet</button>':'')+'</div>';
     return;
   }
-  el.innerHTML='<div class="pending-head"><div><div class="eyebrow">'+esc(spec.name)+(p.projectile?.icon?' · '+esc(p.projectile.name):'')+' · '+esc(p.mode)+'</div><div class="pending-roll">'+esc(rolls)+' '+fmt(p.bonus)+' = '+p.total+'</div></div><div class="sneak-badge '+(eligible?'':'used')+'">'+(eligible?'Sournoise possible':'Sournoise indisponible')+'</div></div>'+
+  el.innerHTML='<div class="pending-head"><div><div class="eyebrow">'+esc(spec.name)+(p.projectile?.icon?' · '+esc(p.projectile.name):'')+' · '+esc(p.mode)+'</div><div class="pending-roll">'+esc(rolls)+' '+fmt(p.bonus)+' = '+p.total+'</div></div><div class="sneak-badge '+(eligible?'':'used')+'">'+(eligible?'Sournoise armée · 6d6':p.sneakDeclared?'Sournoise armée · non éligible':'Sournoise non armée')+'</div></div>'+
     '<div class="pending-details">Critique : '+critRange+(p.ravenRoll?' · Ombre +'+p.ravenRoll:'')+(p.luckyRoll?' · Chanceux '+p.luckyRoll:'')+'</div>'+
-    '<h3 class="pending-question">Est-ce que cette attaque touche ?</h3>'+
+    '<h3 class="pending-question">'+(controlledCombat()?'Validation Encounter en attente':'Est-ce que cette attaque touche ?')+'</h3>'+
     '<div class="pending-actions">'+
-      (eligible?'<button class="primary" data-hit-sneak>Oui · Sournoise 6d6</button>':'')+
-      '<button class="ability" data-hit>Oui'+(p.nat===20||p.visionCritical&&p.nat>=17?' · critique':'')+'</button>'+
-      '<button class="ability dangerish" data-miss>Non · raté</button>'+
+      '<button class="primary" data-hit>Touché'+(p.nat===20||p.visionCritical&&p.nat>=17?' · critique':'')+'</button>'+
+      '<button class="ability dangerish" data-miss>Raté</button>'+
+      (!controlledCombat()?'<button class="ability" data-cancel-attack>Annuler le jet</button>':'')+
       (S.lucky>0?'<button class="ability" data-lucky-pending>Chanceux · '+S.lucky+'/3</button>':'')+
       (spec.psychic&&S.psiDie&&!p.guidedPsiRoll?'<button class="ability" data-guided-psi>Frappes autoguidées · d'+S.psiDie+'</button>':'')+
       (S.ravenMemoryBonus?'<button class="ability" data-raven-pending>Ombre · +1d8</button>':'')+
@@ -580,7 +603,9 @@ async function useVision(confirmed=false){
 }
 async function castHex(name,cost,concentration){
   if(name==='Image miroir'&&window.RufusCombat?.online()&&!window.RufusCombat.consuming())return window.RufusCombat.effect({kind:'rufus-mirror',source:name},()=>castHex(name,cost,concentration));
-  if(name==='Motif hypnotique')window.RPGConnect?.prepareTargets?.({targetMode:'multi',open:false});const saveNet=name==='Motif hypnotique'?rufusEncounterSaveContext('Motif hypnotique'):{connected:false,target:null};if(saveNet.connected&&!saveNet.target){window.RPGConnect?.openTargetPicker?.();return;}
+  const isPattern=name==='Motif hypnotique';
+  if(isPattern&&controlledCombat())window.RPGConnect?.prepareTargets?.({targetMode:'multi',open:false});
+  const saveNet=isPattern&&controlledCombat()?rufusEncounterSaveContext(name):{connected:false,target:null};if(saveNet.connected&&!saveNet.target){window.RPGConnect?.openTargetPicker?.();return;}
   if(S.hexCharges<cost)return toast('Pas assez de charges Hexen Blade.');
   if(!S.economy.action)return toast('Action déjà utilisée.');
   if(concentration&&S.concentration&&S.concentration.name!==name&&!(await RPGDialogs.confirm('Mettre fin à « '+S.concentration.name+' » ?')))return;
@@ -588,7 +613,8 @@ async function castHex(name,cost,concentration){
     S.hexCharges-=cost;S.economy.action=false;
     if(concentration){S.concentration={name,source:'Hexen Blade'};S.vision.active=false;}
   },'raven');
-  if(name==='Motif hypnotique'&&saveNet.connected)rufusRequestSave({ability:'SAG',dc:15,source:'Motif hypnotique',targetMode:'multi',damageRollMode:'shared',conditions:[{name:'Charmé',durationType:'rounds',remaining:10,source:'Motif hypnotique'},{name:'Incapacité',durationType:'rounds',remaining:10,source:'Motif hypnotique'},{name:'Vitesse 0',durationType:'rounds',remaining:10,source:'Motif hypnotique'}],failureEffect:'L’effet cesse si la cible subit des dégâts ou si une créature utilise une action pour la secouer.'});
+  if(isPattern&&!saveNet.connected)toast('SAG DD 15 · Échec : charmé, incapacité et vitesse 0 · Réussite : aucun effet.');
+  if(isPattern&&saveNet.connected)rufusRequestSave({ability:'SAG',dc:15,source:'Motif hypnotique',targetMode:'multi',damageRollMode:'shared',conditions:[{name:'Charmé',durationType:'rounds',remaining:10,source:'Motif hypnotique'},{name:'Incapacité',durationType:'rounds',remaining:10,source:'Motif hypnotique'},{name:'Vitesse 0',durationType:'rounds',remaining:10,source:'Motif hypnotique'}],failureEffect:'L’effet cesse si la cible subit des dégâts ou si une créature utilise une action pour la secouer.'});
 }
 function hexDawn(logTitle='Aube · Hexen Blade'){
   const gain=die(4)+1,before=S.hexCharges;
@@ -606,8 +632,12 @@ function useReaction(name='Esquive instinctive'){
   commit(name,'Réaction consommée.',()=>{S.economy.reaction=false;});
 }
 function toggleFireBlade(){
-  if(!S.fireBlade.ready)return toast('Lame du Feu Caché déjà dépensée aujourd’hui.');
-  commit(S.fireBlade.armed?'Lame du Feu Caché désarmée':'Lame du Feu Caché armée','La prochaine Sournoise réussie '+(S.fireBlade.armed?'ne consommera pas':'consommera')+' le pouvoir.',()=>{S.fireBlade.armed=!S.fireBlade.armed;},S.fireBlade.armed?null:'fire');
+  if(S.pending)return;
+  if(!S.fireBlade.ready){
+    if(controlledCombat()&&window.RPGCorrections)return window.RPGCorrections.request('fireBladeReady',true,'Correction cockpit');
+    return commit('Lame du Feu Caché','Disponibilité restaurée manuellement.',()=>{S.fireBlade={ready:true,armed:false};});
+  }
+  commit(S.fireBlade.armed?'Lame du Feu Caché désarmée':'Lame du Feu Caché armée','La prochaine Sournoise réussie '+(S.fireBlade.armed?'ne consommera pas':'consommera')+' le pouvoir.',()=>{S.fireBlade.armed=!S.fireBlade.armed;});
 }
 function spendLucky(){
   if(window.RufusCombat?.online()&&S.pending)return window.RufusCombat.luckyPending();
@@ -632,7 +662,7 @@ function useLinceul(kind){
   },'raven');
 }
 function shortRest(){companionRestConfirm('short','Économie du tour restaurée et concentration terminée. Le dé psionique et Reconstitution du psi ne reviennent pas au repos court.',()=>{commit('Repos court','Économie du tour restaurée. Le dé psionique et Reconstitution du psi ne se restaurent pas au repos court.',()=>{S.economy={action:true,bonus:true,reaction:true,move:true};S.turnDamage=0;S.pending=null;S.psychicFollowup=false;S.physicalFollowup=false;if(S.concentration){S.concentration=null;S.vision.active=false;}})})}
-function longRest(){companionRestConfirm('long','PV, Chanceux, dé psionique d10, Reconstitution du psi, Vision, Lame du Feu Caché et pouvoirs du Linceul sont restaurés. Concentration et états de tour sont réinitialisés.',()=>{commit('Repos long','PV, Chanceux, dé psionique d10, Reconstitution du psi, Vision, Lame du Feu Caché et ressources / repos long restaurés.',()=>{S.maxHp=veilleWorn(S.inventory)?80:58;S.hp=S.maxHp;S.tempHp=0;S.lucky=3;S.psiDie=10;S.psiReconstitutionReady=true;S.fireBlade={ready:true,armed:false};S.vision={active:false,target:'',uses:0,wisPenalty:0};S.linceul.judgment=true;S.linceul.judgmentCycle=(S.linceul.judgmentCycle||0)+1;S.linceul.ravenShadow=2;S.linceul.pilgrim=true;S.ravenMemoryBonus=false;S.economy={action:true,bonus:true,reaction:true,move:true};S.sneakOwn=false;S.sneakReaction=false;S.psychicFollowup=false;S.physicalFollowup=false;S.turnDamage=0;S.concentration=null;S.pending=null;},'raven')})}
+function longRest(){companionRestConfirm('long','PV, Chanceux, dé psionique d10, Reconstitution du psi, Vision, Lame du Feu Caché et pouvoirs du Linceul sont restaurés. Concentration et états de tour sont réinitialisés.',()=>{commit('Repos long','PV, Chanceux, dé psionique d10, Reconstitution du psi, Vision, Lame du Feu Caché et ressources / repos long restaurés.',()=>{S.maxHp=veilleWorn(S.inventory)?80:58;S.hp=S.maxHp;S.tempHp=0;S.lucky=3;S.psiDie=10;S.psiReconstitutionReady=true;S.fireBlade={ready:true,armed:false};S.vision={active:false,target:'',uses:0,wisPenalty:0};S.linceul.judgment=true;S.linceul.judgmentCycle=(S.linceul.judgmentCycle||0)+1;S.linceul.ravenShadow=2;S.linceul.pilgrim=true;S.ravenMemoryBonus=false;S.economy={action:true,bonus:true,reaction:true,move:true};S.sneakOwn=false;S.sneakReaction=false;S.sneakArmed=false;S.psychicFollowup=false;S.physicalFollowup=false;S.turnDamage=0;S.concentration=null;S.pending=null;},'raven')})}
 function newDay(){
   commit('Nouveau jour','Blessure, Invisibilité, Langue du Dernier Souffle et recharge Hexen.',()=>{
     S.woundReady=true;S.invisibilityReady=true;S.linceul.lastBreath=true;hexDawn('Recharge Hexen Blade');
@@ -830,6 +860,7 @@ function setSubtab(group,id){
 }
 function switchView(id){
   S.ui.view=id;$$('.nav [data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id));$$('.view').forEach(v=>v.classList.toggle('active',v.id===id));save();
+  if(id!=='combat')cockpit?.close();
   if(id==='combat')renderAmmo();if(id==='social')renderSocial();if(id==='journal')renderJournal();if(['combat','arsenal','journal'].includes(id))renderSubtabs(id);if(window.matchMedia('(min-width:768px)').matches)window.scrollTo({top:0,behavior:'instant'});
 }
 function render(){
@@ -838,21 +869,16 @@ function render(){
   $('#mobileHp').textContent=S.hp+'/'+S.maxHp;$('#mobileTempHpInput').value=S.tempHp;$('#mobileAc').textContent=ac.ac;$('#mobileTurn').textContent=S.turn;$('#mobileTurnDamage').textContent=S.turnDamage;
   $('#mobileConcentration').classList.toggle('none',!S.concentration);$('#mobileConcText').textContent=S.concentration?S.concentration.name:'Aucune';
   $$('[data-mobile-econ]').forEach(b=>{const k=b.dataset.mobileEcon,on=!!S.economy[k];b.classList.toggle('free',on);b.classList.toggle('used',!on);});
-  $$('.economy').forEach(b=>{const k=b.dataset.econ,on=!!S.economy[k];b.classList.toggle('used',!on);const sm=$('small',b);if(sm)sm.textContent=k==='move'?(on?'9 m':'utilisé'):(on?'disponible':'utilisée');});
+  $$('.economy[data-econ]').forEach(b=>{const k=b.dataset.econ,on=!!S.economy[k];b.classList.toggle('used',!on);const sm=$('small',b);if(sm)sm.textContent=k==='move'?(on?'9 m':'utilisé'):(on?'disponible':'utilisée');});
   const conc=S.concentration;$('#turnConcentration').classList.toggle('none',!conc);$('#turnConcText').textContent=conc?conc.name:'Aucune';
   $$('.nav [data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===S.ui.view));$$('.view').forEach(v=>v.classList.toggle('active',v.id===S.ui.view));
-  $$('[data-roll-mode]').forEach(b=>b.classList.toggle('on',b.dataset.rollMode===S.rollMode));
-  $$('[data-cond]').forEach(b=>{const k=b.dataset.cond;b.classList.toggle('on',k==='agony'&&window.RufusCombat?.online()?window.RufusCombat.agonyEligible():!!S.conditions[k]);if(k==='agony')b.disabled=S.linceul.state!=='awakened';});
+  $$('[data-roll-mode]').forEach(b=>{const on=b.dataset.rollMode===S.rollMode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
+  $$('[data-cond]').forEach(b=>{const k=b.dataset.cond;const on=k==='agony'&&window.RufusCombat?.online()?window.RufusCombat.agonyEligible():!!S.conditions[k];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));if(k==='agony')b.disabled=S.linceul.state!=='awakened';});
   $('#sharpshooterToggle').classList.toggle('on',S.sharpshooter);
   $('#sharpshooterToggle').setAttribute('aria-pressed',String(S.sharpshooter));
-  for(const key of ['crossbow','bow']){
-    const spec=attacks[key];
-    $('#'+key+'Dice').textContent=fmt(spec.bonus-(S.sharpshooter?5:0))+' · 1d'+spec.sides+fmt(spec.mod+(S.sharpshooter?10:0))+' '+spec.type;
-  }
-  const sneakAvailable=!S[sneakBucket('own')];$('#restoreSneak').disabled=sneakAvailable;$('#sneakBadge').classList.toggle('used',!sneakAvailable);$('#sneakBadge').textContent=sneakAvailable?'6d6 prêts':'Dépensée';$('#sneakStatus').textContent=sneakAvailable?'Disponible · avantage ou allié adjacent.':'Utilisée sur le tour de Rufus · réaction suivie séparément.';
   $$('[data-attack]').forEach(b=>{const a=attacks[b.dataset.attack];const actionUsed=a.cost==='action'&&!S.economy.action,bonusUsed=a.cost==='bonus'&&!S.economy.bonus,followup=(b.dataset.attack==='psychic2'&&!S.psychicFollowup)||(b.dataset.attack==='kori'&&!S.physicalFollowup);b.disabled=!!S.pending||actionUsed||bonusUsed||followup;b.title=actionUsed?'Action déjà utilisée':bonusUsed?'Action bonus déjà utilisée':followup?(b.dataset.attack==='kori'?'Disponible après une attaque avec Veille-songe':'Disponible après la première Lame psychique'):'';});
   $$('.reaction-attack,.reaction-action').forEach(b=>{b.disabled=!S.economy.reaction;b.title=b.disabled?'Réaction déjà utilisée':'';});$$('.bonus-action').forEach(b=>{b.disabled=!S.economy.bonus;b.title=b.disabled?'Action bonus déjà utilisée':'';});
-  $('#fireBladeBtn').disabled=!S.fireBlade.ready;$('#fireBladeBtn').textContent=!S.fireBlade.ready?'Dépensée':S.fireBlade.armed?'Désarmer':'Armer';$('#fireBladeStatus').className='fire-ribbon-state '+(S.fireBlade.armed?'hot':'');$('#fireBladeStatus').textContent=!S.fireBlade.ready?'Dépensée aujourd’hui':S.fireBlade.armed?'ARMÉE · +2d6 prochaine Sournoise':'Disponible · non armée';
+  $('#fireBladeBtn').disabled=!!S.pending;$('#fireBladeBtn').textContent=!S.fireBlade.ready?'Restaurer':S.fireBlade.armed?'Désarmer':'Armer';$('#fireBladeStatus').textContent=!S.fireBlade.ready?'Consommée':S.fireBlade.armed?'Armée':'Disponible';
   $('#visionTarget').value=S.vision.target||'';$('#visionTarget').readOnly=!!window.RPGConnect?.getStatus()?.controlled;$('#visionBtn').disabled=!S.economy.action;$('#visionStatus').className='status-line '+(S.vision.active?'active':'');$('#visionStatus').textContent=(S.vision.active?'ACTIVE sur '+(S.vision.target||'cible')+' · avantage · critique 17–20. ':'Inactive. ')+'Utilisations depuis repos long : '+S.vision.uses+' · pénalités SAG : '+S.vision.wisPenalty;
   $('#woundBtn').disabled=!S.woundReady||!S.economy.action;$('#woundBtn').textContent=S.woundReady?'Utiliser':'Dépensé aujourd’hui';$('#invisibilityBtn').disabled=!S.invisibilityReady||!S.economy.action;$('#invisibilityBtn').textContent=S.invisibilityReady?'Lancer':'Dépensée aujourd’hui';
   $('#hexCharges').textContent=S.hexCharges;$$('.hex-spell').forEach(b=>{b.disabled=!S.economy.action||S.hexCharges<Number(b.dataset.cost);if(b.dataset.hexSpell==='Image miroir')b.textContent=S.rpgRufusMirror?.mirror?'Actif · '+S.rpgRufusMirror.mirror.doubles+' doubles':'Lancer';});
@@ -865,14 +891,43 @@ function render(){
   if($('#psiRestoreBtn'))$('#psiRestoreBtn').disabled=!S.psiReconstitutionReady||!S.economy.bonus;if($('#psiRestoreStatus'))$('#psiRestoreStatus').textContent=S.psiReconstitutionReady?'Prête · 1/repos long':'Dépensée jusqu’au repos long';
   if($('#psiTeleportBtn'))$('#psiTeleportBtn').disabled=!S.economy.bonus||!S.psiDie;if($('#psiWhispersBtn'))$('#psiWhispersBtn').disabled=!S.economy.action||!S.psiDie;if($('#psiKnackBtn'))$('#psiKnackBtn').disabled=!S.psiDie;
   $('#rufusPassives').textContent='Esquive totale'+(window.__CompanionBridge.defenses().resistances.length?' · Résistance nécrotique':'');
-  renderAmmo();renderPending();renderSocial();renderInventory();renderJournal();renderResultRibbon();renderSubtabs('arsenal');renderSubtabs('journal');
+  cockpit?.render();renderAmmo();renderPending();renderSocial();renderInventory();renderJournal();renderResultRibbon();renderSubtabs('arsenal');renderSubtabs('journal');
 }
 
+function toggleSneak(context){
+  if(S.pending||S[sneakBucket(context)])return;
+  commit('Attaque sournoise',S.sneakArmed?'Désarmée':'Armée',()=>{S.sneakArmed=!S.sneakArmed;});
+}
+function correctEconomy(key){
+  const next=!S.economy[key];
+  const resource=key==='move'?'movement':key;
+  if(window.RPGCorrections)return window.RPGCorrections.request(resource,next,'Correction cockpit');
+  commit('Économie · '+key,next?'rendue disponible':'marquée utilisée',()=>{S.economy[key]=next;});
+}
+function setCounter(label,key,value,max){
+  if(!Number.isInteger(value)||value<0||value>max||S[key]===value)return;
+  if(controlledCombat()&&window.RPGCorrections)return window.RPGCorrections.request(key,value,'Correction cockpit');
+  commit(label,'Correction · '+S[key]+' → '+value,()=>{S[key]=value;});
+}
+async function correctCounter(label,key,max){
+  const input=await RPGDialogs.prompt(label+' · 0 à '+max,String(S[key]));
+  if(input!==null&&String(input).trim())setCounter(label,key,Number(input),max);
+}
 function bind(){
   $$('.nav [data-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
   $$('[data-subtabs]').forEach(root=>root.querySelectorAll('.subtab').forEach(b=>b.onclick=()=>setSubtab(root.dataset.subtabs,b.dataset.subtab)));
-  $$('.economy').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.econ;commit('Économie · '+k,S.economy[k]?'marquée utilisée':'rendue disponible',()=>{S.economy[k]=!S.economy[k];});}));
-  $$('[data-mobile-econ]').forEach(b=>b.onclick=()=>{const k=b.dataset.mobileEcon;commit('Économie · '+k,S.economy[k]?'marquée utilisée':'rendue disponible',()=>{S.economy[k]=!S.economy[k];});});
+  for(const button of $$('.economy[data-econ], [data-mobile-econ]')){
+    button.addEventListener('click',()=>{
+      const key=button.dataset.econ||button.dataset.mobileEcon;
+      const anchor=document.activeElement;
+      if(key==='move')return correctEconomy(key);
+      if(S.ui.view!=='combat')switchView('combat');
+      const wired=anchor?.matches?.('#cc-turnbar-standard button')?anchor:
+        document.querySelector('#cc-turnbar-standard .cc-turn-'+key)?.getClientRects().length
+          ?document.querySelector('#cc-turnbar-standard .cc-turn-'+key):button;
+      cockpit.menu(key,wired);
+    });
+  }
   $('#damageBtn').onclick=$('#mobileDamage').onclick=async ()=>(await changeHp('damage'));$('#healBtn').onclick=$('#mobileHeal').onclick=async ()=>(await changeHp('heal'));bindHpInputs();
 
   $('#nextTurn').onclick=$('#mobileNextTurn').onclick=nextTurn;const stopConc=async ()=>{if(S.concentration&&(await RPGDialogs.confirm('Mettre fin à « '+S.concentration.name+' » ?')))endConcentration('arrêt manuel');};$('#turnConcentration').onclick=stopConc;$('#mobileConcentration').onclick=stopConc;
@@ -880,14 +935,25 @@ function bind(){
   $$('[data-cond]').forEach(b=>b.onclick=()=>{const before=sneakEligible(attacks.psychic,'own');const k=b.dataset.cond;if(k==='agony'&&window.RufusCombat?.online())return window.RufusCombat.requestAgony();if(k==='agony'&&S.linceul.state!=='awakened')return;S.conditions[k]=!S.conditions[k];save();render();if(k==='allyAdjacent'&&!before&&sneakEligible(attacks.psychic,'own'))playFx('sneak-ready','');});
   $('#sharpshooterToggle').onclick=()=>{S.sharpshooter=!S.sharpshooter;save();render();};
   $$('[data-attack]').forEach(b=>b.onclick=()=>startAttack(b.dataset.attack,'own'));$$('[data-reaction-attack]').forEach(b=>b.onclick=()=>startAttack(b.dataset.reactionAttack,'reaction'));
-  $('#pendingAttack').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-hit-sneak'))resolveAttack(true,true);else if(b.hasAttribute('data-hit'))resolveAttack(true,false);else if(b.hasAttribute('data-miss'))resolveAttack(false,false);else if(b.hasAttribute('data-lucky-pending'))(await spendLuckyPending());else if(b.hasAttribute('data-guided-psi'))useGuidedStrikePending();else if(b.hasAttribute('data-raven-pending'))useRavenPending();else if(b.hasAttribute('data-special-hit'))resolveWound(true);else if(b.hasAttribute('data-special-miss'))resolveWound(false);});
+  $('#pendingAttack').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-hit'))resolveAttack(true);else if(b.hasAttribute('data-miss'))resolveAttack(false);else if(b.hasAttribute('data-cancel-attack')&&!controlledCombat())undo();else if(b.hasAttribute('data-lucky-pending'))(await spendLuckyPending());else if(b.hasAttribute('data-guided-psi'))useGuidedStrikePending();else if(b.hasAttribute('data-raven-pending'))useRavenPending();else if(b.hasAttribute('data-special-hit'))resolveWound(true);else if(b.hasAttribute('data-special-miss'))resolveWound(false);});
   $$('[data-cunning]').forEach(b=>b.onclick=()=>useCunning(b.dataset.cunning));$$('.reaction-action').forEach(b=>b.onclick=()=>useReaction());
+  $('#armSneak').onclick=()=>toggleSneak('own');
+  $('#cockpitReactionSneak').onclick=()=>toggleSneak('reaction');
+  $('#cockpitLastResult').onclick=()=>{
+    const opened=document.body.classList.toggle('cockpit-result-open');
+    $('#cockpitLastResult').setAttribute('aria-expanded',String(opened));
+    if(opened)$('#resultRibbon').classList.remove('collapsed');
+  };
+  $('#cockpitAdvancedResources').onclick=()=>{cockpit.close();window.RPGCorrections?.open('psiDie');};
+  $('#cockpitCorrectLuck').onclick=()=>correctCounter('Points de Chance','lucky',3);
+  $('#cockpitHexCharges').onclick=()=>correctCounter('Charges Hexen','hexCharges',5);
+  $$('[data-hex-step]').forEach(button=>button.onclick=()=>setCounter('Charges Hexen','hexCharges',S.hexCharges+Number(button.dataset.hexStep),5));
   $('#fireBladeBtn').onclick=toggleFireBlade;$('#visionBtn').onclick=useVision;$('#woundBtn').onclick=useWound;$('#invisibilityBtn').onclick=useInvisibility;
   $$('.hex-spell').forEach(b=>b.onclick=async ()=>(await castHex(b.dataset.hexSpell,Number(b.dataset.cost),b.dataset.concentration==='true')));
   $('#hexDawnBtn').onclick=()=>commit('Aube · Hexen Blade','Recharge 1d4+1.',()=>{hexDawn();});
   $('#linceulState').onchange=e=>commit('Linceul · état','État : '+e.target.value,()=>{S.linceul.state=e.target.value;if(e.target.value!=='awakened')S.conditions.agony=false;});
   $$('.linceul-use').forEach(b=>b.onclick=()=>useLinceul(b.dataset.linceulUse));$('#luckSpendBtn').onclick=spendLucky;
-  $$('[data-psi]').forEach(b=>b.onclick=()=>commit('Dé psychique','Suivi manuel : '+(b.dataset.psi==='0'?'épuisé':'d'+b.dataset.psi),()=>{S.psiDie=Number(b.dataset.psi);}));
+  $$('[data-psi]').forEach(b=>b.onclick=()=>setCounter('Dé psionique','psiDie',Number(b.dataset.psi),10));
   $('#shortRestBtn').onclick=shortRest;$('#longRestBtn').onclick=longRest;$('#quickShortRestBtn').onclick=shortRest;$('#quickLongRestBtn').onclick=longRest;$('#mobileShortRest').onclick=shortRest;$('#mobileLongRest').onclick=longRest;$('#newDayBtn').onclick=newDay;$('#undoBtn').onclick=undo;
   $('#psiKnackBtn').onclick=usePsiKnack;$('#psiWhispersBtn').onclick=usePsiWhispers;$('#psiRestoreBtn').onclick=restorePsi;$('#psiTeleportBtn').onclick=psychicTeleport;
   $$('[data-social-mode]').forEach(b=>b.onclick=()=>{S.socialMode=b.dataset.socialMode;save();renderSocial();});$$('[data-social-surface]').forEach(b=>b.onclick=()=>{S.ui.socialTab=b.dataset.socialSurface==='inventory'?'inventory':'skills';save();renderSocial();});$$('[data-social-tab]').forEach(b=>b.onclick=()=>{S.ui.socialTab=b.dataset.socialTab;save();renderSocial();});
@@ -899,7 +965,7 @@ function bind(){
   $('#inventoryExportBtn').onclick=exportInventory;$('#inventoryImportBtn').onclick=()=>$('#inventoryImportFile').click();$('#inventoryImportFile').onchange=e=>importInventory(e.target.files?.[0]);$('#exportBtn').onclick=exportData;$('#exportNotesBtn').onclick=exportNotes;$('#importBtn').onclick=()=>$('#importFile').click();$('#importFile').onchange=e=>importData(e.target.files?.[0]);$('#restoreBackupBtn').onclick=restoreBackup;$('#resetBtn').onclick=resetAll;
 }
 
-window.__CompanionBridge={concentrationProfile:()=>({modifier:veilleWorn(S.inventory)?2:0}),id:'rufus',name:'Rufus',get maxHp(){return S.maxHp},initiative:{bonus:3,mode:'normal'},read:()=>S,healthRefresh:()=>{render();save()},used:false,ac:()=>acInfo().ac,inventory:()=>S.inventory,resources:s=>({psiDie:s.psiDie,lucky:s.lucky,hexCharges:s.hexCharges,psiReconstitutionReady:s.psiReconstitutionReady,ravenShadow:s.linceul.ravenShadow,pilgrim:s.linceul.pilgrim,judgment:s.linceul.judgment,fireBladeReady:s.fireBlade.ready,visionUses:s.vision.uses}),statuses:s=>[s.linceul.state!=='unequipped'?'linceul '+s.linceul.state:null,s.vision.active?'vision':null].filter(Boolean),custom:s=>({sneak:{own:s.sneakOwn,reaction:s.sneakReaction},linceul:s.linceul,fireBlade:s.fireBlade,vision:s.vision,pending:s.pending?{kind:s.pending.kind,attackId:s.pending.attackId}:null}),cancelPending:()=>{S.pending=null;render();save();},pending:()=>S.pending,lastHit:()=>window.__lastAttackHit??null,lastDamage:()=>Array.isArray(window.__lastDamageComponents)?window.__lastDamageComponents:null,commands:{damage:n=>applyHp('damage',n),heal:n=>applyHp('heal',n),setHP:n=>commit('PV fixés',`${n} PV`,()=>{S.hp=Math.min(S.maxHp,n)}),setTemporaryHP:n=>commit('PV temporaires',`${n} PV temp`,()=>{S.tempHp=n}),setResource:(k,v)=>{if(!['lucky','hexCharges','psiDie'].includes(k))throw Error('Ressource inconnue');commit('Ressource ajustée',`${k} : ${v}`,()=>{S[k]=v})},changeResource:(k,d)=>window.__CompanionBridge.commands.setResource(k,Math.max(0,S[k]+d)),setRollMode:m=>commit('Mode de jet',m,()=>{S.rollMode=m}),resetCombat:()=>commit('Prépa Fight','Données de tour réinitialisées · Tour 1.',()=>{S.turn=1;S.round=1;S.turnDamage=0;S.economy={action:true,bonus:true,reaction:true,move:true};window.__CompanionBridge.correctionLog=text=>commit('Correction',text,()=>{});S.sneakOwn=false;S.sneakReaction=false;S.psychicFollowup=false;S.physicalFollowup=false;S.conditions.allyAdjacent=false;S.conditions.agony=false;S.pending=null}),nextTurn,clearConcentration:()=>endConcentration('contrôle réseau'),setConcentration:name=>commit('Concentration',String(name),()=>{S.concentration={name:String(name),source:'manuel'}}),addInventoryItem:item=>commit('Objet ajouté',String(item.name||'Objet'),()=>{S.inventory.push(sanitizeItem(item))}),updateInventory:item=>commit('Objet modifié',String(item.id||item.name),()=>{let i=S.inventory.find(x=>x.name===item.id||x.name===item.name);if(!i)throw Error('Objet inconnu');if(item.qty!==undefined)i.qty=clamp(item.qty,0,999);if(item.note!==undefined)i.note=String(item.note).slice(0,3000)}),removeInventoryItem:id=>commit('Objet retiré',String(id),()=>{S.inventory=S.inventory.filter(x=>x.name!==id)}),applyHitDecision:hit=>S.pending?.kind==='wound'?resolveWound(hit):resolveAttack(hit,!!S.pending?.useSneak),undo}};
+window.__CompanionBridge={concentrationProfile:()=>({modifier:veilleWorn(S.inventory)?2:0}),id:'rufus',name:'Rufus',get maxHp(){return S.maxHp},initiative:{bonus:3,mode:'normal'},read:()=>S,healthRefresh:()=>{render();save()},used:false,ac:()=>acInfo().ac,inventory:()=>S.inventory,resources:s=>({psiDie:s.psiDie,lucky:s.lucky,hexCharges:s.hexCharges,psiReconstitutionReady:s.psiReconstitutionReady,ravenShadow:s.linceul.ravenShadow,pilgrim:s.linceul.pilgrim,judgment:s.linceul.judgment,fireBladeReady:s.fireBlade.ready,visionUses:s.vision.uses}),statuses:s=>[s.linceul.state!=='unequipped'?'linceul '+s.linceul.state:null,s.vision.active?'vision':null].filter(Boolean),custom:s=>({sneak:{own:s.sneakOwn,reaction:s.sneakReaction},linceul:s.linceul,fireBlade:s.fireBlade,vision:s.vision,pending:s.pending?{kind:s.pending.kind,attackId:s.pending.attackId}:null}),cancelPending:()=>{S.pending=null;render();save();},pending:()=>S.pending,lastHit:()=>window.__lastAttackHit??null,lastDamage:()=>Array.isArray(window.__lastDamageComponents)?window.__lastDamageComponents:null,commands:{damage:n=>applyHp('damage',n),heal:n=>applyHp('heal',n),setHP:n=>commit('PV fixés',`${n} PV`,()=>{S.hp=Math.min(S.maxHp,n)}),setTemporaryHP:n=>commit('PV temporaires',`${n} PV temp`,()=>{S.tempHp=n}),setResource:(k,v)=>{if(!['lucky','hexCharges','psiDie'].includes(k))throw Error('Ressource inconnue');commit('Ressource ajustée',`${k} : ${v}`,()=>{S[k]=v})},changeResource:(k,d)=>window.__CompanionBridge.commands.setResource(k,Math.max(0,S[k]+d)),setRollMode:m=>commit('Mode de jet',m,()=>{S.rollMode=m}),resetCombat:()=>commit('Prépa Fight','Données de tour réinitialisées · Tour 1.',()=>{S.turn=1;S.round=1;S.turnDamage=0;S.economy={action:true,bonus:true,reaction:true,move:true};window.__CompanionBridge.correctionLog=text=>commit('Correction',text,()=>{});S.sneakOwn=false;S.sneakReaction=false;S.sneakArmed=false;S.psychicFollowup=false;S.physicalFollowup=false;S.conditions.allyAdjacent=false;S.conditions.agony=false;S.pending=null}),nextTurn,clearConcentration:()=>endConcentration('contrôle réseau'),setConcentration:name=>commit('Concentration',String(name),()=>{S.concentration={name:String(name),source:'manuel'}}),addInventoryItem:item=>commit('Objet ajouté',String(item.name||'Objet'),()=>{S.inventory.push(sanitizeItem(item))}),updateInventory:item=>commit('Objet modifié',String(item.id||item.name),()=>{let i=S.inventory.find(x=>x.name===item.id||x.name===item.name);if(!i)throw Error('Objet inconnu');if(item.qty!==undefined)i.qty=clamp(item.qty,0,999);if(item.note!==undefined)i.note=String(item.note).slice(0,3000)}),removeInventoryItem:id=>commit('Objet retiré',String(id),()=>{S.inventory=S.inventory.filter(x=>x.name!==id)}),applyHitDecision:hit=>S.pending?.kind==='wound'?resolveWound(hit):resolveAttack(hit),undo}};
 window.__CompanionBridge.hasteWeapons=()=>Object.entries(attacks).filter(([id,spec])=>spec.cost!=='bonus'&&(!spec.ranged||equippedRanged().includes(id))).map(([id,spec])=>({id,label:spec.name}));window.__CompanionBridge.hasteAttack=weapon=>startAttack(weapon||'psychic','haste');
 window.__CompanionBridge.saveProfile=ability=>({modifier:effectiveAbilities().find(x=>x.abbr===ability)?.save,disadvantage:ability==='SAG'&&S.vision.wisPenalty>0});
 window.__CompanionBridge.defenses=()=>{const collier=S.inventory.find(i=>i.name==='Collier de résistance nécrotique'&&i.equipped&&i.qty>0);return {resistances:collier?['nécrotiques']:[],sources:collier?[{name:collier.name,resistance:'nécrotiques'}]:[]};};
@@ -911,13 +977,20 @@ if(typeof ResizeObserver==='function')new ResizeObserver(()=>{
   topSection.parentElement.style.setProperty('--rufus-top-height',topSection.getBoundingClientRect().height+'px');
 }).observe(topSection);
 load();bind();
+cockpit=window.RufusCockpit.bind({
+  state:()=>S,attacks,equipped:equippedRanged,guided:controlledCombat,select:selectWeapon,
+  eligibility:sneakEligible,bucket:sneakBucket,rollMode:attackRollMode,correctEconomy,
+  openArsenal:id=>{switchView('arsenal');setSubtab('arsenal',id);}
+});
 renderAmmo=window.RufusAmmoUI.bind({
-  state:()=>S,weapons:equippedRanged,controlled:controlledCombat,download,toast,
-  change:mutate=>{mutate(S);save();renderAmmo();},
+  state:()=>S,weapon:activeWeapon,controlled:controlledCombat,download,toast,
+  change:mutate=>{mutate(S);save();cockpit.render();renderAmmo();},
   commit:(title,detail,mutate)=>commit(title,detail,()=>mutate(S),undefined,true)
 });
-window.addEventListener('rpg-table:mode',renderAmmo);
-window.addEventListener('rpg-table:context',renderAmmo);
+function refreshCockpit(){cockpit.render();renderAmmo();}
+window.addEventListener('rpg-table:mode',refreshCockpit);
+window.addEventListener('rpg-table:context',refreshCockpit);
+window.addEventListener('rpg-resolution:change',refreshCockpit);
 render();switchView(S.ui.view||'combat');
 if(migrated)toast('Anciennes données Rufus récupérées dans Companion V3.');
 })();
