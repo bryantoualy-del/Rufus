@@ -170,8 +170,8 @@
       $('armSneak').setAttribute('aria-pressed', String(armed));
       const reactionSneak = $('cockpitReactionSneak');
       const usedForReaction = s[bucket('reaction')];
-      reactionSneak.disabled = !!(s.pending || usedForReaction);
-      reactionSneak.textContent = usedForReaction ? 'Sournoise consommée sur ce tour' :
+      reactionSneak.disabled = !!s.pending;
+      reactionSneak.textContent = usedForReaction ? 'Restaurer la sournoise de ce tour' :
         s.sneakArmed ? 'Désarmer la sournoise' : 'Armer la sournoise';
       reactionSneak.setAttribute('aria-pressed',String(!usedForReaction && s.sneakArmed));
       $('restoreSneak').hidden = ready;

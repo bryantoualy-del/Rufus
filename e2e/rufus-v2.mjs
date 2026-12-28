@@ -284,6 +284,12 @@ try{
   });
   await page.waitForFunction(()=>window.RPGConnect.getStatus().connected&&window.RPGTable.active());
   assert.equal(await page.evaluate(()=>window.RPGConnect.getStatus().controlled),false);
+  assert.ok(await page.evaluate(()=>document.querySelector('#ammoShoot').getBoundingClientRect().bottom<=innerHeight));
+  await tap('[data-rufus-target-toggle]');
+  assert.equal(await $('#rpg-target-dock').isVisible(),true);
+  await tap('[data-rufus-target-toggle]');
+  assert.equal(await $('#rpg-target-dock').isHidden(),true);
+
   await manual(12);
   assert.equal(await stock('fire'),1);
   await tap('[data-hit]');
@@ -321,9 +327,9 @@ try{
         targets:[{id:'enemy-a',name:'Cible de recette'}],selectedTargetId:'enemy-a'
       });
     }
+    if(msg.type==='event')socket.send(JSON.stringify({type:'ack',id:msg.event.id}));
     if(msg.type==='event'&&msg.event.type==='attack:pending-hit'){
       const id=msg.event.payload.attackId;
-      socket.send(JSON.stringify({type:'event-ack',id:msg.event.id}));
       setTimeout(()=>{
         command(socket,'verdict-guided','attack:decision',{attackId:id,hit:true});
         command(socket,'verdict-guided','attack:decision',{attackId:id,hit:true});
@@ -340,6 +346,9 @@ try{
   });
   await guided.waitForFunction(()=>window.RPGConnect.getStatus().controlled&&window.RPGConnect.getStatus().target);
   await guided.locator('[data-weapon-card=crossbow]').click();
+  assert.ok(await guided.evaluate(()=>document.querySelector('#ammoShoot').getBoundingClientRect().bottom<=innerHeight));
+  assert.match(await guided.locator('[data-rufus-target-toggle]').innerText(),/Cible de recette/);
+
   await guided.locator('[data-cond=allyAdjacent]').click();
   await guided.locator('#armSneak').click();
   await guided.locator('#manualRoll').fill('12');

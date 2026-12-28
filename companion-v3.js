@@ -668,7 +668,11 @@ function newDay(){
     S.woundReady=true;S.invisibilityReady=true;S.linceul.lastBreath=true;hexDawn('Recharge Hexen Blade');
   });
 }
-$('#restoreSneak').onclick=()=>{const bucket=sneakBucket('own');if(S[bucket])commit('Attaque sournoise','Ressource restaurée manuellement.',()=>{S[bucket]=false});};
+function restoreSneak(context){
+  const bucket=sneakBucket(context);
+  if(!S.pending&&S[bucket])commit('Attaque sournoise','Ressource restaurée manuellement.',()=>{S[bucket]=false;});
+}
+$('#restoreSneak').onclick=()=>restoreSneak('own');
 function nextTurn(){
   commit('Tour suivant','Économie du tour restaurée.',()=>{
     S.turn++;S.round++;
@@ -938,7 +942,7 @@ function bind(){
   $('#pendingAttack').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-hit'))resolveAttack(true);else if(b.hasAttribute('data-miss'))resolveAttack(false);else if(b.hasAttribute('data-cancel-attack')&&!controlledCombat())undo();else if(b.hasAttribute('data-lucky-pending'))(await spendLuckyPending());else if(b.hasAttribute('data-guided-psi'))useGuidedStrikePending();else if(b.hasAttribute('data-raven-pending'))useRavenPending();else if(b.hasAttribute('data-special-hit'))resolveWound(true);else if(b.hasAttribute('data-special-miss'))resolveWound(false);});
   $$('[data-cunning]').forEach(b=>b.onclick=()=>useCunning(b.dataset.cunning));$$('.reaction-action').forEach(b=>b.onclick=()=>useReaction());
   $('#armSneak').onclick=()=>toggleSneak('own');
-  $('#cockpitReactionSneak').onclick=()=>toggleSneak('reaction');
+  $('#cockpitReactionSneak').onclick=()=>S[sneakBucket('reaction')]?restoreSneak('reaction'):toggleSneak('reaction');
   $('#cockpitLastResult').onclick=()=>{
     const opened=document.body.classList.toggle('cockpit-result-open');
     $('#cockpitLastResult').setAttribute('aria-expanded',String(opened));

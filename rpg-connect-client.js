@@ -78,8 +78,54 @@
  }
  function installJournalMirror(){if(document.getElementById('rpg-journal-style'))return;const st=document.createElement('style');st.id='rpg-journal-style';st.textContent='.rpg-journal-entry{border:1px solid rgba(93,142,173,.42);border-left:4px solid #69a7c9;border-radius:10px;background:linear-gradient(180deg,rgba(24,42,55,.72),rgba(12,23,31,.68));padding:8px 10px;margin:0 0 7px;font:12px system-ui,sans-serif;color:#e8f4fb}.rpg-journal-entry.hit{border-left-color:#d5a95f;background:linear-gradient(180deg,rgba(62,47,24,.72),rgba(27,22,14,.68))}.rpg-journal-entry.miss{border-left-color:#8796a3}.rpg-journal-entry.turn{border-left-color:#8d79c6}.rpg-journal-entry.damage{border-left-color:#c45f55}.rpg-journal-head{display:flex;justify-content:space-between;gap:8px;color:#8fc2dc;font-size:9px;font-weight:900;letter-spacing:.08em}.rpg-journal-text{margin-top:3px;line-height:1.35}.rpg-journal-entry time{opacity:.65;font-weight:600}';document.head.appendChild(st);const mo=new MutationObserver(ms=>{const ownOnly=ms.length&&ms.every(m=>[...m.addedNodes,...m.removedNodes].every(n=>n.nodeType!==1||n.matches?.('[data-rpg-journal-entry]')));if(ownOnly)return;if(!mo._busy){mo._busy=true;requestAnimationFrame(()=>{renderRpgJournal();mo._busy=false})}});mo.observe(document.body,{subtree:true,childList:true});setTimeout(renderRpgJournal,0)}
  function targetDockHost(){return document.querySelector('#combat .turnbar,#combat .mobile-hud,#combat .hud,#turnbar,.turnbar,.mobile-hud,.hud')?.parentElement||document.querySelector('#combat,.view.active,.screen.active,main')||document.body}
+ const compactTargetMedia=matchMedia('(min-width:1000px) and (orientation:landscape)');
+ let compactTargetSlot=null;
+ function placeTargetDock(dock){
+   const nav=document.querySelector('.desktop-main-nav');
+   if(identity.id==='rufus'&&nav&&compactTargetMedia.matches){
+     if(!compactTargetSlot){
+       compactTargetSlot=document.createElement('div');
+       compactTargetSlot.id='rufusTargetSlot';
+       const trigger=document.createElement('button');
+       trigger.type='button';
+       trigger.dataset.rufusTargetToggle='';
+       trigger.setAttribute('aria-controls',dock.id);
+       trigger.onclick=()=>dock.classList.toggle('open');
+       compactTargetSlot.append(trigger);
+     }
+     if(compactTargetSlot.parentElement!==nav)nav.append(compactTargetSlot);
+     if(dock.parentElement!==compactTargetSlot)compactTargetSlot.append(dock);
+     const trigger=compactTargetSlot.querySelector('[data-rufus-target-toggle]');
+     const target=selectedTarget();
+     const label=target?'Cible · '+target.name:'Cible Encounter';
+     if(trigger.textContent!==label)trigger.textContent=label;
+     if(trigger.title!==label)trigger.title=label;
+   }else if(!dock.isConnected||dock.parentElement===compactTargetSlot){
+     const host=targetDockHost();
+     const anchor=host.querySelector?.('#turnbar,.turnbar,.mobile-hud,.hud');
+     if(anchor)anchor.insertAdjacentElement('afterend',dock);
+     else host.prepend(dock);
+     compactTargetSlot?.remove();
+   }
+ }
+ compactTargetMedia.addEventListener('change',()=>{
+   const dock=document.getElementById('rpg-target-dock');
+   if(dock)placeTargetDock(dock);
+ });
  function installTargetDock(){
-  let dock=document.getElementById('rpg-target-dock');if(!dock){dock=document.createElement('section');dock.id='rpg-target-dock';dock.className='rpg-target-dock';dock.innerHTML='<div class="rpg-target-dock-head"><span>CIBLE</span><button type="button" data-rpg-target-toggle>Changer</button></div>';const host=targetDockHost();const anchor=host.querySelector?.('#turnbar,.turnbar,.mobile-hud,.hud');anchor?.insertAdjacentElement('afterend',dock)||host.prepend(dock);dock.querySelector('[data-rpg-target-toggle]').onclick=()=>dock.classList.toggle('open')}if(activeTargetNode.parentElement!==dock)dock.append(activeTargetNode);if(targetBlock.parentElement!==dock)dock.append(targetBlock);targetBlock.hidden=!targets.length;return dock
+   let dock=document.getElementById('rpg-target-dock');
+   if(!dock){
+     dock=document.createElement('section');
+     dock.id='rpg-target-dock';
+     dock.className='rpg-target-dock';
+     dock.innerHTML='<div class="rpg-target-dock-head"><span>CIBLE</span><button type="button" data-rpg-target-toggle>Changer</button></div>';
+     dock.querySelector('[data-rpg-target-toggle]').onclick=()=>dock.classList.toggle('open');
+   }
+   placeTargetDock(dock);
+   if(activeTargetNode.parentElement!==dock)dock.append(activeTargetNode);
+   if(targetBlock.parentElement!==dock)dock.append(targetBlock);
+   targetBlock.hidden=!targets.length;
+   return dock;
  }
  function syncEncounterRound(value){
   const round=Math.max(1,Math.trunc(Number(value)||1));if(round===lastNetworkRound)return;lastNetworkRound=round;
