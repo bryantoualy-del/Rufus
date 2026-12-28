@@ -96,8 +96,12 @@ try{
   assert.equal((await state()).economy.bonus,true);
   await undo();
   await tap('#cockpitDesktopSaves');
-  assert.equal(await $('[data-combat-save=DEX]').isVisible(),true);
-  await tap('[data-cockpit-close]');
+  await tap('[data-combat-save=DEX]');
+  await $('#rpgPlayerSavePopup [data-save-manual]').fill('11');
+  await tap('#rpgPlayerSavePopup [data-save-roll]');
+  await page.waitForFunction(()=>window.RPGPlayerSaves.lastLocal?.total===18);
+  assert.match(await $('.rpg-native-dialog p').innerText(),/JdS DEX.*18/);
+  await tap('.rpg-native-dialog [data-dialog-accept]');
   await tap('[data-weapon-card=crossbow]');
   await tap('[data-projectile=fire]');
   assert.equal(await $('#ammoShoot').isDisabled(),true);
