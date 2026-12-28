@@ -185,3 +185,13 @@ body:not(.cockpit-result-open) #resultRibbon {display:none!important}
 @media(min-width:950px) and (min-height:760px) {
   body:has(.rufus-cockpit) #companion-result-focus {width:min(660px,calc(100vw - 28px));max-height:calc(100dvh - 110px)}
 }
+
+@media(min-width:950px) and (min-height:760px) {
+  body:has(#combat.active):not(.rpg-group-visible) .app {
+    padding-top:2px;
+    padding-bottom:max(4px,env(safe-area-inset-bottom));
+  }
+  .cockpit-selector {padding-top:8px}
+  .rufus-cockpit,.cockpit-panels {gap:8px}
+  .cockpit-active,.cockpit-sneak {padding-block:10px}
+}
