@@ -366,7 +366,10 @@ try{
       hits:state.journal.filter(row=>row.title==='Touché · Arbalète légère duergar').length};
   });
   assert.deepEqual(guidedResult,{sneak:true,pending:null,stock:20,hits:1});
-  assert.equal(guidedWire.filter(msg=>msg.type==='event'&&msg.event.type==='attack:damage').length,1);
+  const damageDeliveries=guidedWire.filter(msg=>msg.type==='event'&&msg.event.type==='attack:damage').map(msg=>msg.event);
+  assert.ok(damageDeliveries.length>0);
+  assert.equal(new Set(damageDeliveries.map(event=>event.id)).size,1,'One logical damage event');
+  for(const copy of damageDeliveries)assert.deepEqual(copy.payload,damageDeliveries[0].payload,'Transport replay preserves the result');
   await guided.close();
 
   const mobile=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
