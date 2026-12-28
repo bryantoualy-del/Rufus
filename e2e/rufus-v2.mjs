@@ -95,6 +95,10 @@ try{
   await tap('[data-cancel-attack]');
   assert.equal((await state()).economy.bonus,true);
   await undo();
+  // Exercise the fallback even when a service worker or the runner already warmed the CDN.
+  await page.evaluate(()=>Object.defineProperty(window,'CompanionDiceEngine',{
+    configurable:true,get:()=>undefined,set:()=>{}
+  }));
   await tap('#cockpitDesktopSaves');
   await tap('[data-combat-save=DEX]');
   await $('#rpgPlayerSavePopup [data-save-manual]').fill('11');
