@@ -284,7 +284,8 @@ try{
   });
   await page.waitForFunction(()=>window.RPGConnect.getStatus().connected&&window.RPGTable.active());
   assert.equal(await page.evaluate(()=>window.RPGConnect.getStatus().controlled),false);
-  assert.ok(await page.evaluate(()=>document.querySelector('#ammoShoot').getBoundingClientRect().bottom<=innerHeight));
+  await page.waitForFunction(()=>document.querySelector('[data-rufus-target-toggle]')?.getClientRects().length&&
+    document.querySelector('#ammoShoot').getBoundingClientRect().bottom<=innerHeight);
   await tap('[data-rufus-target-toggle]');
   assert.equal(await $('#rpg-target-dock').isVisible(),true);
   await tap('[data-rufus-target-toggle]');
@@ -346,7 +347,8 @@ try{
   });
   await guided.waitForFunction(()=>window.RPGConnect.getStatus().controlled&&window.RPGConnect.getStatus().target);
   await guided.locator('[data-weapon-card=crossbow]').click();
-  assert.ok(await guided.evaluate(()=>document.querySelector('#ammoShoot').getBoundingClientRect().bottom<=innerHeight));
+  await guided.waitForFunction(()=>document.querySelector('[data-rufus-target-toggle]')?.getClientRects().length&&
+    document.querySelector('#ammoShoot').getBoundingClientRect().bottom<=innerHeight);
   assert.match(await guided.locator('[data-rufus-target-toggle]').innerText(),/Cible de recette/);
 
   await guided.locator('[data-cond=allyAdjacent]').click();
