@@ -132,8 +132,22 @@
  dialog.querySelector('[data-save-roll]').onclick=async()=>{const item=current;if(!item||item.rolling)return;const extra=Number(dialog.querySelector('[data-save-extra]').value);if(!Number.isFinite(extra)||Math.abs(extra)>100){dialog.querySelector('[data-save-status]').textContent='Indique un bonus circonstanciel valide.';return}if(!current.request.local&&bridge.id!=='zephyr'&&!dialog.querySelector('[data-save-aura]').value){dialog.querySelector('[data-save-status]').textContent='Confirme Oui ou Non pour l’Aura sur ce jet.';return;}const physical=dialog.querySelector('[data-save-manual]').value.trim();const manual=physical?physical.split(/[/,;\s]+/).map(Number):null;if(manual&&(![1,2].includes(manual.length)||manual.some(n=>!Number.isInteger(n)||n<1||n>20))){dialog.querySelector('[data-save-status]').textContent='Saisis un ou deux d20 de 1 à 20.';return;}item.rolling=true;const q=item.request,native=profile(q),p=bridge.id==='zephyr'?{...native,modifier:native.modifier-4}:native,keys=new Set((q.conditions||[]).map(c=>norm(c.name))),selected=dialog.querySelector('[data-save-mode]').value,adv=selected==='adv'||!!p.advantage,dis=selected==='dis'||!!p.disadvantage||(q.ability==='DEX'&&keys.has('entrave')),mode=adv===dis?'normal':adv?'adv':'dis',rolls=manual||Array.from({length:mode==='normal'?1:2},()=>die(20)),natural=mode==='adv'?Math.max(...rolls):mode==='dis'?Math.min(...rolls):rolls[0],auraConfirmed=(!q.local&&bridge.id==='zephyr')||dialog.querySelector('[data-save-aura]').value==='yes',auraBonus=auraConfirmed?4:0,blessRoll=(q.local?dialog.querySelector('[data-save-bless]').checked:(q.conditions||[]).some(c=>c.effectKind==='bless'))?die(4):0,otherBonuses=(q.conditions||[]).reduce((n,c)=>n+(c.effectKind==='auraProtection'||bridge.id==='zephyr'&&c.origin==='rpg-zephyr-aura'?0:Number(c.saveBonus)||0),0),effectBonus=otherBonuses+auraBonus+blessRoll,modifier=p.modifier+extra+effectBonus,total=natural+modifier,success=total>=q.dc;
   // Store the result before 3D animation: a refresh or lost ACK cannot roll again.
   item.refinementPending=!!bridge.refineSave;item.result={requestId:q.requestId,combatId:q.combatId,targetId:q.targetId,ability:q.ability,dc:q.dc,rolls,natural,modifier,baseModifier:p.modifier,circumstantialModifier:extra,effectBonus,blessRoll,auraBonus,auraConfirmed,penalties:[],total,success,mode};if(!q.local)persist();if(dialog.open)dialog.close();
-  if(!window.CompanionDiceEngine)await new Promise(resolve=>window.addEventListener('companiondice:ready',resolve,{once:true}));
-  await window.CompanionDiceEngine.roll({label:'JdS '+q.ability+' · '+q.source,verdict:q.local?'JET DE SAUVEGARDE':success?'JET RÉUSSI':'JET RATÉ',rolls,chosen:natural,total,detail:'d20 '+rolls.join(' / ')+' → '+natural+' + '+p.modifier+(extra?' + '+extra+' circonstanciel':'')+(blessRoll?' + Bénédiction (1d4 = '+blessRoll+')':'')+(auraBonus?' + Aura de protection (+4)':'')+(otherBonuses?' + '+otherBonuses+' autres effets':'')+' = '+total+(q.dc?' / DD '+q.dc:''),mode});if(item.refinementPending){await refine(item);return;}finish(item,item.result);
+  const presentation={label:'JdS '+q.ability+' · '+q.source,verdict:q.local?'JET DE SAUVEGARDE':success?'JET RÉUSSI':'JET RATÉ',rolls,chosen:natural,total,detail:'d20 '+rolls.join(' / ')+' → '+natural+' + '+p.modifier+(extra?' + '+extra+' circonstanciel':'')+(blessRoll?' + Bénédiction (1d4 = '+blessRoll+')':'')+(auraBonus?' + Aura de protection (+4)':'')+(otherBonuses?' + '+otherBonuses+' autres effets':'')+' = '+total+(q.dc?' / DD '+q.dc:''),mode};
+  const dice=window.CompanionDiceEngine;
+  let showText=!dice;
+  if(dice){
+    try{await dice.roll(presentation);}
+    catch{showText=true;}
+  }
+  if(item.refinementPending)await refine(item);
+  else finish(item,item.result);
+  if(showText&&!item.cancelled){
+    const value=item.result;
+    const detail=value.total===total&&value.natural===natural
+      ?presentation.detail
+      :'d20 '+value.natural+' → total '+value.total+(q.dc?' / DD '+q.dc:'');
+    window.RPGDialogs?.alert(presentation.label+' · '+detail);
+  }
  };
  function receive(type,q){if(type==='player-save:ack'){if(ledger[q.requestId]){ledger[q.requestId].ack=true;persist()}return true}if(type!=='player-save:request'||!q.requestId||!q.combatId||!q.targetId||!['FOR','DEX','CON','INT','SAG','CHA'].includes(q.ability)||!Number.isFinite(q.dc))return false;
   const old=ledger[q.requestId];if(old){if(old.result&&!old.finalized&&current!==old)finish(old,old.result);else{send(old);next()}return true}

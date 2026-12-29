@@ -22,54 +22,35 @@
     return img;
   }
 
-  function bind({state,weapons,controlled,change,commit,download,toast}){
+  function bind({state,weapon,controlled,change,commit,download,toast}){
     const panel=$('ammoManager'), form=$('ammoEditor'), fields=form.elements;
     let editing=null;
     let lastOptions='',lastStocks='';
 
-    function pickWeapon(key){
-      change(s=>{s.ammo.weapon=key;});
-    }
-
     function render(){
       const s=state();
-      const equipped=weapons();
-      const key=equipped.includes(s.ammo.weapon)?s.ammo.weapon:equipped[0];
+      const active=weapon();
+      const key=Object.hasOwn(weaponNames, active)?active:null;
       const rows=key?ammo.options(s,key):[];
       const guided=controlled();
       const selected=rows.find(row=>row.id===(guided?ammo.ordinary[key].id:s.ammo.selected[key]))||rows[0];
-      const quantity=selected?ammo.stock(s.inventory,selected.id):0;
-      $('ammoWeapon').parentElement.hidden=!key;
-      $('ammoEmptyWeapons').hidden=!!key;
-      for(const option of $('ammoWeapon').options)option.hidden=!equipped.includes(option.value);
-      if(key)$('ammoWeapon').value=key;
-      for(const [weapon,label] of Object.entries(weaponNames)){
-        const button=document.querySelector('[data-select-ranged="'+weapon+'"]');
-        button.closest('article').hidden=!equipped.includes(weapon);
-        button.setAttribute('aria-pressed',String(weapon===key));
-        button.textContent=weapon===key?'Choisie':'Choisir';
-        button.setAttribute('aria-label','Sélectionner '+label);
-      }
-      const optionsSignature=JSON.stringify([key,guided,selected?.id,rows.map(row=>[row.id,row.name,row.icon,ammo.stock(s.inventory,row.id)])]);
+      const optionsSignature=JSON.stringify([key,guided,!!s.pending,selected?.id,rows.map(row=>[row.id,row.name,row.icon,ammo.stock(s.inventory,row.id)])]);
       if(lastOptions!==optionsSignature){
         lastOptions=optionsSignature;
         $('ammoOptions').replaceChildren(...rows.map(row=>{
           const button=element('button',null,'rufus-projectile');
           button.type='button';
           button.dataset.projectile=row.id;
-          button.disabled=guided;
+          button.disabled=guided||!!s.pending;
+          button.classList.toggle('is-empty',ammo.stock(s.inventory,row.id)===0);
           button.setAttribute('aria-pressed',String(row===selected));
           button.append(icon(row),element('span',row.name),element('strong',String(ammo.stock(s.inventory,row.id))));
           button.onclick=()=>change(value=>{value.ammo.selected[key]=row.id;});
           return button;
         }));
       }
-      $('ammoSummary').textContent=guided?'Tir natif en mode guidé.':selected?.icon?ammo.summary(selected)||'Effet à configurer avec le MJ.':'';
-      $('ammoSummary').hidden=!$('ammoSummary').textContent;
-      $('ammoShoot').hidden=!key;
-      $('ammoShoot').dataset.attack=key||'crossbow';
-      $('ammoShoot').disabled=!key||!s.economy.action||!!s.pending||(!guided&&quantity===0);
-      $('ammoUnavailable').hidden=!key||guided||quantity>0;
+      const summary=guided?'Tir natif en mode guidé.':selected?.icon?ammo.summary(selected)||'Effet à configurer avec le MJ.':'Munition ordinaire sélectionnée.';
+      $('ammoSummary').textContent=selected&&ammo.stock(s.inventory,selected.id)===0&&!guided?'Projectile épuisé · Choisir une autre munition.':summary;
 
       if(panel.hidden)return;
       const all=[...Object.values(ammo.ordinary),...s.ammo.types];
@@ -92,13 +73,18 @@
           button.onclick=()=>{if(!updateStock(row,quantity+step))toast('Inventaire plein.');};
           item.append(button);
         }
-        if(row.icon){
-          const edit=element('button','Modifier','ability');
-          edit.type='button';
-          edit.setAttribute('aria-label','Modifier · '+row.name);
-          edit.onclick=()=>openEditor(row);
-          item.append(edit);
-        }
+        const edit=element('button','Modifier','ability');
+        edit.type='button';
+        edit.setAttribute('aria-label','Modifier · '+row.name);
+        edit.onclick=async()=>{
+          if(row.icon)return openEditor(row);
+          const input=await RPGDialogs.prompt('Stock · '+row.name,String(quantity));
+          if(input===null)return;
+          const amount=Number(input);
+          if(!String(input).trim()||!Number.isInteger(amount)||amount<0||amount>Math.max(999,quantity))return toast('Stock invalide.');
+          if(!updateStock(row,amount))toast('Inventaire plein.');
+        };
+        item.append(edit);
         return item;
       }));
     }
@@ -164,8 +150,6 @@
       $('ammoManagerClose').focus();
     };
 
-    $('ammoWeapon').onchange=e=>pickWeapon(e.target.value);
-    document.querySelectorAll('[data-select-ranged]').forEach(button=>button.onclick=()=>pickWeapon(button.dataset.selectRanged));
     $('ammoManageBtn').onclick=()=>setPanel(panel.hidden);
     $('ammoManagerClose').onclick=()=>setPanel(false);
     $('ammoAdd').onclick=()=>openEditor();
