@@ -262,7 +262,9 @@ function undo(){
       if(S.journal.length>snap.journalLength)S.journal.length=snap.journalLength;
     }else S.journal=S.journal.slice(-snap.journalLength);
   }else S.journal=S.journal.slice(-snap.journalLength);
-  S.history=remaining;save();render();toast('Dernière action restaurée.');
+  S.history=remaining;save();render();
+  window.CompanionResultFocus?.syncHistory?.();
+  toast('Dernière action restaurée.');
 }
 
 function toast(msg){
@@ -883,7 +885,7 @@ function render(){
   $$('[data-attack]').forEach(b=>{const a=attacks[b.dataset.attack];const actionUsed=a.cost==='action'&&!S.economy.action,bonusUsed=a.cost==='bonus'&&!S.economy.bonus,followup=(b.dataset.attack==='psychic2'&&!S.psychicFollowup)||(b.dataset.attack==='kori'&&!S.physicalFollowup);b.disabled=!!S.pending||actionUsed||bonusUsed||followup;b.title=actionUsed?'Action déjà utilisée':bonusUsed?'Action bonus déjà utilisée':followup?(b.dataset.attack==='kori'?'Disponible après une attaque avec Veille-songe':'Disponible après la première Lame psychique'):'';});
   $$('.reaction-attack,.reaction-action').forEach(b=>{b.disabled=!S.economy.reaction;b.title=b.disabled?'Réaction déjà utilisée':'';});$$('.bonus-action').forEach(b=>{b.disabled=!S.economy.bonus;b.title=b.disabled?'Action bonus déjà utilisée':'';});
   $('#fireBladeBtn').disabled=!!S.pending;$('#fireBladeBtn').textContent=!S.fireBlade.ready?'Restaurer':S.fireBlade.armed?'Désarmer':'Armer';$('#fireBladeStatus').textContent=!S.fireBlade.ready?'Consommée':S.fireBlade.armed?'Armée':'Disponible';
-  $('#visionTarget').value=S.vision.target||'';$('#visionTarget').readOnly=!!window.RPGConnect?.getStatus()?.controlled;$('#visionBtn').disabled=!S.economy.action;$('#visionStatus').className='status-line '+(S.vision.active?'active':'');$('#visionStatus').textContent=(S.vision.active?'ACTIVE sur '+(S.vision.target||'cible')+' · avantage · critique 17–20. ':'Inactive. ')+'Utilisations depuis repos long : '+S.vision.uses+' · pénalités SAG : '+S.vision.wisPenalty;
+  $('#visionTarget').value=S.vision.target||'';$('#visionTarget').readOnly=!!window.RPGConnect?.getStatus()?.controlled;$('#visionBtn').disabled=!S.economy.action||!!S.pending;$('#visionStatus').className='status-line '+(S.vision.active?'active':'');$('#visionStatus').textContent=(S.vision.active?'ACTIVE sur '+(S.vision.target||'cible')+' · avantage · critique 17–20. ':'Inactive. ')+'Utilisations depuis repos long : '+S.vision.uses+' · pénalités SAG : '+S.vision.wisPenalty;
   $('#woundBtn').disabled=!S.woundReady||!S.economy.action;$('#woundBtn').textContent=S.woundReady?'Utiliser':'Dépensé aujourd’hui';$('#invisibilityBtn').disabled=!S.invisibilityReady||!S.economy.action;$('#invisibilityBtn').textContent=S.invisibilityReady?'Lancer':'Dépensée aujourd’hui';
   $('#hexCharges').textContent=S.hexCharges;$$('.hex-spell').forEach(b=>{b.disabled=!S.economy.action||S.hexCharges<Number(b.dataset.cost);if(b.dataset.hexSpell==='Image miroir')b.textContent=S.rpgRufusMirror?.mirror?'Actif · '+S.rpgRufusMirror.mirror.doubles+' doubles':'Lancer';});
   $('#linceulState').value=S.linceul.state;const li=acInfo();$('#linceulSummary').innerHTML='<div><small>CA actuelle</small><b>'+li.ac+' · '+esc(li.label)+'</b></div><div><small>Jugement différé</small><b>'+(S.linceul.judgment?'prêt':'dépensé')+'</b></div><div><small>Ombre du Corbeau</small><b>'+(S.linceul.state==='awakened'?(S.linceul.ravenShadow+' / 2'):'verrouillée')+'</b></div>';
@@ -902,12 +904,6 @@ function toggleSneak(context){
   if(S.pending||S[sneakBucket(context)])return;
   commit('Attaque sournoise',S.sneakArmed?'Désarmée':'Armée',()=>{S.sneakArmed=!S.sneakArmed;});
 }
-function correctEconomy(key){
-  const next=!S.economy[key];
-  const resource=key==='move'?'movement':key;
-  if(window.RPGCorrections)return window.RPGCorrections.request(resource,next,'Correction cockpit');
-  commit('Économie · '+key,next?'rendue disponible':'marquée utilisée',()=>{S.economy[key]=next;});
-}
 function setCounter(label,key,value,max){
   if(!Number.isInteger(value)||value<0||value>max||S[key]===value)return;
   if(controlledCombat()&&window.RPGCorrections)return window.RPGCorrections.request(key,value,'Correction cockpit');
@@ -920,18 +916,6 @@ async function correctCounter(label,key,max){
 function bind(){
   $$('.nav [data-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
   $$('[data-subtabs]').forEach(root=>root.querySelectorAll('.subtab').forEach(b=>b.onclick=()=>setSubtab(root.dataset.subtabs,b.dataset.subtab)));
-  for(const button of $$('.economy[data-econ], [data-mobile-econ]')){
-    button.addEventListener('click',()=>{
-      const key=button.dataset.econ||button.dataset.mobileEcon;
-      const anchor=document.activeElement;
-      if(key==='move')return correctEconomy(key);
-      if(S.ui.view!=='combat')switchView('combat');
-      const wired=anchor?.matches?.('#cc-turnbar-standard button')?anchor:
-        document.querySelector('#cc-turnbar-standard .cc-turn-'+key)?.getClientRects().length
-          ?document.querySelector('#cc-turnbar-standard .cc-turn-'+key):button;
-      cockpit.menu(key,wired);
-    });
-  }
   $('#damageBtn').onclick=$('#mobileDamage').onclick=async ()=>(await changeHp('damage'));$('#healBtn').onclick=$('#mobileHeal').onclick=async ()=>(await changeHp('heal'));bindHpInputs();
 
   $('#nextTurn').onclick=$('#mobileNextTurn').onclick=nextTurn;const stopConc=async ()=>{if(S.concentration&&(await RPGDialogs.confirm('Mettre fin à « '+S.concentration.name+' » ?')))endConcentration('arrêt manuel');};$('#turnConcentration').onclick=stopConc;$('#mobileConcentration').onclick=stopConc;
@@ -952,7 +936,7 @@ function bind(){
   $('#cockpitCorrectLuck').onclick=()=>correctCounter('Points de Chance','lucky',3);
   $('#cockpitHexCharges').onclick=()=>correctCounter('Charges Hexen','hexCharges',5);
   $$('[data-hex-step]').forEach(button=>button.onclick=()=>setCounter('Charges Hexen','hexCharges',S.hexCharges+Number(button.dataset.hexStep),5));
-  $('#fireBladeBtn').onclick=toggleFireBlade;$('#visionBtn').onclick=useVision;$('#woundBtn').onclick=useWound;$('#invisibilityBtn').onclick=useInvisibility;
+  $('#fireBladeBtn').onclick=toggleFireBlade;$('#visionBtn').onclick=()=>useVision();$('#woundBtn').onclick=useWound;$('#invisibilityBtn').onclick=useInvisibility;
   $$('.hex-spell').forEach(b=>b.onclick=async ()=>(await castHex(b.dataset.hexSpell,Number(b.dataset.cost),b.dataset.concentration==='true')));
   $('#hexDawnBtn').onclick=()=>commit('Aube · Hexen Blade','Recharge 1d4+1.',()=>{hexDawn();});
   $('#linceulState').onchange=e=>commit('Linceul · état','État : '+e.target.value,()=>{S.linceul.state=e.target.value;if(e.target.value!=='awakened')S.conditions.agony=false;});
@@ -971,6 +955,7 @@ function bind(){
 
 window.__CompanionBridge={concentrationProfile:()=>({modifier:veilleWorn(S.inventory)?2:0}),id:'rufus',name:'Rufus',get maxHp(){return S.maxHp},initiative:{bonus:3,mode:'normal'},read:()=>S,healthRefresh:()=>{render();save()},used:false,ac:()=>acInfo().ac,inventory:()=>S.inventory,resources:s=>({psiDie:s.psiDie,lucky:s.lucky,hexCharges:s.hexCharges,psiReconstitutionReady:s.psiReconstitutionReady,ravenShadow:s.linceul.ravenShadow,pilgrim:s.linceul.pilgrim,judgment:s.linceul.judgment,fireBladeReady:s.fireBlade.ready,visionUses:s.vision.uses}),statuses:s=>[s.linceul.state!=='unequipped'?'linceul '+s.linceul.state:null,s.vision.active?'vision':null].filter(Boolean),custom:s=>({sneak:{own:s.sneakOwn,reaction:s.sneakReaction},linceul:s.linceul,fireBlade:s.fireBlade,vision:s.vision,pending:s.pending?{kind:s.pending.kind,attackId:s.pending.attackId}:null}),cancelPending:()=>{S.pending=null;render();save();},pending:()=>S.pending,lastHit:()=>window.__lastAttackHit??null,lastDamage:()=>Array.isArray(window.__lastDamageComponents)?window.__lastDamageComponents:null,commands:{damage:n=>applyHp('damage',n),heal:n=>applyHp('heal',n),setHP:n=>commit('PV fixés',`${n} PV`,()=>{S.hp=Math.min(S.maxHp,n)}),setTemporaryHP:n=>commit('PV temporaires',`${n} PV temp`,()=>{S.tempHp=n}),setResource:(k,v)=>{if(!['lucky','hexCharges','psiDie'].includes(k))throw Error('Ressource inconnue');commit('Ressource ajustée',`${k} : ${v}`,()=>{S[k]=v})},changeResource:(k,d)=>window.__CompanionBridge.commands.setResource(k,Math.max(0,S[k]+d)),setRollMode:m=>commit('Mode de jet',m,()=>{S.rollMode=m}),resetCombat:()=>commit('Prépa Fight','Données de tour réinitialisées · Tour 1.',()=>{S.turn=1;S.round=1;S.turnDamage=0;S.economy={action:true,bonus:true,reaction:true,move:true};window.__CompanionBridge.correctionLog=text=>commit('Correction',text,()=>{});S.sneakOwn=false;S.sneakReaction=false;S.sneakArmed=false;S.psychicFollowup=false;S.physicalFollowup=false;S.conditions.allyAdjacent=false;S.conditions.agony=false;S.pending=null}),nextTurn,clearConcentration:()=>endConcentration('contrôle réseau'),setConcentration:name=>commit('Concentration',String(name),()=>{S.concentration={name:String(name),source:'manuel'}}),addInventoryItem:item=>commit('Objet ajouté',String(item.name||'Objet'),()=>{S.inventory.push(sanitizeItem(item))}),updateInventory:item=>commit('Objet modifié',String(item.id||item.name),()=>{let i=S.inventory.find(x=>x.name===item.id||x.name===item.name);if(!i)throw Error('Objet inconnu');if(item.qty!==undefined)i.qty=clamp(item.qty,0,999);if(item.note!==undefined)i.note=String(item.note).slice(0,3000)}),removeInventoryItem:id=>commit('Objet retiré',String(id),()=>{S.inventory=S.inventory.filter(x=>x.name!==id)}),applyHitDecision:hit=>S.pending?.kind==='wound'?resolveWound(hit):resolveAttack(hit),undo}};
 window.__CompanionBridge.hasteWeapons=()=>Object.entries(attacks).filter(([id,spec])=>spec.cost!=='bonus'&&(!spec.ranged||equippedRanged().includes(id))).map(([id,spec])=>({id,label:spec.name}));window.__CompanionBridge.hasteAttack=weapon=>startAttack(weapon||'psychic','haste');
+window.__CompanionBridge.checkProfile=ability=>({modifier:effectiveAbilities().find(x=>x.abbr===ability)?.mod,disadvantage:ability==='SAG'&&S.vision.wisPenalty>0});
 window.__CompanionBridge.saveProfile=ability=>({modifier:effectiveAbilities().find(x=>x.abbr===ability)?.save,disadvantage:ability==='SAG'&&S.vision.wisPenalty>0});
 window.__CompanionBridge.defenses=()=>{const collier=S.inventory.find(i=>i.name==='Collier de résistance nécrotique'&&i.equipped&&i.qty>0);return {resistances:collier?['nécrotiques']:[],sources:collier?[{name:collier.name,resistance:'nécrotiques'}]:[]};};
 window.__CompanionBridge.rufusNative={guided:useGuidedStrikePending,absorb:()=>useLinceul('ravenShadow'),commit,log:logEvent,fx:playFx,die,visionMatches};
@@ -983,7 +968,8 @@ if(typeof ResizeObserver==='function')new ResizeObserver(()=>{
 load();bind();
 cockpit=window.RufusCockpit.bind({
   state:()=>S,attacks,equipped:equippedRanged,guided:controlledCombat,select:selectWeapon,
-  eligibility:sneakEligible,bucket:sneakBucket,rollMode:attackRollMode,correctEconomy,
+  eligibility:sneakEligible,bucket:sneakBucket,rollMode:attackRollMode,
+  abilities:effectiveAbilities,
   openArsenal:id=>{switchView('arsenal');setSubtab('arsenal',id);}
 });
 renderAmmo=window.RufusAmmoUI.bind({

@@ -10,7 +10,7 @@
     bow: ['arc-standard', 'Deux mains']
   };
   const labels = {
-    action: 'Actions', bonus: 'Actions bonus', reaction: 'Réactions',
+    action: 'Actions', bonus: 'Actions bonus', reaction: 'Réactions', other: 'Autres capacités',
     saves: 'Jets de sauvegarde', resources: 'Ressources et effets', veille: 'Veille-songe'
   };
   const signed = n => (n >= 0 ? '+' : '') + n;
@@ -21,7 +21,7 @@
     return 'veille';
   }
 
-  function bind({ state, attacks, equipped, guided, select, eligibility, bucket, rollMode, correctEconomy, openArsenal }) {
+  function bind({ state, attacks, equipped, guided, select, eligibility, bucket, rollMode, abilities, openArsenal }) {
     const popup = $('cockpitPopup');
     const cards = all('[data-weapon-card]');
     const panes = all('[data-cockpit-pane]');
@@ -29,6 +29,31 @@
     const proxies = all('[data-native-control]');
     const portrait = $('cockpitWeaponImage');
     const attack = $('ammoShoot');
+    const abilityHost = $('combatAbilities');
+    const abilityTiles = abilities().map(({abbr, name, prof}) => {
+      const tile = document.createElement('div');
+      tile.className = 'combat-ability';
+      tile.dataset.proficient = String(prof);
+      tile.innerHTML = '<strong></strong><button type="button"></button><button type="button"></button>';
+      const [score, check, save] = tile.children;
+      check.setAttribute('aria-label', 'Test de ' + name);
+      save.setAttribute('aria-label', 'Jet de sauvegarde de ' + name + (prof ? ' · maîtrisé' : ''));
+      check.onclick = () => window.RPGPlayerSaves.prepareLocal(abbr, {check: true});
+      save.onclick = () => window.RPGPlayerSaves.prepareLocal(abbr);
+      abilityHost.append(tile);
+      return {score, check, save};
+    });
+    const vision = $('cockpitVisionDialog');
+    const visionCard = document.querySelector('.vision-card');
+    const visionHome = visionCard.parentNode;
+    $('cockpitVision').onclick = () => {
+      close();
+      $('cockpitVisionContent').append(visionCard);
+      vision.showModal();
+      $('visionTarget').readOnly = !!window.RPGConnect?.getStatus()?.controlled;
+    };
+    $('visionBtn').addEventListener('click', () => vision.close(), true);
+    vision.addEventListener('close', () => visionHome.prepend(visionCard));
     let anchor = null;
 
     function close(restoreFocus = false) {
@@ -81,9 +106,6 @@
         if (button.dataset.nativeControl) document.querySelector(button.dataset.nativeControl)?.focus();
       };
     }
-    for (const button of all('[data-economy-correction]')) {
-      button.onclick = () => correctEconomy(button.dataset.economyCorrection);
-    }
     popup.addEventListener('click', event => {
       if (event.target.closest('[data-cunning], .reaction-action, [data-reaction-attack], [data-combat-save]')) close();
     });
@@ -123,7 +145,7 @@
       const isRanged = !!spec.ranged;
       const sharp = isRanged && s.sharpshooter;
       const ready = !s[bucket('own')];
-      const eligible = eligibility(spec, 'own');
+
       const armed = ready && s.sneakArmed;
       const ammo = window.RufusAmmo;
       const projectile = isRanged && (guided()
@@ -131,6 +153,19 @@
         : ammo.options(s, key).find(row => row.id === s.ammo.selected[key]) || ammo.ordinary[key]);
       const depleted = projectile && !guided() && ammo.stock(s.inventory, projectile.id) === 0;
       const fire = armed && s.fireBlade.armed && s.fireBlade.ready;
+      const followup = key === 'veille' && s.physicalFollowup ? 'kori' :
+        key === 'psychic' && s.psychicFollowup ? 'psychic2' : null;
+      const attackKey = !s.pending && followup && s.economy.bonus ? followup : key;
+      const strike = attacks[attackKey];
+      const eligible = eligibility(strike, 'own');
+
+      abilities().forEach(({abbr, score, mod, save}, index) => {
+        const tile = abilityTiles[index];
+        tile.score.textContent = abbr + ' ' + score;
+        tile.check.textContent = 'Test ' + signed(mod);
+        tile.save.textContent = 'JDS ' + signed(save);
+      });
+      $('cockpitVisionStatus').textContent = s.vision.active ? 'Active · ' + s.vision.target : 'Action · Concentration';
 
       for (const card of cards) {
         const cardKey = card.dataset.weaponCard;
@@ -160,7 +195,14 @@
       for (const step of all('[data-hex-step]')) {
         step.disabled = Number(step.dataset.hexStep) < 0 ? s.hexCharges <= 0 : s.hexCharges >= 5;
       }
-      for (const proxy of proxies) proxy.disabled = !!document.querySelector(proxy.dataset.nativeControl)?.disabled;
+      for (const proxy of proxies) {
+        const native = document.querySelector(proxy.dataset.nativeControl);
+        const agonyUnavailable = native?.id === 'arsenalAgony' && s.linceul.state !== 'awakened';
+        proxy.disabled = !!(s.pending || native?.disabled || agonyUnavailable);
+        proxy.title = agonyUnavailable ? 'Nécessite le Linceul éveillé' :
+          native?.title || (proxy.disabled ? 'Ressource ou action indisponible' : '');
+        if (native?.id === 'arsenalAgony') proxy.setAttribute('aria-pressed', native.getAttribute('aria-pressed') || 'false');
+      }
 
       $('sneakBadge').textContent = !ready ? 'Consommée' : armed ? 'Armée' : eligible ? 'Éligible' : 'Disponible · condition manquante';
       $('sneakBadge').dataset.state = !ready ? 'spent' : armed ? 'armed' : eligible ? 'eligible' : 'available';
@@ -180,12 +222,19 @@
       $('cockpitAdvantage').textContent = rollMode() === 'adv' ? 'Avantage effectif' : rollMode() === 'dis' ? 'Désavantage effectif' : 'Jet normal';
       $('cockpitFire').dataset.state = !s.fireBlade.ready ? 'spent' : s.fireBlade.armed ? 'armed' : 'ready';
 
-      attack.dataset.attack = key;
-      attack.disabled = !!(s.pending || !s.economy.action || depleted);
-      attack.title = depleted ? 'Projectile épuisé' : !s.economy.action ? 'Action déjà utilisée' : '';
-      attack.textContent = (isRanged ? 'Tirer' : 'Attaquer') + ' · ' + spec.name +
-        (projectile ? ' · ' + projectile.name : '') + (depleted ? ' · Épuisé' : '') +
-        (armed ? ' · Sournoise armée' : '') + (fire ? ' + Feu Caché' : '');
+      attack.dataset.attack = attackKey;
+      attack.dataset.cost = strike.cost;
+      attack.disabled = !!(s.pending || !s.economy[strike.cost] || depleted);
+      attack.title = depleted ? 'Projectile épuisé' : s.pending ? 'Jet en cours' :
+        !s.economy[strike.cost] ? (followup ? 'Action bonus déjà utilisée' : 'Action déjà utilisée') : '';
+      const name = attackKey === 'psychic2' ? 'Seconde lame' : attackKey === 'kori' ? 'Kori' : strike.name;
+      attack.firstElementChild.textContent = (isRanged ? 'Tirer' : 'Attaquer') + ' · ' + name;
+      attack.lastElementChild.textContent = strike.cost === 'bonus'
+        ? 'Action bonus · ' + signed(strike.bonus) + ' · ' + strike.count + 'd' + strike.sides +
+          (strike.mod ? signed(strike.mod) : '') + ' ' + strike.type
+        : [projectile?.name, depleted && 'Épuisé', armed && 'Sournoise armée', fire && 'Feu Caché']
+          .filter(Boolean).join(' · ');
+
     }
 
     return { render, menu, close };

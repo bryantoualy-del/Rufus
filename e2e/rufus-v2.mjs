@@ -50,6 +50,52 @@ try{
   };
   const undo=()=>page.evaluate(()=>window.__CompanionBridge.commands.undo());
 
+  const capture = async name => {
+    if (process.env.RUFUS_CAPTURES) {
+      await page.waitForFunction(()=>!document.querySelector('#toast.show'));
+      await page.screenshot({path:resolve(process.env.RUFUS_CAPTURES,name+'.png')});
+    }
+  };
+  await page.waitForFunction(()=>document.querySelector('#cc-turnbar-standard'));
+  const strikeBox = await $('#ammoShoot').boundingBox();
+  await capture('apres');
+  for (const key of ['action','bonus','reaction']) {
+    await tap('.cc-turn-'+key);
+    assert.equal((await state()).economy[key],false,key);
+    assert.equal((await state()).pending,null);
+    await tap('.cc-turn-'+key);
+    assert.equal((await state()).economy[key],true,key);
+  }
+  for(const key of ['action','bonus','reaction','other']){
+    await tap('[data-cockpit-menu='+key+']');
+    assert.equal(await $('[data-cockpit-pane='+key+']').isVisible(),true);
+    assert.equal((await state()).economy.action,true);
+    assert.equal((await state()).economy.bonus,true);
+    assert.equal((await state()).economy.reaction,true);
+    assert.deepEqual(await $('#ammoShoot').boundingBox(),strikeBox);
+    await capture('tactique-'+key);
+    await tap('[data-cockpit-close]');
+  }
+  const abilityLabels = await $('.combat-ability').allTextContents();
+  assert.deepEqual(abilityLabels,['FOR 8Test -1JDS -1','DEX 16Test +3JDS +7','CON 14Test +2JDS +2',
+    'INT 13Test +1JDS +5','SAG 14Test +2JDS +2','CHA 16Test +3JDS +3']);
+  assert.deepEqual(await $('.combat-ability[data-proficient=true] > strong').allTextContents(),['DEX 16','INT 13']);
+  if(process.env.RUFUS_CAPTURES)await $('.top').screenshot({path:resolve(process.env.RUFUS_CAPTURES,'entete.png')});
+  await tap('#cockpitVision');
+  await $('#visionTarget').fill('Sentinelle de recette');
+  await capture('vision');
+  await $('#cockpitVisionDialog').getByRole('button',{name:'Fermer'}).click();
+  assert.equal((await state()).vision.uses,0);
+  await tap('#cockpitVision');
+  await $('#visionTarget').fill('Sentinelle de recette');
+  await tap('#visionBtn');
+  assert.equal((await state()).vision.target,'Sentinelle de recette');
+  assert.equal((await state()).vision.uses,1);
+  assert.equal((await state()).economy.action,false);
+  await undo();
+  assert.equal((await state()).vision.uses,0);
+  assert.equal((await state()).economy.action,true);
+
   const loadedIcons=()=>page.evaluate(()=>{
     const icons=[...document.querySelectorAll('.cockpit-weapon img, #ammoOptions img')];
     return icons.length===9&&icons.every(icon=>icon.complete&&icon.naturalWidth>0&&/\.(webp|png)$/.test(icon.src));
@@ -61,6 +107,9 @@ try{
     assert.equal(await $('[data-weapon-card='+key+']').getAttribute('aria-pressed'),'true');
     assert.equal((await state()).economy.action,true);
     assert.equal((await state()).pending,null);
+    assert.deepEqual(await $('#ammoShoot').boundingBox(),strikeBox);
+    await $('#cockpitWeaponImage').evaluate(img=>img.decode());
+    await capture('arme-'+key);
   }
   await page.waitForFunction(()=>[...document.querySelectorAll('.cockpit-weapon img, #ammoOptions img')]
     .every(icon=>icon.complete&&icon.naturalWidth>0));
@@ -84,12 +133,19 @@ try{
   await tap('[data-native-control="#hexDawnBtn"]');
   assert.equal((await state()).hexCharges,5);
   await tap('[data-weapon-card=veille]');
-  assert.equal(await $('[data-attack=kori]').isDisabled(),true);
+  assert.equal(await $('#ammoShoot').getAttribute('data-attack'),'veille');
   await manual(12);
   await tap('[data-miss]');
   await result();
   await closeResult();
   assert.equal(await $('[data-attack=kori]').isEnabled(),true);
+  await capture('transition-kori');
+  await tap('.cc-turn-bonus');
+  assert.equal(await $('#ammoShoot').isDisabled(),true);
+  assert.equal(await $('#ammoShoot').getAttribute('data-attack'),'veille');
+  await tap('.cc-turn-bonus');
+  assert.equal(await $('#ammoShoot').getAttribute('data-attack'),'kori');
+  assert.deepEqual(await $('#ammoShoot').boundingBox(),strikeBox);
   await manual(12,'[data-attack=kori]');
   assert.equal((await state()).economy.bonus,false);
   await tap('[data-cancel-attack]');
@@ -99,8 +155,18 @@ try{
   await page.evaluate(()=>Object.defineProperty(window,'CompanionDiceEngine',{
     configurable:true,get:()=>undefined,set:()=>{}
   }));
-  await tap('#cockpitDesktopSaves');
-  await tap('[data-combat-save=DEX]');
+  await page.getByRole('button',{name:'Test de Dextérité',exact:true}).click();
+  const roll = $('#rpgPlayerSavePopup');
+  assert.match(await roll.innerText(),/TEST DE CARACTÉRISTIQUE/);
+  await roll.locator('[data-save-mode]').selectOption('adv');
+  await roll.locator('[data-save-extra]').fill('2');
+  await roll.locator('[data-save-manual]').fill('4 / 11');
+  await capture('test-dex');
+  await roll.locator('[data-save-roll]').click();
+  await page.waitForFunction(()=>window.RPGPlayerSaves.lastLocal?.total===16);
+  await tap('.rpg-native-dialog [data-dialog-accept]');
+  await page.getByRole('button',{name:'Jet de sauvegarde de Dextérité · maîtrisé'}).click();
+  await capture('jds-dex');
   await $('#rpgPlayerSavePopup [data-save-manual]').fill('11');
   await tap('#rpgPlayerSavePopup [data-save-roll]');
   await page.getByRole('button',{name:'Conserver le jet',exact:true}).click();
@@ -211,16 +277,17 @@ try{
   await closeResult();
   await tap('#restoreSneak');
   assert.equal((await state()).sneakOwn,false);
+  await capture('transition-seconde-lame');
   await manual(12,'[data-attack=psychic2]');
   assert.equal((await state()).economy.bonus,false);
   await tap('[data-miss]');
   await closeResult();
   await undo();
-  await tap('.cc-turn-bonus');
+  await tap('[data-cockpit-menu=bonus]');
   assert.equal((await state()).economy.bonus,true);
   await tap('[data-cunning=Foncer]');
   assert.equal((await state()).economy.bonus,false);
-  await tap('.cc-turn-reaction');
+  await tap('[data-cockpit-menu=reaction]');
   assert.equal((await state()).economy.reaction,true);
   await tap('.reaction-action');
   assert.equal((await state()).economy.reaction,false);
@@ -231,7 +298,7 @@ try{
     bridge.read().sneakOwn=true;
     bridge.combatTurn({combatId:'test-fight',activeParticipantId:'enemy-a',round:2,turnStartRevision:5});
   });
-  await tap('.cc-turn-reaction');
+  await tap('[data-cockpit-menu=reaction]');
   await tap('#cockpitReactionSneak');
   await manual(12,'[data-reaction-attack=veille]');
   assert.equal((await state()).pending.sneakBucket,'sneakReaction');
@@ -254,6 +321,8 @@ try{
     window.__CompanionBridge.healthRefresh();
   });
   await tap('[data-weapon-card=bow]');
+  await $('#cockpitWeaponImage').evaluate(img=>img.decode());
+  await capture('arme-bow');
   assert.equal(await $('[data-projectile=arrow]').getAttribute('aria-pressed'),'true');
   await tap('#sharpshooterToggle');
   await manual(12);
@@ -295,6 +364,12 @@ try{
   assert.equal(await page.evaluate(()=>window.RPGConnect.getStatus().controlled),false);
   await page.waitForFunction(()=>document.querySelector('[data-rufus-target-toggle]')?.getClientRects().length&&
     document.querySelector('#ammoShoot').getBoundingClientRect().bottom<=innerHeight);
+  for (const available of [false,true]) {
+    await tap('.cc-turn-bonus');
+    assert.equal((await state()).economy.bonus,available);
+    assert.equal(await stock('fire'),2);
+  }
+  await capture('table-libre-connectee');
   await tap('[data-rufus-target-toggle]');
   assert.equal(await $('#rpg-target-dock').isVisible(),true);
   await tap('[data-rufus-target-toggle]');
@@ -311,6 +386,7 @@ try{
   await page.waitForFunction(()=>navigator.serviceWorker.controller);
   serving=false;
   await page.reload();
+  assert.equal(await $('[data-weapon-card=crossbow]').getAttribute('aria-pressed'),'true');
   assert.equal(await loadedIcons(),true);
   await undo();
   await manual(12);
@@ -390,5 +466,5 @@ try{
   await mobile.locator('.mobile-main-nav [data-view=combat]').click();
   assert.equal(await mobile.locator('.identity').isVisible(),true);
   assert.deepEqual(errors,[]);
-  console.log('Rufus V3 cockpit browser smoke passed:',process.env.E2E_BROWSER||'chromium');
+  console.log('Rufus V3.1 cockpit browser smoke passed:',process.env.E2E_BROWSER||'chromium');
 }finally{await browser?.close();await new Promise(ok=>server.close(ok));}
