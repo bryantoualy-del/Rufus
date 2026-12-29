@@ -11,7 +11,7 @@
   };
   const labels = {
     action: 'Actions', bonus: 'Actions bonus', reaction: 'Réactions', other: 'Autres capacités',
-    saves: 'Jets de sauvegarde', resources: 'Ressources et effets', veille: 'Veille-songe'
+    resources: 'Ressources et effets', veille: 'Veille-songe'
   };
   const signed = n => (n >= 0 ? '+' : '') + n;
 
@@ -38,8 +38,8 @@
       const [score, check, save] = tile.children;
       check.setAttribute('aria-label', 'Test de ' + name);
       save.setAttribute('aria-label', 'Jet de sauvegarde de ' + name + (prof ? ' · maîtrisé' : ''));
-      check.onclick = () => window.RPGPlayerSaves.prepareLocal(abbr, {check: true});
-      save.onclick = () => window.RPGPlayerSaves.prepareLocal(abbr);
+      check.onclick = () => window.RPGPlayerSaves.prepareLocal(abbr, {check: true, quick: true});
+      save.onclick = () => window.RPGPlayerSaves.prepareLocal(abbr, {quick: true});
       abilityHost.append(tile);
       return {score, check, save};
     });
@@ -84,7 +84,6 @@
       popup.dataset.menu = key;
       $('cockpitMenuTitle').textContent = labels[key];
       for (const pane of panes) pane.hidden = pane.dataset.cockpitPane !== key;
-      if (key === 'saves') popup.querySelector('[data-combat-saves]').open = true;
       popup.hidden = false;
       position();
       popup.querySelector('[data-cockpit-close]').focus({ preventScroll: true });
@@ -120,22 +119,6 @@
     });
     addEventListener('resize', position);
 
-    function installSaveShortcut() {
-      const bar = $('cc-turnbar-standard');
-      const rest = bar?.querySelector('.cc-turn-next');
-      if (!rest || $('cockpitDesktopSaves')) return;
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.id = 'cockpitDesktopSaves';
-      button.className = 'cc-turn-cell cockpit-jds';
-      button.dataset.cockpitMenu = 'saves';
-      button.textContent = 'JDS';
-      button.setAttribute('aria-label', 'Jets de sauvegarde');
-      bar.insertBefore(button, rest);
-    }
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => setTimeout(installSaveShortcut, 0), { once: true });
-    } else installSaveShortcut();
 
     function render() {
       const s = state();

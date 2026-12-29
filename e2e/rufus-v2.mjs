@@ -155,24 +155,27 @@ try{
   await page.evaluate(()=>Object.defineProperty(window,'CompanionDiceEngine',{
     configurable:true,get:()=>undefined,set:()=>{}
   }));
-  await page.getByRole('button',{name:'Test de Dextérité',exact:true}).click();
+  assert.equal(await $('#cockpitDesktopSaves, [data-cockpit-menu=saves]').count(),0);
+  assert.equal(await $('#cockpitActiveWeapon #fireBladeBtn').count(),1);
+  assert.equal(await $('#cockpitActiveWeapon #armSneak').count(),1);
+  const selectorBox = await $('.cockpit-weapon-grid').boundingBox();
+  assert.ok(Math.abs((selectorBox.y+selectorBox.height)-(strikeBox.y+strikeBox.height))<14);
   const roll = $('#rpgPlayerSavePopup');
-  assert.match(await roll.innerText(),/TEST DE CARACTÉRISTIQUE/);
-  await roll.locator('[data-save-mode]').selectOption('adv');
-  await roll.locator('[data-save-extra]').fill('2');
-  await roll.locator('[data-save-manual]').fill('4 / 11');
-  await capture('test-dex');
-  await roll.locator('[data-save-roll]').click();
-  await page.waitForFunction(()=>window.RPGPlayerSaves.lastLocal?.total===16);
-  await tap('.rpg-native-dialog [data-dialog-accept]');
-  await page.getByRole('button',{name:'Jet de sauvegarde de Dextérité · maîtrisé'}).click();
-  await capture('jds-dex');
-  await $('#rpgPlayerSavePopup [data-save-manual]').fill('11');
-  await tap('#rpgPlayerSavePopup [data-save-roll]');
-  await page.getByRole('button',{name:'Conserver le jet',exact:true}).click();
-  await page.waitForFunction(()=>window.RPGPlayerSaves.lastLocal?.total===18);
-  assert.match(await $('.rpg-native-dialog p').innerText(),/JdS DEX.*18/);
-  await tap('.rpg-native-dialog [data-dialog-accept]');
+  for(const [name,modifier,label] of [
+    ['Test de Dextérité',3,'Test DEX'],
+    ['Jet de sauvegarde de Dextérité · maîtrisé',7,'JdS DEX']
+  ]){
+    await page.getByRole('button',{name,exact:true}).click();
+    assert.equal(await roll.isHidden(),true);
+    await $('.rpg-native-dialog p').waitFor({state:'visible'});
+    assert.match(await $('.rpg-native-dialog p').innerText(),new RegExp(label));
+    const direct = await page.evaluate(()=>window.RPGPlayerSaves.lastLocal);
+    assert.equal(direct.baseModifier,modifier);
+    assert.equal(direct.circumstantialModifier,0);
+    assert.equal(direct.rolls.length,1);
+    assert.equal(direct.total,direct.natural+modifier);
+    await tap('.rpg-native-dialog [data-dialog-accept]');
+  }
   await tap('[data-weapon-card=crossbow]');
   await tap('[data-projectile=fire]');
   assert.equal(await $('#ammoShoot').isDisabled(),true);

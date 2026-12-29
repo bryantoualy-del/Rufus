@@ -31,7 +31,7 @@
  function updateEffectLabel() {
   if (!summary) return;
   const effects = [blessingActive() && 'Bénédiction', manualEffects.aura && 'Aura'].filter(Boolean);
-  summary.textContent = ['JDS', ...effects].join(' · ');
+  summary.textContent = ['Réglages des jets', ...effects].join(' · ');
  }
  let blessingToggle;
  function updateBlessing() {
@@ -125,14 +125,43 @@
  function next(){if(current)return;const item=localItem||Object.values(ledger).find(x=>!x.cancelled&&!x.result&&x.request.combatId===currentCombatId);if(!item)return;current=item;const q=item.request,keys=new Set((q.conditions||[]).map(c=>norm(c.name)));
   if(!q.check&&['FOR','DEX'].includes(q.ability)&&['etourdi','paralyse','inconscient','petrifie'].some(k=>keys.has(k)))return finish(item,{automatic:true,rolls:[],modifier:0,penalties:[],total:0,success:false,mode:'auto-fail'});
   const native=profile(q),p=native&&bridge.id==='zephyr'?{...native,modifier:native.modifier-4}:native;if(!p||!Number.isFinite(p.modifier)){current=null;throw Error('Profil de JdS absent : demande conservée en attente')}
+  if(q.quick){void roll(item);return;}
   dialog.querySelector('[data-save-detail]').textContent=bridge.name+' · '+q.source+' · '+q.ability+(q.dc?' DD '+q.dc:'')+' · bonus '+(p.modifier>=0?'+':'')+p.modifier+(p.advantage?' · avantage':'')+(p.disadvantage?' · désavantage':'');
   const restrainedDex=!q.check&&q.ability==='DEX'&&keys.has('entrave'),adv=!!p.advantage,dis=!!p.disadvantage||restrainedDex;
   dialog.querySelector('[data-save-mode]').value=adv===dis?'normal':adv?'adv':'dis';dialog.querySelector('[data-save-extra]').value='0';const auraControl=dialog.querySelector('[data-save-aura-wrap]');auraControl.hidden=!q.local&&bridge.id==='zephyr';dialog.querySelector('[data-save-cancel]').hidden=!q.local;dialog.querySelector('[data-save-manual]').value='';dialog.querySelector('[data-save-aura]').value=q.local?(bridge.id==='zephyr'||manualEffects.aura?'yes':'no'):'';dialog.querySelector('[data-save-aura-hint]').textContent=bridge.id==='zephyr'?'Ton propre +4 est séparé du modificateur de base : il sera appliqué une seule fois si tu confirmes.':(q.conditions||[]).some(c=>c.effectKind==='auraProtection'&&Number(c.saveBonus)===4)?'Couverture indiquée par le MJ : oui, à confirmer pour ce jet.':'Couverture non indiquée par le MJ : confirme ta distance réelle.';
   dialog.querySelector('[data-save-status]').textContent=q.local?'Jet local · aucun effet sur Encounter.':'Jet obligatoire demandé par Encounter.';dialog.querySelector('[data-local-aura]').hidden=!q.local||q.check;dialog.querySelector('[data-local-bless]').hidden=!q.local||q.check;dialog.querySelector('[data-save-bless]').checked=q.local&&blessingActive();dialog.querySelector('[data-local-aura]').setAttribute('aria-pressed',String(q.local&&(bridge.id==='zephyr'||manualEffects.aura===true)));dialog.querySelector('h2').textContent=q.check?'TEST DE CARACTÉRISTIQUE':'JET DE SAUVEGARDE';dialog.querySelector('[data-save-roll]').textContent='LANCER LE D20';dialog.querySelector('[data-save-aura-wrap]').hidden=!!q.local;if(!dialog.open)dialog.showModal();
  }
- dialog.querySelector('[data-save-roll]').onclick=async()=>{const item=current;if(!item||item.rolling)return;const extra=Number(dialog.querySelector('[data-save-extra]').value);if(!Number.isFinite(extra)||Math.abs(extra)>100){dialog.querySelector('[data-save-status]').textContent='Indique un bonus circonstanciel valide.';return}if(!current.request.local&&bridge.id!=='zephyr'&&!dialog.querySelector('[data-save-aura]').value){dialog.querySelector('[data-save-status]').textContent='Confirme Oui ou Non pour l’Aura sur ce jet.';return;}const physical=dialog.querySelector('[data-save-manual]').value.trim();const manual=physical?physical.split(/[/,;\s]+/).map(Number):null;if(manual&&(![1,2].includes(manual.length)||manual.some(n=>!Number.isInteger(n)||n<1||n>20))){dialog.querySelector('[data-save-status]').textContent='Saisis un ou deux d20 de 1 à 20.';return;}item.rolling=true;const q=item.request,native=profile(q),p=bridge.id==='zephyr'?{...native,modifier:native.modifier-4}:native,keys=new Set((q.conditions||[]).map(c=>norm(c.name))),selected=dialog.querySelector('[data-save-mode]').value,adv=selected==='adv'||!!p.advantage,dis=selected==='dis'||!!p.disadvantage||(!q.check&&q.ability==='DEX'&&keys.has('entrave')),mode=adv===dis?'normal':adv?'adv':'dis',rolls=manual||Array.from({length:mode==='normal'?1:2},()=>die(20)),natural=mode==='adv'?Math.max(...rolls):mode==='dis'?Math.min(...rolls):rolls[0],auraConfirmed=!q.check&&((!q.local&&bridge.id==='zephyr')||dialog.querySelector('[data-save-aura]').value==='yes'),auraBonus=auraConfirmed?4:0,blessRoll=!q.check&&(q.local?dialog.querySelector('[data-save-bless]').checked:(q.conditions||[]).some(c=>c.effectKind==='bless'))?die(4):0,otherBonuses=q.check?0:(q.conditions||[]).reduce((n,c)=>n+(c.effectKind==='auraProtection'||bridge.id==='zephyr'&&c.origin==='rpg-zephyr-aura'?0:Number(c.saveBonus)||0),0),effectBonus=otherBonuses+auraBonus+blessRoll,modifier=p.modifier+extra+effectBonus,total=natural+modifier,success=total>=q.dc;
+ dialog.querySelector('[data-save-roll]').onclick=()=>roll(current);
+ async function roll(item){
+  if(!item||item.rolling)return;
+  const q=item.request;
+  const quick=q.quick===true;
+  const extra=quick?0:Number(dialog.querySelector('[data-save-extra]').value);
+  if(!Number.isFinite(extra)||Math.abs(extra)>100){dialog.querySelector('[data-save-status]').textContent='Indique un bonus circonstanciel valide.';return;}
+  if(!q.local&&bridge.id!=='zephyr'&&!dialog.querySelector('[data-save-aura]').value){dialog.querySelector('[data-save-status]').textContent='Confirme Oui ou Non pour l’Aura sur ce jet.';return;}
+  const physical=quick?'':dialog.querySelector('[data-save-manual]').value.trim();
+  const manual=physical?physical.split(/[/,;\s]+/).map(Number):null;
+  if(manual&&(![1,2].includes(manual.length)||manual.some(n=>!Number.isInteger(n)||n<1||n>20))){dialog.querySelector('[data-save-status]').textContent='Saisis un ou deux d20 de 1 à 20.';return;}
+  item.rolling=true;
+  const native=profile(q);
+  const p=bridge.id==='zephyr'?{...native,modifier:native.modifier-4}:native;
+  const keys=new Set((q.conditions||[]).map(c=>norm(c.name)));
+  const selected=quick?'normal':dialog.querySelector('[data-save-mode]').value;
+  const adv=selected==='adv'||!!p.advantage;
+  const dis=selected==='dis'||!!p.disadvantage||(!q.check&&q.ability==='DEX'&&keys.has('entrave'));
+  const mode=adv===dis?'normal':adv?'adv':'dis';
+  const rolls=manual||Array.from({length:mode==='normal'?1:2},()=>die(20));
+  const natural=mode==='adv'?Math.max(...rolls):mode==='dis'?Math.min(...rolls):rolls[0];
+  const auraConfirmed=!q.check&&(quick?manualEffects.aura===true:(!q.local&&bridge.id==='zephyr')||dialog.querySelector('[data-save-aura]').value==='yes');
+  const auraBonus=auraConfirmed?4:0;
+  const blessed=quick?blessingActive():q.local?dialog.querySelector('[data-save-bless]').checked:(q.conditions||[]).some(c=>c.effectKind==='bless');
+  const blessRoll=!q.check&&blessed?die(4):0;
+  const otherBonuses=q.check?0:(q.conditions||[]).reduce((n,c)=>n+(c.effectKind==='auraProtection'||bridge.id==='zephyr'&&c.origin==='rpg-zephyr-aura'?0:Number(c.saveBonus)||0),0);
+  const effectBonus=otherBonuses+auraBonus+blessRoll;
+  const modifier=p.modifier+extra+effectBonus;
+  const total=natural+modifier,success=total>=q.dc;
   // Store the result before 3D animation: a refresh or lost ACK cannot roll again.
-  item.refinementPending=!q.check&&!!bridge.refineSave;item.result={requestId:q.requestId,combatId:q.combatId,targetId:q.targetId,ability:q.ability,dc:q.dc,rolls,natural,modifier,baseModifier:p.modifier,circumstantialModifier:extra,effectBonus,blessRoll,auraBonus,auraConfirmed,penalties:[],total,success,mode};if(!q.local)persist();if(dialog.open)dialog.close();
+  item.refinementPending=!quick&&!q.check&&!!bridge.refineSave;item.result={requestId:q.requestId,combatId:q.combatId,targetId:q.targetId,ability:q.ability,dc:q.dc,rolls,natural,modifier,baseModifier:p.modifier,circumstantialModifier:extra,effectBonus,blessRoll,auraBonus,auraConfirmed,penalties:[],total,success,mode};if(!q.local)persist();if(dialog.open)dialog.close();
   const presentation={label:(q.check?'Test ':'JdS ')+q.ability+' · '+q.source,verdict:q.check?'TEST DE CARACTÉRISTIQUE':q.local?'JET DE SAUVEGARDE':success?'JET RÉUSSI':'JET RATÉ',rolls,chosen:natural,total,detail:'d20 '+rolls.join(' / ')+' → '+natural+' + '+p.modifier+(extra?' + '+extra+' circonstanciel':'')+(blessRoll?' + Bénédiction (1d4 = '+blessRoll+')':'')+(auraBonus?' + Aura de protection (+4)':'')+(otherBonuses?' + '+otherBonuses+' autres effets':'')+' = '+total+(q.dc?' / DD '+q.dc:''),mode};
   const dice=window.CompanionDiceEngine;
   let showText=!dice;
@@ -152,13 +181,13 @@
  };
  function receive(type,q){if(type==='player-save:ack'){if(ledger[q.requestId]){ledger[q.requestId].ack=true;persist()}return true}if(type!=='player-save:request'||!q.requestId||!q.combatId||!q.targetId||!['FOR','DEX','CON','INT','SAG','CHA'].includes(q.ability)||!Number.isFinite(q.dc))return false;
   const old=ledger[q.requestId];if(old){if(old.result&&!old.finalized&&current!==old)finish(old,old.result);else{send(old);next()}return true}
-  if(current&&!current.request.local&&current.request.combatId!==q.combatId){current=null;if(dialog.open)dialog.close()}currentCombatId=q.combatId;ledger[q.requestId]={request:q};persist();next();return true;
+  if(current&&!current.request.local&&current.request.combatId!==q.combatId){current=null;if(dialog.open)dialog.close()}currentCombatId=q.combatId;ledger[q.requestId]={request:{...q,local:false,check:false,quick:false}};persist();next();return true;
  }
  function restore(payload){if(current&&!current.request.local&&current.request.combatId!==payload.combatId){current=null;if(dialog.open)dialog.close()}currentCombatId=payload.combatId;for(const q of payload.playerSavePending||[])receive('player-save:request',q);for(const item of Object.values(ledger))if(item.request.combatId===payload.combatId){if(item.result&&!item.finalized&&current!==item)finish(item,item.result);else send(item)}next()}
  setInterval(()=>{for(const item of Object.values(ledger))send(item)},3000);
  window.RPGPlayerSaves={prepareLocal,takeAttackBless,cancelRequests:ids=>{for(const item of Object.values(ledger))if(ids.includes(item.request.requestId)){item.cancelled=true;item.ack=true;item.finalized=true;if(current===item){current=null;if(dialog.open)dialog.close()}}persist()},receive,restore,pending:()=>Object.values(ledger).filter(x=>!x.result).map(x=>x.request)};
 
- function prepareLocal(ability, {dc = 0, onResult, check = false} = {}){if(current||(check&&!bridge.checkProfile)||!['FOR','DEX','CON','INT','SAG','CHA'].includes(ability))return false;localItem={onResult,request:{local:true,check,requestId:crypto.randomUUID(),combatId:'local',targetId:bridge.id,source:dc?'Concentration':'Table Libre',ability,dc,conditions:api.getState().statuses.map(name=>({name}))}};next();return true;}
+ function prepareLocal(ability, {dc = 0, onResult, check = false, quick = false} = {}){if(current||(check&&!bridge.checkProfile)||!['FOR','DEX','CON','INT','SAG','CHA'].includes(ability))return false;localItem={onResult,request:{local:true,check,quick,requestId:crypto.randomUUID(),combatId:'local',targetId:bridge.id,source:dc?'Concentration':'Table Libre',ability,dc,conditions:api.getState().statuses.map(name=>({name}))}};next();return true;}
  document.querySelector('[data-combat-saves]')?.addEventListener('click', event => {
   const button = event.target.closest('[data-combat-save]');
   if (button && prepareLocal(button.dataset.combatSave)) button.closest('details').open = false;

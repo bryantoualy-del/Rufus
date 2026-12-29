@@ -124,7 +124,6 @@
 .cockpit-menu-row {grid-auto-flow:column;grid-auto-columns:1fr}
 .cockpit-popup[data-menu=reaction] {border-color:#e879f9}
 .cockpit-popup[data-menu=reaction] h2 {color:#e879f9}
-.cockpit-popup [data-combat-saves]>summary {display:none}
 .cockpit-popup [data-combat-saves] button {min-width:44px}
 body:not(.cockpit-result-open) #resultRibbon {display:none!important}
 .cc-result-fx-pending #resultRibbon,.cc-result-fx-pending #turnDamageValue,.cc-result-fx-pending .cc-turn-damage {visibility:hidden!important}
@@ -150,8 +149,8 @@ body:not(.cockpit-result-open) #resultRibbon {display:none!important}
 @keyframes fxCockpitRune {0%,100% {opacity:0;transform:translateY(7px)} 25%,52% {opacity:.85;transform:translateY(0)}}
 @media(min-width:768px) {
   body:has(#combat.active):not(.rpg-group-visible) .app {padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
-  #cc-turnbar-standard:has(#cockpitDesktopSaves) {grid-template-columns:56px 58px 58px 62px 68px 72px minmax(76px,1fr) 48px 76px 62px 62px}
-  #cc-turnbar-standard:has(#cockpitDesktopSaves):has(.cc-turn-local:not([hidden])) {grid-template-columns:56px 58px 58px 62px 68px 72px minmax(76px,1fr) 48px 76px 102px 62px 62px}
+  #cc-turnbar-standard {grid-template-columns:56px 58px 58px 62px 68px 72px minmax(76px,1fr) 76px 62px 62px}
+  #cc-turnbar-standard:has(.cc-turn-local:not([hidden])) {grid-template-columns:56px 58px 58px 62px 68px 72px minmax(76px,1fr) 76px 102px 62px 62px}
   #cc-turnbar-standard .cc-turn-reaction {color:#e879f9}
 }
 @media(min-width:950px) and (min-height:760px) {
@@ -379,7 +378,7 @@ body:not(.cockpit-result-open) #resultRibbon {display:none!important}
   .app > .top .vitals .temp-hpstat {align-items:start}
   .app > .top .vitals .temp-hpstat input {max-width:84px}
   .app > .top .identity {padding-top:7px}
-  .cockpit-panels {grid-template-rows:191px 193px auto;min-height:0}
+  .cockpit-panels {grid-template-rows:392px auto;min-height:0}
   .cockpit-active,.cockpit-sneak {padding-block:6px}
   .cockpit-ammo .rufus-projectile {height:48px}
   .cockpit-ammo .rufus-projectile img {width:15px;height:15px}
@@ -422,4 +421,77 @@ body:not(.cockpit-result-open) #resultRibbon {display:none!important}
   body:has(#combat.active):not(.rpg-group-visible) .app {padding-top:max(2px,env(safe-area-inset-top))}
   body:has(#combat.active):not(.rpg-group-visible) .app > .top {margin-bottom:5px}
   body:has(#combat.active):not(.rpg-group-visible) .desktop-main-nav {margin-bottom:6px}
+}
+
+/* Obsidian panels, antique-metal borders and the original weapon palette. */
+.cockpit-selector,.cockpit-active,.cockpit-tactics {
+  --frame-metal:#9b8770;
+  --frame-corner:#d4be9e;
+  border-color:var(--frame-metal);
+  border-radius:11px;
+  background:
+    linear-gradient(var(--frame-corner),var(--frame-corner)) top 3px left 3px / 18px 1px,
+    linear-gradient(var(--frame-corner),var(--frame-corner)) top 3px right 3px / 18px 1px,
+    linear-gradient(var(--frame-corner),var(--frame-corner)) bottom 3px left 3px / 18px 1px,
+    linear-gradient(var(--frame-corner),var(--frame-corner)) bottom 3px right 3px / 18px 1px,
+    radial-gradient(ellipse at 38% -25%,#292432,#121116 68%);
+  background-repeat:no-repeat;
+  box-shadow:inset 0 0 0 2px #0c0b10,inset 0 0 0 3px #8e7c604b;
+}
+.rufus-cockpit h2 {
+  font-family:Georgia,serif;
+  font-size:.86rem;
+  color:#e4d3b6;
+}
+.cockpit-selector h2,.cockpit-tactics h2 {padding-inline:3px}
+.cockpit-weapon {
+  background:linear-gradient(145deg,#27232c,#151419);
+  border-color:#665d66;
+}
+.cockpit-weapon strong {font-family:Georgia,serif;font-size:.95rem}
+.cockpit-weapon[aria-pressed=true] {
+  border-color:var(--weapon);
+  background:radial-gradient(ellipse at 25% 35%,var(--weapon-bg),#17131d);
+  box-shadow:inset 0 0 0 1px var(--weapon-line),inset 0 0 18px color-mix(in srgb,var(--weapon) 18%,transparent);
+}
+.cockpit-active .cockpit-sneak {
+  min-height:0;
+  border-color:#73627b;
+  background:linear-gradient(135deg,#211927,#19151f);
+  padding:6px 9px;
+}
+.cockpit-active .cockpit-sneak h2 {font-size:.77rem}
+.cockpit-attack:not(:disabled) {
+  border-color:#d6b98b;
+  outline:1px solid #825d36;
+  outline-offset:-4px;
+  background:radial-gradient(ellipse at bottom,#653b78,#21182e 70%);
+  color:#fae3b6;
+  font-family:Georgia,serif;
+}
+.cockpit-attack[data-cost=bonus]:not(:disabled) {
+  background:radial-gradient(ellipse at bottom,#355c86,#162538 70%);
+}
+.cockpit-tactics > button {background:linear-gradient(#24222b,#131318);border-color:#6a6270}
+.cockpit-tactics > [data-cockpit-menu=action] {border-color:#63876c}
+.cockpit-tactics > [data-cockpit-menu=bonus] {border-color:#537ea8}
+.cockpit-tactics > [data-cockpit-menu=reaction] {border-color:#a363b1}
+.combat-abilities,.app > .top .identity,.app > .top .vitals {
+  border-color:#8c7c69;
+  background:linear-gradient(145deg,#26212d,#131117 70%);
+}
+.cockpit-popup [data-combat-saves] {padding-block:5px}
+.cockpit-popup [data-combat-saves] summary {cursor:pointer}
+.cockpit-popup [data-combat-saves] button {min-width:44px}
+
+@media (min-width:1000px) and (orientation:landscape) {
+  .cockpit-selector {display:grid;grid-template-rows:auto minmax(0,1fr)}
+  .cockpit-selector .cockpit-weapon-grid {grid-template-rows:repeat(5,minmax(0,1fr))}
+  .cockpit-active {display:grid;grid-template-rows:auto auto 1fr;align-content:stretch;min-height:0}
+  .cockpit-active:has(.cockpit-ammo:not([hidden])) {grid-template-rows:auto auto auto 1fr}
+  .cockpit-active .cockpit-sneak {align-self:end;margin-top:3px}
+  .cockpit-active:not(:has(.cockpit-ammo:not([hidden]))) .cockpit-portrait img {height:133px}
+  .cockpit-active .cockpit-sneak {grid-template-rows:auto auto auto auto}
+  .cockpit-active .cockpit-sneak .cockpit-secondary {margin-top:0}
+  .cockpit-attack {height:54px;padding-block:4px;line-height:1.15}
 }
