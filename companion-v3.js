@@ -300,12 +300,11 @@ function playFx(kind,label,duration){
   if(kinds.includes('teleport'))for(let i=0;i<5;i++)add('fx-tele-ring',{'--size':(84+i*34)+'px','--delay':(i*.055)+'s'});
   if(kinds.includes('sneak-ready'))add('fx-ready-ring');
   stage.classList.remove('play');void stage.offsetWidth;
-  cancelAnimationFrame(playFx.frame);
   clearTimeout(playFx.t);
-  playFx.frame=requestAnimationFrame(()=>{
-    stage.classList.add('play');
-    playFx.t=setTimeout(()=>stage.classList.remove('play'),duration||(kinds.includes('sneak')?1450:1050));
-  });
+  // Start the FX timer in the same task as the result delay. The layout flush
+  // above restarts the animation without waiting for a throttled frame.
+  stage.classList.add('play');
+  playFx.t=setTimeout(()=>stage.classList.remove('play'),duration||(kinds.includes('sneak')?1450:1050));
 }
 
 function acInfo(){

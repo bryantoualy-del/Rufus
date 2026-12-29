@@ -62,6 +62,16 @@ try{
     assert.equal(await $('.cc-turn-'+key).getAttribute('aria-pressed'),'false');
   }
   assert.equal(await $('.cc-turn-conc').getAttribute('data-rpg-economy-glow'),null);
+  const connect = $('.desktop-main-nav .rpg-connect-launch');
+  await connect.click();
+  assert.equal(await $('#rufus-connect-panel').isVisible(),true);
+  await page.keyboard.press('Escape');
+  assert.equal(await $('#rufus-connect-panel').isHidden(),true);
+  assert.equal(await connect.getAttribute('aria-expanded'),'false');
+  await page.evaluate(()=>document.body.classList.add('cc-result-fx-pending'));
+  assert.equal(await connect.isHidden(),true);
+  await page.evaluate(()=>document.body.classList.remove('cc-result-fx-pending'));
+  assert.equal(await connect.isVisible(),true);
   const strikeBox = await $('#ammoShoot').boundingBox();
   await capture('apres');
   // Premium display reads existing state only; it must follow both HP and maxHP.
@@ -148,13 +158,20 @@ try{
       const body=document.querySelector('.cockpit-weapon-body').getBoundingClientRect();
       const ammo=document.querySelector('#cockpitAmmo');
       const sneak=document.querySelector('.cockpit-sneak').getBoundingClientRect();
+      const panel=document.querySelector('.cockpit-active');
       return {
-        bodyBottom:body.bottom,sneakTop:sneak.top,sneakBottom:sneak.bottom,
-        ammoTop:ammo.hidden?null:ammo.getBoundingClientRect().top
+        bodyBottom:body.bottom,sneakTop:sneak.top,
+        ammoTop:ammo.hidden?null:ammo.getBoundingClientRect().top,
+        ammoBottom:ammo.hidden?null:ammo.getBoundingClientRect().bottom,
+        panelOverflow:panel.scrollHeight-panel.clientHeight
       };
     });
     assert.ok(geometry.bodyBottom<=geometry.sneakTop+1,'Arme et sournoise sans chevauchement · '+key);
-    assert.ok(geometry.ammoTop===null||geometry.sneakBottom<=geometry.ammoTop+1,'Munitions sous les capacités · '+key);
+    if(geometry.ammoTop!==null){
+      assert.ok(geometry.bodyBottom<=geometry.ammoTop+1&&geometry.ammoBottom<=geometry.sneakTop+1,
+        'Munitions entre l’arme et les capacités · '+key);
+    }
+    assert.ok(geometry.panelOverflow<=1,'Carte centrale visible sans défilement · '+key+' ('+geometry.panelOverflow+' px)');
     assert.equal(await $('#sharpshooterToggle').isVisible(),['bow','crossbow'].includes(key));
     assert.equal(await $('#cockpitFire').isVisible(),true);
     await capture('arme-'+key);
@@ -555,6 +572,9 @@ try{
     // Let sticky positions/visual viewport and ResizeObserver settle.
     await mobile.waitForTimeout(100);
     const g=await viewGeometry(mobile);
+    const nav = w<768||(w<1000&&h<=560)?'.mobile-main-nav':'.desktop-main-nav';
+    assert.equal(await mobile.locator(nav+' .rpg-connect-launch').count(),1);
+    assert.equal(await mobile.locator('.rpg-connect-launch').count(),1);
     assert.equal(g.width,w,'No horizontal overflow '+w+'x'+h);
     if(w>=1000){
       assert.ok(g.turnbar.top>=g.topBottom-1&&g.turnbar.bottom<=g.combatTop+1,'Turnbar stays above cockpit after rotation '+w+'x'+h);
