@@ -300,3 +300,19 @@ nav.mobile-main-nav:has(.rpg-connect-launch):not(:has([data-rpg-group-tab])) {gr
 body:is(.cc-result-fx-pending,:has(#ccDiceOverlay.open,#companion-result-focus:not([hidden]),.rpg-enemy-fx,dialog[open])) nav.nav .rpg-connect-launch {
   visibility:hidden;
 }
+
+@media (min-width:1000px) and (orientation:landscape) {
+  .app > .top .vitals {grid-template-rows:86px 59px}
+}
+
+@media (min-width:1000px) and (orientation:landscape) {
+  .app > .top .vitals [data-local-ac] {min-height:23px}
+  .app > .top .vitals .stat:has([data-effective-ac]:not([hidden])) {
+    gap:0;
+    padding-block:1px;
+  }
+}
+
+@media (min-width:1100px) and (orientation:landscape) and (max-height:790px) {
+  .app .cockpit-strike {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center}
+}

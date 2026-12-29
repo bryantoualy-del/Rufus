@@ -221,3 +221,52 @@
 .app .cockpit-active .premium-combat-card {padding-bottom:4px}
 .app .cockpit-active .cockpit-ammo-row {min-width:0}
 .app .cockpit-active .rufus-ammo-options {padding-bottom:2px}
+
+@media (min-width:1000px) and (orientation:landscape) {
+  .app .cockpit-active:has(.premium-combat-card) .cockpit-weapon-info :is(h3,p) {margin-bottom:2px}
+  .app .cockpit-active .cockpit-weapon-body {margin-bottom:2px}
+  .app .cockpit-active:has(.premium-combat-card) > .cockpit-ammo .rufus-projectile {
+    grid-template-columns:auto auto;
+    justify-content:center;
+    align-items:center;
+    gap:2px 4px;
+  }
+  .app .cockpit-ammo .rufus-projectile > span:not(.rufus-ammo-ordinary) {
+    grid-column:1/-1;
+    grid-row:2;
+  }
+  .app .cockpit-ammo .rufus-projectile > strong {grid-column:2;grid-row:1}
+  .app .cockpit-active > .cockpit-ammo:not([hidden]) {margin-bottom:2px}
+  .app .cockpit-active:has(.premium-combat-card) .cockpit-weapon-body:has([data-weapon-context="hexen"]:not([hidden])) {
+    grid-template-columns: minmax(75px,24%) minmax(0,1fr);
+  }
+  .app .cockpit-active .cockpit-sneak-top .combat-glyph {width:40px;height:40px}
+  .app .premium-combat-card .cockpit-fire .combat-glyph,
+  .app .premium-combat-card #sharpshooterToggle .combat-glyph {width:34px;height:34px}
+}
+
+@media (min-width:1100px) and (orientation:landscape) {
+  .app .cockpit-weapon-info [data-weapon-context="hexen"]:not([hidden]) {
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .app .cockpit-weapon-info .cockpit-charges {flex:none;flex-wrap:nowrap}
+  .app .cockpit-weapon-info .cockpit-hex-spells {flex:1;flex-wrap:nowrap}
+  .app .cockpit-weapon-info .cockpit-hex-spells button {min-width:44px;padding-inline:4px}
+}
+
+@media (min-width:1000px) and (orientation:landscape) {
+  .app .cockpit-active .premium-combat-card {gap:3px}
+  .app .cockpit-active .premium-combat-card h2 {margin-top:0}
+}
+
+@media (min-width:1000px) and (orientation:landscape) {
+  .app .cockpit-active:has(.premium-combat-card):has(.cockpit-ammo:not([hidden])) .cockpit-portrait,
+  .app .cockpit-active:has(.premium-combat-card):has(.cockpit-ammo:not([hidden])) .cockpit-portrait img {
+    height:58px;
+    min-height:58px;
+  }
+  .app .cockpit-active:has(.premium-combat-card) > .cockpit-ammo:not([hidden]) {padding-top:2px}
+  .app .premium-combat-card .cockpit-fire {padding-block:3px}
+}

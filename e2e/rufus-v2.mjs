@@ -158,13 +158,20 @@ try{
       const body=document.querySelector('.cockpit-weapon-body').getBoundingClientRect();
       const ammo=document.querySelector('#cockpitAmmo');
       const sneak=document.querySelector('.cockpit-sneak').getBoundingClientRect();
+      const panel=document.querySelector('.cockpit-active');
       return {
-        bodyBottom:body.bottom,sneakTop:sneak.top,sneakBottom:sneak.bottom,
-        ammoTop:ammo.hidden?null:ammo.getBoundingClientRect().top
+        bodyBottom:body.bottom,sneakTop:sneak.top,
+        ammoTop:ammo.hidden?null:ammo.getBoundingClientRect().top,
+        ammoBottom:ammo.hidden?null:ammo.getBoundingClientRect().bottom,
+        panelOverflow:panel.scrollHeight-panel.clientHeight
       };
     });
     assert.ok(geometry.bodyBottom<=geometry.sneakTop+1,'Arme et sournoise sans chevauchement · '+key);
-    assert.ok(geometry.ammoTop===null||geometry.sneakBottom<=geometry.ammoTop+1,'Munitions sous les capacités · '+key);
+    if(geometry.ammoTop!==null){
+      assert.ok(geometry.bodyBottom<=geometry.ammoTop+1&&geometry.ammoBottom<=geometry.sneakTop+1,
+        'Munitions entre l’arme et les capacités · '+key);
+    }
+    assert.ok(geometry.panelOverflow<=1,'Carte centrale visible sans défilement · '+key+' ('+geometry.panelOverflow+' px)');
     assert.equal(await $('#sharpshooterToggle').isVisible(),['bow','crossbow'].includes(key));
     assert.equal(await $('#cockpitFire').isVisible(),true);
     await capture('arme-'+key);
