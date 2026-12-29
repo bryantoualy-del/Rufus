@@ -1,0 +1,211 @@
+/* Rufus: attack modifiers share one block, with distinct themes and states. */
+.app .cockpit-active .premium-combat-card {
+  min-height:0;
+  display:grid;
+  grid-template: auto auto auto auto / minmax(0,1fr);
+  gap:7px;
+  padding:0;
+  border:0;
+  background:none;
+  box-shadow:none;
+}
+
+.app .cockpit-active .premium-combat-card h2 {
+  margin:2px 0 0;
+  color:#e7d8ba;
+  letter-spacing:.045em;
+}
+
+.app .premium-combat-card .cockpit-sneak-top,
+.app .premium-combat-card .cockpit-fire,
+.app .cockpit-active .premium-combat-card #sharpshooterToggle {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:5px 8px;
+  border:1px solid var(--modifier-line);
+  border-radius:8px;
+  background:radial-gradient(ellipse at 18% 0%,var(--modifier-glow),transparent 75%),var(--modifier-bg);
+  color:var(--modifier-ink);
+  box-shadow:inset 0 1px 0 #ffffff13;
+}
+
+.app .premium-combat-card .cockpit-sneak-top {
+  --modifier-line:#9162a7;
+  --modifier-glow:#4f2b63;
+  --modifier-bg:#1d1326;
+  --modifier-ink:#f2dfff;
+}
+
+.app .premium-combat-card .cockpit-fire {
+  --modifier-line:#a2663d;
+  --modifier-glow:#522b16;
+  --modifier-bg:#271b17;
+  --modifier-ink:#ffddb8;
+  min-width:0;
+  font-size:.8rem;
+}
+
+.app .cockpit-active .premium-combat-card #sharpshooterToggle {
+  --modifier-line:#537b64;
+  --modifier-glow:#224433;
+  --modifier-bg:#101d17;
+  --modifier-ink:#d8f6df;
+  position:static;
+  max-width:none;
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  margin:0;
+  text-align:left;
+}
+
+.app .cockpit-active .premium-combat-card #sharpshooterToggle[hidden] {display:none}
+
+.app .premium-combat-card .combat-glyph {
+  width:40px;
+  height:40px;
+  object-fit:contain;
+  flex:none;
+}
+
+.app .premium-combat-card .cockpit-sneak-top .combat-glyph {
+  width:46px;
+  height:46px;
+}
+
+.app .premium-combat-card .combat-modifier-copy {flex:1;min-width:0}
+
+.app .premium-combat-card .combat-modifier-copy h3,
+.app .premium-combat-card .combat-sharpshooter .combat-modifier-copy > b {
+  display:block;
+  margin:0 0 2px;
+  font:700 clamp(.96rem,1.48vw,1.2rem)/1.07 Georgia,serif;
+}
+
+.app .premium-combat-card .combat-modifier-copy > b {font-size:.77rem}
+.app .premium-combat-card .combat-modifier-copy small {
+  display:block;
+  margin:2px 0 0;
+  color:#e1d7e5;
+  font-size:.71rem;
+  font-weight:400;
+  line-height:1.2;
+}
+
+.app .premium-combat-card .cockpit-sneak-top > strong {font-size:clamp(1.7rem,3.2vw,2.25rem)}
+
+.app .premium-combat-card :is(.cockpit-sneak-top,.cockpit-fire) > button {
+  min-height:44px;
+  min-width:0;
+  padding:4px 8px;
+  font-size:.78rem;
+  border-color:var(--modifier-line);
+  color:var(--modifier-ink);
+  background:var(--modifier-glow);
+}
+
+.app .premium-combat-card .combat-modifier-pair {display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+.app .premium-combat-card .combat-modifier-pair:has(#sharpshooterToggle:not([hidden])) {
+  grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);
+}
+
+.app .premium-combat-card .cockpit-sneak-top[data-state=armed] {
+  --modifier-line:#ddabfa;
+  --modifier-glow:#6b3f89;
+}
+.app .premium-combat-card .cockpit-fire[data-state=armed] {
+  --modifier-line:#ffbd76;
+  --modifier-glow:#7a4222;
+}
+.app .cockpit-active .premium-combat-card #sharpshooterToggle[aria-pressed=true] {
+  --modifier-line:#a5e8b6;
+  --modifier-glow:#315e44;
+}
+.app .premium-combat-card [data-state=spent] .combat-glyph {opacity:.55}
+
+.app .premium-combat-card .combat-check {
+  width:19px;
+  height:19px;
+  display:grid;
+  place-items:center;
+  flex:none;
+  border:1px solid var(--modifier-line);
+  border-radius:5px;
+  background:#101a15;
+}
+
+.app .premium-combat-card [aria-pressed=true] .combat-check::before {content:"✓"}
+
+.app .premium-combat-card .combat-modifier-tools {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px;
+}
+
+.app .premium-combat-card .combat-modifier-tools :is(.cockpit-conditions,.cockpit-secondary) {
+  margin:0;
+  gap:4px;
+}
+
+.app .premium-combat-card .combat-modifier-tools button {min-height:44px}
+
+.app .cockpit-active:has(.premium-combat-card) .cockpit-weapon-info {padding-right:0}
+.app .cockpit-active:has(.premium-combat-card) > .cockpit-ammo:not([hidden]) {
+  margin:4px 0 0;
+  border-top:1px solid #6d594540;
+  padding-top:4px;
+}
+
+@media (max-width:767px) {
+  .app .premium-combat-card .combat-modifier-pair:has(#sharpshooterToggle:not([hidden])) {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .app .premium-combat-card .combat-modifier-tools > * {width:100%}
+}
+
+.app .premium-combat-card .combat-modifier-pair > .cockpit-fire {grid-row:auto}
+.app .premium-combat-card .combat-modifier-tools .cockpit-conditions > button {white-space:nowrap}
+
+@media (min-width:1000px) and (orientation:landscape) {
+  .app .cockpit-active:has(.premium-combat-card):has(.cockpit-ammo:not([hidden])) .cockpit-portrait,
+  .app .cockpit-active:has(.premium-combat-card):has(.cockpit-ammo:not([hidden])) .cockpit-portrait img {
+    height:66px;
+    min-height:66px;
+  }
+
+  .app .cockpit-active:has(.premium-combat-card):not(:has(.cockpit-ammo:not([hidden]))) .cockpit-portrait img {
+    height:135px;
+  }
+
+  .app .cockpit-active .premium-combat-card {gap:5px}
+  .app .premium-combat-card .cockpit-fire {gap:6px;padding:4px 6px}
+  .app .cockpit-active:has(.premium-combat-card) > .cockpit-ammo:not([hidden]) {
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr);
+    align-items:center;
+    column-gap:7px;
+  }
+  .app .cockpit-active:has(.premium-combat-card) > .cockpit-ammo h4 {margin:0}
+  .app .cockpit-active:has(.premium-combat-card) > .cockpit-ammo .rufus-projectile {height:44px}
+  .app .cockpit-active:has(.premium-combat-card) > .cockpit-ammo .rufus-projectile img {width:15px;height:15px}
+  .app .cockpit-active:has(.premium-combat-card) > .cockpit-ammo .rufus-ammo-summary {
+    grid-column:1/-1;
+    min-height:0;
+  }
+  .app .cockpit-active:has(.premium-combat-card) > .cockpit-ammo .rufus-ammo-summary:empty {display:none}
+}
+
+@media (min-width:1000px) and (orientation:landscape) {
+  .app .premium-combat-card .combat-modifier-pair:has(#sharpshooterToggle:not([hidden])) {
+    grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);
+  }
+  .app .premium-combat-card .cockpit-sneak-top {padding-block:3px}
+  .app .cockpit-active:has(.premium-combat-card) > .cockpit-ammo .rufus-ammo-summary {margin-top:2px}
+}
+
+@media (max-width:767px) {
+  .app .cockpit-active:has(.premium-combat-card) .rufus-projectile {min-width:75px}
+}

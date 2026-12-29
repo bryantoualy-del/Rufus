@@ -1,5 +1,5 @@
 /* Cache only Rufus's static shell. Character data stays in localStorage. */
-const CACHE='rufus-shell-tactical-cockpit-v3-2-responsive-1';
+const CACHE='rufus-shell-tactical-cockpit-v3-2-combat-card-1';
 const scope=new URL(self.registration.scope);
 const home=new URL('index.html',scope).href;
 const icons=['explosive','fire','lightning','poison'].map(name=>'assets/ammo/'+name+'.png');

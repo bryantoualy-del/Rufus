@@ -163,7 +163,6 @@
         ? ammo.ordinary[key]
         : ammo.options(s, key).find(row => row.id === s.ammo.selected[key]) || ammo.ordinary[key]);
       const depleted = projectile && !guided() && ammo.stock(s.inventory, projectile.id) === 0;
-      const fire = armed && s.fireBlade.armed && s.fireBlade.ready;
       const followup = key === 'veille' && s.physicalFollowup ? 'kori' :
         key === 'psychic' && s.psychicFollowup ? 'psychic2' : null;
       const attackKey = !s.pending && followup && s.economy.bonus ? followup : key;
@@ -239,6 +238,7 @@
 
       $('sneakBadge').textContent = !ready ? 'Consommée' : armed ? 'Armée' : eligible ? 'Éligible' : 'Disponible · condition manquante';
       $('sneakBadge').dataset.state = !ready ? 'spent' : armed ? 'armed' : eligible ? 'eligible' : 'available';
+      $('cockpitSneak').dataset.state = $('sneakBadge').dataset.state;
       $('armSneak').hidden = !ready;
       $('armSneak').disabled = !!s.pending;
       $('armSneak').textContent = armed ? 'Désarmer' : 'Armer';
@@ -254,6 +254,7 @@
       $('sneakStatus').textContent = armed && !eligible ? 'Condition manquante pour cette attaque' : '1 fois par tour · avantage ou allié proche';
       $('cockpitAdvantage').textContent = rollMode() === 'adv' ? 'Avantage effectif' : rollMode() === 'dis' ? 'Désavantage effectif' : 'Jet normal';
       $('cockpitFire').dataset.state = !s.fireBlade.ready ? 'spent' : s.fireBlade.armed ? 'armed' : 'ready';
+      $('fireBladeBtn').setAttribute('aria-pressed', String(s.fireBlade.ready && s.fireBlade.armed));
 
       attack.dataset.attack = attackKey;
       attack.dataset.cost = strike.cost;
@@ -266,7 +267,7 @@
       const detail = strike.cost === 'bonus'
         ? 'Action bonus · ' + signed(strike.bonus) + ' · ' + strike.count + 'd' + strike.sides +
           (strike.mod ? signed(strike.mod) : '') + ' ' + strike.type
-        : [projectile?.name, armed && 'Sournoise armée', fire && 'Feu Caché'].filter(Boolean).join(' · ');
+        : '';
       attack.lastElementChild.textContent = attack.disabled ? attack.title : detail;
 
     }

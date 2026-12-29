@@ -157,37 +157,55 @@
                   <button type="button" class="ability" data-native-control="#hexDawnBtn">Aube · +1d4+1</button>
                 </div>
               </div>
-              <button type="button" class="toggle sharpshooter" id="sharpshooterToggle" hidden aria-pressed="false" title="Ignore les abris partiel et important. Aucun désavantage à longue portée.">Tireur d’élite <small>−5 / +10</small></button>
             </div>
           </div>
+          <section class="cockpit-sneak premium-combat-card" aria-labelledby="cockpitAttackModsTitle">
+            <h2 id="cockpitAttackModsTitle">Capacités d’attaque</h2>
+            <div class="cockpit-sneak-top" id="cockpitSneak">
+              <img class="combat-glyph" src="assets/combat/sournoise.webp" width="46" height="46" alt="">
+              <div class="combat-modifier-copy">
+                <h3 id="cockpitSneakTitle">Attaque sournoise</h3>
+                <b id="sneakBadge" aria-live="polite"></b>
+                <small id="sneakStatus">1 fois par tour · avantage ou allié proche</small>
+              </div>
+              <strong>6d6</strong>
+              <button type="button" class="ability" id="armSneak" aria-pressed="false" aria-describedby="sneakStatus">Armer</button>
+              <button type="button" class="ability" id="restoreSneak" hidden>Restaurer</button>
+            </div>
+            <div class="combat-modifier-pair">
+              <div class="cockpit-fire" id="cockpitFire">
+                <img class="combat-glyph" src="assets/combat/feu-cache.webp" width="40" height="40" alt="">
+                <div class="combat-modifier-copy">
+                  <h3>Lame du Feu Caché</h3>
+                  <b class="combat-fire-status"><span id="fireBladeStatus" aria-live="polite"></span> · 1/jour</b>
+                  <small id="fireBladeDetail">+2d6 feu · CON DD 16 ou aveuglé</small>
+                </div>
+                <button type="button" class="ability" id="fireBladeBtn" aria-describedby="fireBladeDetail">Armer</button>
+              </div>
+              <button type="button" class="toggle sharpshooter combat-sharpshooter" id="sharpshooterToggle" hidden aria-pressed="false" title="Ignore les abris partiel et important. Aucun désavantage à longue portée.">
+                <img class="combat-glyph" src="assets/combat/tireur-elite.webp" width="40" height="40" alt="">
+                <span class="combat-modifier-copy"><b>Tireur d’élite</b><small>−5 à l’attaque · +10 dégâts</small></span>
+                <span class="combat-check" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="combat-modifier-tools">
+              <div class="cockpit-conditions">
+                <button type="button" class="toggle" data-cond="allyAdjacent" aria-pressed="false">Allié proche</button>
+                <span id="cockpitAdvantage">Avantage selon le jet et les effets actifs</span>
+              </div>
+              <div class="cockpit-secondary">
+                <button type="button" class="ability" data-cockpit-menu="resources">Ressources et effets</button>
+                <button type="button" class="ability" id="cockpitLastResult" aria-controls="resultRibbon" aria-expanded="false">Dernier résultat</button>
+              </div>
+            </div>
+          </section>
           <section class="cockpit-ammo" id="cockpitAmmo" hidden aria-label="Projectiles compatibles">
-            <h4>Projectiles compatibles</h4>
+            <h4>Munitions</h4>
             <div class="cockpit-ammo-row">
               <div class="rufus-ammo-options" id="ammoOptions" role="group" aria-label="Projectile"></div>
               <button class="ability" id="ammoManageBtn" type="button" aria-expanded="false" aria-controls="ammoManager">Stocks</button>
             </div>
             <p class="rufus-ammo-summary" id="ammoSummary" aria-live="polite"></p>
-          </section>
-          <section class="cockpit-sneak" aria-labelledby="cockpitSneakTitle">
-            <h2 id="cockpitSneakTitle">Attaque sournoise</h2>
-            <div class="cockpit-sneak-top">
-              <strong>6d6</strong>
-              <div><b id="sneakBadge" aria-live="polite"></b><small id="sneakStatus">1 fois par tour · avantage ou allié proche</small></div>
-              <button type="button" class="ability" id="armSneak" aria-pressed="false">Armer</button>
-              <button type="button" class="ability" id="restoreSneak" hidden>Restaurer</button>
-            </div>
-            <div class="cockpit-conditions">
-              <button type="button" class="toggle" data-cond="allyAdjacent" aria-pressed="false">Allié proche</button>
-              <span id="cockpitAdvantage">Avantage selon le jet et les effets actifs</span>
-            </div>
-            <div class="cockpit-fire" id="cockpitFire">
-              <div><b>Lame du Feu Caché · <span id="fireBladeStatus"></span></b><small>+2d6 feu · CON DD 16 ou aveuglé · 1/jour</small></div>
-              <button type="button" class="ability" id="fireBladeBtn">Armer</button>
-            </div>
-            <div class="cockpit-secondary">
-              <button type="button" class="ability" data-cockpit-menu="resources">Ressources et effets</button>
-              <button type="button" class="ability" id="cockpitLastResult" aria-controls="resultRibbon" aria-expanded="false">Dernier résultat</button>
-            </div>
           </section>
         </section>
       <div class="cockpit-strike">
@@ -467,7 +485,7 @@
 <script src="rufus-ammo.js?v=1"></script>
 <script src="rufus-ammo-ui.js?v=cockpit3-2"></script>
 <link rel="stylesheet" href="rufus-cockpit.css?v=3.1-hud">
-<script src="rufus-cockpit.js?v=3.2"></script>
+<script src="rufus-cockpit.js?v=3.2-card"></script>
 <script src="companion-v3.js?v=3.2"></script>
 <link rel="stylesheet" href="companion-feedback.css?v=audit1"><script src="companion-feedback.js?v=4-lot1-dialogs"></script>
 <script src="companion-api.js?v=24-lot2-inspiration"></script>
@@ -508,6 +526,7 @@
 <link rel="stylesheet" href="companion-result-card.css?v=2.3-damage-size">
 <link rel="stylesheet" href="rufus-premium-polish.css?v=1">
 <link rel="stylesheet" href="rufus-responsive-refinement.css?v=3.2">
+<link rel="stylesheet" href="rufus-combat-card.css?v=1">
 <style>:root{--crf-accent:#cbb2ff;--crf-damage:#d56e7e;--crf-heal:#68b995;--crf-panel:#151924;--crf-deep:#080a11;--crf-line:#5a3b83;--crf-text:#f2f4f8;--crf-muted:#9ea6b5}</style>
 <script>window.CompanionResultFocusConfig={name:"RUFUS",sources:["#resultRibbonText"],labels:["#resultRibbonTitle"]};</script>
 <script src="companion-result-card.js?v=3.1"></script>

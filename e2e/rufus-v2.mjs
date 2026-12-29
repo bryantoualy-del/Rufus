@@ -148,9 +148,15 @@ try{
       const body=document.querySelector('.cockpit-weapon-body').getBoundingClientRect();
       const ammo=document.querySelector('#cockpitAmmo');
       const sneak=document.querySelector('.cockpit-sneak').getBoundingClientRect();
-      return {contentBottom:ammo.hidden?body.bottom:ammo.getBoundingClientRect().bottom,sneakTop:sneak.top};
+      return {
+        bodyBottom:body.bottom,sneakTop:sneak.top,sneakBottom:sneak.bottom,
+        ammoTop:ammo.hidden?null:ammo.getBoundingClientRect().top
+      };
     });
-    assert.ok(geometry.contentBottom<=geometry.sneakTop+1,'Arme et sournoise sans chevauchement · '+key);
+    assert.ok(geometry.bodyBottom<=geometry.sneakTop+1,'Arme et sournoise sans chevauchement · '+key);
+    assert.ok(geometry.ammoTop===null||geometry.sneakBottom<=geometry.ammoTop+1,'Munitions sous les capacités · '+key);
+    assert.equal(await $('#sharpshooterToggle').isVisible(),['bow','crossbow'].includes(key));
+    assert.equal(await $('#cockpitFire').isVisible(),true);
     await capture('arme-'+key);
   }
   await page.waitForFunction(()=>[...document.querySelectorAll('.cockpit-weapon img, #ammoOptions img')]
@@ -290,6 +296,9 @@ try{
   await tap('[data-weapon-card=psychic]');
   await tap('#armSneak');
   await tap('#fireBladeBtn');
+  assert.equal(await $('#cockpitSneak').getAttribute('data-state'),'armed');
+  assert.equal(await $('#fireBladeBtn').getAttribute('aria-pressed'),'true');
+  assert.equal(await $('#ammoShoot > small').innerText(),'');
   await manual(12);
   await tap('[data-hit]');
   await result();
@@ -370,6 +379,7 @@ try{
   await capture('arme-bow');
   assert.equal(await $('[data-projectile=arrow]').getAttribute('aria-pressed'),'true');
   await tap('#sharpshooterToggle');
+  assert.equal(await $('#sharpshooterToggle').getAttribute('aria-pressed'),'true');
   await manual(12);
   assert.equal((await state()).pending.key,'bow');
   assert.equal((await state()).pending.total,14);
@@ -445,6 +455,8 @@ try{
   assert.equal(await loadedIcons(),true);
   assert.equal(await page.evaluate(()=>[...document.styleSheets].some(x=>x.href?.includes('rufus-premium-polish.css')&&x.cssRules.length>0)),true);
   assert.equal(await page.evaluate(()=>[...document.styleSheets].some(x=>x.href?.includes('rufus-responsive-refinement.css')&&x.cssRules.length>0)),true);
+  assert.equal(await page.evaluate(()=>[...document.styleSheets].some(x=>x.href?.includes('rufus-combat-card.css')&&x.cssRules.length>0)),true);
+  assert.deepEqual(await page.locator('.premium-combat-card img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode().then(()=>img.naturalWidth)))),[144,144,144]);
   assert.ok(await page.evaluate(()=>parseFloat(document.documentElement.style.getPropertyValue('--rufus-viewport-height'))>0));
   await undo();
   await manual(12);
