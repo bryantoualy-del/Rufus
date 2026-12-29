@@ -1,0 +1,361 @@
+/* Rufus — Premium Visual Polish v1.
+   Material, bezel and tactile-control tokens. No shared economy palette or rules
+   are overridden. Geometry stays CSS-based, offline and resolution-independent. */
+:root {
+  --rp-title: Georgia, 'Times New Roman', serif;
+  --rp-ivory: #f3eadc;
+  --rp-muted: #c1b6c4;
+  --rp-metal: #92745b;
+  --rp-metal-light: #ead4ae;
+  --rp-metal-dark: #38281f;
+  --rp-obsidian: #100e14;
+  --rp-grain:
+    repeating-linear-gradient(124deg, #f8d7b703 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(25deg, transparent 0 8px, #bba4d004 8px 9px, transparent 9px 23px);
+  --rp-material: var(--rp-grain), radial-gradient(ellipse at 28% -25%, #2b2531, #121016 55%, #0c0b10);
+  --rp-control: linear-gradient(155deg,#25232b 0%,#17151d 54%,#101016 100%);
+  --rp-rim: inset 0 1px #e6d5bd35, inset 0 -2px #030306c9, 0 2px 6px #0006;
+  --rp-corner:
+    linear-gradient(135deg, transparent 39%, #8b6950 40% 43%, #f5dfb9 44% 49%, #6f4a36 50% 54%, transparent 55%);
+}
+
+/* A reusable carved bronze frame: inset rim + four diagonal filigree corners. */
+.app :is(.cockpit-selector,.cockpit-active,.cockpit-tactics),
+.app > .top :is(.identity,.vitals,.combat-abilities) {
+  position:relative;
+  border:1px solid var(--rp-metal);
+  border-radius:8px;
+  background:var(--rp-material);
+  box-shadow:inset 0 0 0 2px #08070a, inset 0 0 0 3px #ab8f6e70, 0 5px 13px #0007;
+}
+.app :is(.cockpit-selector,.cockpit-active,.cockpit-tactics)::before,
+.app > .top :is(.identity,.vitals,.combat-abilities)::before {
+  content:"";
+  position:absolute;
+  inset:1px;
+  width:auto;height:auto;
+  pointer-events:none;z-index:1;
+  background:
+    var(--rp-corner) 0 0 / 21px 21px,
+    linear-gradient(225deg, transparent 39%, #8b6950 40% 43%, #f5dfb9 44% 49%, #6f4a36 50% 54%, transparent 55%) 100% 0 / 21px 21px,
+    linear-gradient(45deg, transparent 39%, #8b6950 40% 43%, #f5dfb9 44% 49%, #6f4a36 50% 54%, transparent 55%) 0 100% / 21px 21px,
+    linear-gradient(315deg, transparent 39%, #8b6950 40% 43%, #f5dfb9 44% 49%, #6f4a36 50% 54%, transparent 55%) 100% 100% / 21px 21px,
+    linear-gradient(90deg, #e0c399, transparent 24%, transparent 76%, #e0c399) 50% 0 / calc(100% - 24px) 1px,
+    linear-gradient(90deg, #a78862, transparent 24%, transparent 76%, #a78862) 50% 100% / calc(100% - 24px) 1px;
+  background-repeat:no-repeat;
+}
+.app .rufus-cockpit h2 {
+  font:700 .94rem/1.15 var(--rp-title);
+  letter-spacing:.065em;
+  color:var(--rp-ivory);
+  text-shadow:0 2px 3px #0009;
+}
+.app .cockpit-selector h2,.app .cockpit-active>h2,.app .cockpit-tactics>h2 {
+  padding:0 5px 3px;
+  border-bottom:1px solid #9c806b52;
+  margin-bottom:2px;
+}
+.app .cockpit-weapon {
+  background:var(--rp-control);
+  border-color:#76665f;
+  border-radius:7px;
+  box-shadow:var(--rp-rim);
+  padding:5px 8px;
+}
+.app .cockpit-weapon img {
+  filter:brightness(1.13) drop-shadow(0 2px 5px #0009);
+}
+.app .cockpit-weapon strong {
+  font:700 1rem/1.08 var(--rp-title);
+  color:var(--rp-ivory);
+}
+.app .cockpit-weapon b {font:700 1.12rem/1.1 var(--rp-title)}
+.app .cockpit-weapon small {color:var(--rp-muted)}
+.app .cockpit-weapon[aria-pressed=true] {
+  border-color:var(--weapon);
+  background:radial-gradient(ellipse at 16% 45%,var(--weapon-bg),#18141d 78%);
+  box-shadow:inset 0 0 0 1px var(--weapon-line),inset 0 0 22px color-mix(in srgb,var(--weapon) 19%,transparent),0 0 9px color-mix(in srgb,var(--weapon) 25%,transparent);
+}
+.app .cockpit-weapon[aria-pressed=true] img {
+  filter:brightness(1.22) drop-shadow(0 0 6px color-mix(in srgb,var(--weapon) 45%,transparent));
+}
+.app .cockpit-weapon:disabled[aria-pressed=false] {opacity:.72}
+.app .cockpit-active .cockpit-portrait {
+  border:1px solid var(--weapon-line);
+  border-radius:6px;
+  box-shadow:inset 0 0 0 2px #100e15,inset 0 0 18px #0009;
+  background:var(--rp-grain),radial-gradient(ellipse at 50% 48%,var(--weapon-bg),#100e15 81%);
+}
+.app .cockpit-active .cockpit-portrait img {
+  filter:brightness(1.12) drop-shadow(0 0 9px color-mix(in srgb,var(--weapon) 36%,transparent));
+}
+.app #cockpitWeaponName {
+  color:var(--rp-ivory);
+  font:700 clamp(1.3rem,2.4vw,2rem)/1.07 var(--rp-title);
+  text-shadow:0 2px 5px #000a;
+  overflow-wrap:normal;
+}
+.app #cockpitWeaponDice {font-size:.98rem;font-weight:800;line-height:1.28}
+.app #cockpitWeaponProperties {color:var(--rp-muted);line-height:1.3}
+.app .cockpit-active :is(.cockpit-context,.cockpit-ammo) button,
+.app .cockpit-sneak :is(.cockpit-conditions,.cockpit-secondary) button,
+.app .cockpit-rolls button {
+  border-radius:6px;
+}
+.app .cockpit-active .cockpit-context button:not(:disabled) {
+  border-color:#74605e;
+  background:var(--rp-control);
+  box-shadow:var(--rp-rim);
+}
+.app .cockpit-active .cockpit-sneak {
+  border-color:#816295;
+  border-radius:7px;
+  background:var(--rp-grain),radial-gradient(ellipse at 2% 12%,#33223e,#17131c 72%);
+  box-shadow:inset 0 0 0 2px #0d0a10,0 2px 5px #0006;
+}
+.app .cockpit-active .cockpit-sneak h2 {font-size:.84rem;letter-spacing:.04em}
+.app .cockpit-sneak-top>strong {color:#edd4ff;text-shadow:0 0 12px #a16ad054}
+.app .cockpit-fire {border-radius:5px;background:linear-gradient(110deg,#3b2119,#241917)}
+.app .cockpit-fire[data-state=armed] {background:linear-gradient(110deg,#59301f,#2e2119)}
+.app .cockpit-rolls button:not(.on) {background:var(--rp-control);border-color:#655c66}
+.app .cockpit-rolls button.on {
+  color:#fff1ff;border-color:#c49ce9;
+  background:radial-gradient(ellipse at bottom,#67399d,#282037 80%);
+  box-shadow:inset 0 0 0 1px #a67ec05e,0 0 7px #9b64d154;
+}
+
+/* Attack remains one native button; the shape is drawn behind its real label.
+   Bonus uses the shared cyan accent and disabled states retain readable text. */
+.app .cockpit-strike .cockpit-attack {
+  --rp-attack-rim:linear-gradient(180deg,#f9e4b7 0%,#a57b45 27%,#f0c991 47%,#6e472b 56%,#d1ab70 91%,#f4dbc3);
+  --rp-attack-face:radial-gradient(ellipse at 50% 100%,#6a3992 0%,#302042 47%,#14101d 83%);
+  --rp-attack-ink:#ffebc5;
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:1px;
+  min-height:66px;
+  height:auto;
+  padding:7px 54px;
+  border:0;
+  border-radius:0;
+  outline:none;
+  background:none;
+  box-shadow:none;
+  color:var(--rp-attack-ink);
+  text-shadow:0 2px 3px #08060b;
+  filter:drop-shadow(0 3px 4px #0009);
+}
+.app .cockpit-strike .cockpit-attack::before {
+  content:"";position:absolute;inset:0;z-index:-2;
+  background:var(--rp-attack-rim);
+  clip-path:polygon(5% 0,95% 0,100% 27%,100% 73%,95% 100%,5% 100%,0 73%,0 27%);
+}
+.app .cockpit-strike .cockpit-attack::after {
+  content:"";position:absolute;inset:4px;z-index:-1;
+  background:var(--rp-grain),var(--rp-attack-face);
+  clip-path:polygon(4.7% 0,95.3% 0,100% 27%,100% 73%,95.3% 100%,4.7% 100%,0 73%,0 27%);
+  box-shadow:inset 0 0 0 1px #f0dfc13d,inset 0 0 12px #060509;
+}
+.app .cockpit-attack .cockpit-attack-emblem {
+  position:absolute;left:clamp(12px,4vw,47px);top:50%;transform:translateY(-50%);
+  font:700 2.45rem/1 var(--rp-title);filter:grayscale(1) sepia(.8);color:var(--rp-attack-ink);
+  text-shadow:0 2px 6px #000;pointer-events:none;
+}
+.app .cockpit-attack .cockpit-attack-label {display:grid;gap:0;line-height:1.05;font-family:var(--rp-title)}
+.app .cockpit-attack .cockpit-attack-label > b {font-size:1.22rem;letter-spacing:.095em;text-transform:uppercase}
+.app .cockpit-attack .cockpit-attack-name {font-size:1.02rem;font-weight:700}
+.app .cockpit-attack small {font-size:.72rem;line-height:1.06;font-weight:600;min-height:0}
+.app .cockpit-attack small:empty {display:none}
+.app .cockpit-strike .cockpit-attack[data-cost=bonus] {
+  --rp-attack-rim:linear-gradient(180deg,#c7f6ff,#438a9e 30%,#b1e6f4 49%,#254654 64%,#8bcfdf);
+  --rp-attack-face:radial-gradient(ellipse at bottom,#24566d,#11202e 72%);
+  --rp-attack-ink:#dcf7ff;
+}
+.app .cockpit-strike .cockpit-attack:disabled {
+  --rp-attack-rim:linear-gradient(180deg,#887c78,#51484d 50%,#776b72);
+  --rp-attack-face:linear-gradient(#2c2732,#1b1821);
+  --rp-attack-ink:#d1c8d1;
+  opacity:.86;filter:none;
+}
+.app .cockpit-strike .cockpit-attack:focus-visible {outline:2px solid #e8cfff;outline-offset:3px}
+
+/* Tactics: real category controls stay visible; summaries preview their contents.
+   The same live panel docks below the selected category, never over the attack. */
+.app .cockpit-tactics > .tactical-category {
+  display:grid;
+  grid-template-columns:27px minmax(0,1fr) 15px;
+  align-items:center;
+  gap:6px;
+  flex-shrink:0;
+  min-height:46px;
+  padding:5px 8px;
+  background:var(--rp-control);
+  box-shadow:var(--rp-rim);
+  border-color:var(--rp-category,#85718c);
+  border-radius:6px;
+  color:var(--rp-category,#ddd1e2);
+}
+.app .tactical-category[data-cockpit-menu=action] {--rp-category:#F5C542}
+.app .tactical-category[data-cockpit-menu=bonus] {--rp-category:#22D3EE}
+.app .tactical-category[data-cockpit-menu=reaction] {--rp-category:#E879F9}
+.app .tactical-category[data-cockpit-menu=other] {--rp-category:#b6a8c3}
+.app .tactical-icon {font-size:1.37rem;text-align:center;line-height:1}
+.app .tactical-label {display:grid;gap:2px}
+.app .tactical-label b {color:var(--rp-ivory);font:700 1rem/1.12 var(--rp-title)}
+.app .tactical-label small {color:var(--rp-muted);font-size:.68rem;line-height:1.14}
+.app .tactical-category[aria-expanded=true] {
+  background:linear-gradient(100deg,color-mix(in srgb,var(--rp-category) 17%,#151017),#17131b);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rp-category) 56%,transparent);
+}
+.app .tactical-chevron {font-size:1.3rem;line-height:1;text-align:right}
+.app .tactical-category[aria-expanded=true] .tactical-chevron {transform:rotate(180deg)}
+.app .cockpit-vision {
+  background:radial-gradient(ellipse at 8% 50%,#302038,#19151f 75%);
+  border-color:#9071a8;border-radius:6px;box-shadow:var(--rp-rim);
+  margin-top:4px;flex-shrink:0;
+}
+.app .cockpit-vision > span:nth-child(2) {font:700 .95rem/1.15 var(--rp-title)}
+.app .cockpit-vision small {font:400 .72rem/1.25 system-ui,sans-serif}
+.app .cockpit-popup {border-color:#927b9c;background:var(--rp-material);border-radius:6px}
+.app .cockpit-popup[data-menu=reaction] {border-color:#E879F9}
+.app .cockpit-popup h2 {font-family:var(--rp-title);font-size:.88rem}
+.app .cockpit-popup :is(button[data-native-control],button[data-cunning],button.reaction-action,button.reaction-attack,button[data-open-arsenal]) {
+  color:var(--rp-ivory);background:var(--rp-control);border-color:#6a596d;border-radius:5px;
+}
+
+/* HUD: same native health controls and two direct-roll buttons per characteristic. */
+.app > .top .identity::after {display:none}
+.app > .top .identity .eyebrow {color:#d9c6a9;font:700 .69rem/1.25 var(--rp-title);letter-spacing:.07em}
+.app > .top .identity h1 {color:#fbf0df;text-shadow:0 2px 6px #000a}
+.app > .top .identity p {color:var(--rp-muted)}
+.app > .top .identity .signature-icon {filter:drop-shadow(0 0 10px #8552bc60)}
+.app > .top .vitals .stat {border-color:#665750;border-radius:6px;background:var(--rp-control);box-shadow:var(--rp-rim)}
+.app > .top .stat small {color:#d6c7b5;font-weight:700;letter-spacing:.055em}
+.app > .top .stat b {color:var(--rp-ivory)}
+.app > .top .stat input {background:#0e0d13;border-color:#7f716b;color:var(--rp-ivory)}
+.app .cockpit-hp-meter {display:block;width:100%;height:9px;min-height:9px;margin:2px 0;appearance:none;-webkit-appearance:none;background:none;border:0}
+.app .cockpit-hp-meter::-webkit-meter-bar {height:9px;border:1px solid #745f4e;border-radius:4px;background:#141218}
+.app .cockpit-hp-meter::-webkit-meter-optimum-value {background:linear-gradient(#80cb8e,#218047);border-radius:3px}
+.app .cockpit-hp-meter[data-health=wounded]::-webkit-meter-optimum-value {background:linear-gradient(#f2c56a,#b97d26)}
+.app .cockpit-hp-meter[data-health=critical]::-webkit-meter-optimum-value {background:linear-gradient(#f29887,#a53837)}
+.app .cockpit-hp-meter::-moz-meter-bar {background:#329658;border-radius:3px}
+.app .cockpit-hp-meter[data-health=wounded]::-moz-meter-bar {background:#d39d42}
+.app .cockpit-hp-meter[data-health=critical]::-moz-meter-bar {background:#b94a43}
+.app .combat-abilities-title {
+  grid-column:1/-1;margin:0;text-align:center;
+  color:var(--rp-ivory);font:700 .82rem/1.1 var(--rp-title);letter-spacing:.045em;
+}
+.app .combat-ability {
+  gap:3px;background:linear-gradient(170deg,#1d1922,#111016);
+  border:1px solid #6f626b;border-radius:6px;padding:3px;
+  box-shadow:var(--rp-rim);
+}
+.app .combat-ability[data-proficient=true] {border-color:#79bed6;box-shadow:inset 0 0 12px #3696b238}
+.app .combat-ability > strong {display:grid;gap:0;color:#e0d2c4;font:700 .7rem/1.06 var(--rp-title)}
+.app .combat-ability > strong > b {font:700 1.32rem/1.02 var(--rp-title);color:#fff3df}
+.app .combat-ability > button {display:grid;align-content:center;gap:0;line-height:1.1;min-height:44px;padding:2px;border-radius:4px}
+.app .combat-ability > button span {font-size:.66rem;color:#c5bacc}
+.app .combat-ability > button b {font:700 .96rem/1.08 var(--rp-title)}
+.app .combat-ability > button:last-child {background:#171421;border-color:#63546e}
+.app .combat-ability[data-proficient=true] > button:last-child {background:#183142;border-color:#64a5c1}
+.app .combat-ability[data-proficient=true] > button:last-child span {color:#bfe7ff}
+
+@media (min-width:1000px) and (orientation:landscape) {
+  .app > .top .vitals {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    grid-template-rows:86px 52px;
+    gap:4px;padding:6px;
+  }
+  .app > .top .vitals .stat:nth-child(n) {grid-column:span 1;grid-row:auto}
+  .app > .top .vitals .stat:is(.hpstat,.temp-hpstat) {grid-column:span 2}
+  .app > .top .vitals .stat {padding:4px 7px}
+  .app > .top .vitals .stat b {font-size:1.22rem}
+  .app > .top .vitals .hp-current {gap:4px}
+  .app > .top .vitals .hpstat .mini {min-height:28px}
+  .app > .top .vitals .hpstat {padding-block:3px}
+  .app > .top .vitals .hpstat .hp-actions {margin-top:1px}
+  .app > .top .vitals .hpstat .hp-current input {min-height:25px;padding-block:2px}
+  .app > .top .vitals .cockpit-hp-meter {height:7px;min-height:7px;margin:1px 0}
+  .app > .top .vitals .cockpit-hp-meter::-webkit-meter-bar {height:7px}
+  .app > .top .vitals .temp-hpstat {align-items:center}
+  .app > .top .vitals .temp-hpstat input {font-size:1.45rem;max-width:100px;text-align:center}
+  .app > .top .identity {padding:8px 12px}
+  .app > .top .identity h1 {font-size:2.8rem}
+  .app > .top .identity .signature-icon {width:64px;height:64px;right:9px;top:57px}
+  .app .combat-abilities {padding:4px;grid-template-rows:auto minmax(0,1fr);align-content:stretch;gap:3px}
+  .app .combat-ability {align-content:center;gap:2px;padding:2px}
+  .app .combat-ability > strong > b {font-size:1.13rem}
+  .app .rufus-cockpit {gap:8px}
+  .app .cockpit-selector,.app .cockpit-tactics {padding:8px}
+  .app .cockpit-selector .cockpit-weapon-grid {gap:6px}
+  .app .cockpit-weapon {grid-template-columns:76px minmax(0,1fr);gap:7px;min-height:69px}
+  .app .cockpit-weapon img {width:76px;height:76px;max-height:76px}
+  .app .cockpit-active .cockpit-weapon-body {grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:10px;margin-top:3px}
+  .app .cockpit-active:not(:has(.cockpit-ammo:not([hidden]))) .cockpit-portrait img {height:151px}
+  .app .cockpit-active .cockpit-context {gap:4px;margin-top:4px}
+  .app .cockpit-active #cockpitWeaponName {font-size:1.75rem}
+  .app .cockpit-active:has(.cockpit-ammo:not([hidden])) .cockpit-weapon-body {grid-template-columns:104px minmax(0,1fr);gap:10px}
+  .app .cockpit-active:has(.cockpit-ammo:not([hidden])) .cockpit-portrait,
+  .app .cockpit-active:has(.cockpit-ammo:not([hidden])) .cockpit-portrait img {height:84px;min-height:84px}
+  .app .cockpit-active:has(.cockpit-ammo:not([hidden])) #cockpitWeaponName {font-size:1.52rem}
+  .app .cockpit-active #sharpshooterToggle {max-width:133px;font-size:.73rem}
+  .app .cockpit-tactics {display:flex;flex-direction:column;gap:6px;min-height:0}
+  .app .cockpit-tactics .cockpit-popup-inline {
+    position:static;transform:none;width:100%;max-height:none;min-height:0;
+    flex:1 1 0;contain:size;overflow:auto;overscroll-behavior:contain;
+    box-shadow:inset 0 0 0 1px #9c7d9d35;
+    padding:6px;margin:0;
+  }
+  .app .cockpit-popup-inline header {display:none}
+  .app .cockpit-popup-inline .cockpit-menu-row {grid-auto-flow:column;grid-auto-columns:1fr}
+  .app .cockpit-popup-inline [data-cunning] {font-size:.72rem;padding:3px}
+  .app .cockpit-popup-inline section:not([hidden]) {gap:5px}
+  .app .cockpit-popup-inline button {font-size:.8rem;padding:5px 7px;line-height:1.19}
+  body:has(.rpg-connected) .app .cockpit-tactics {padding-bottom:59px}
+  /* Do not skin the semantics of turn availability; only the neutral bezel. */
+  .app #cc-turnbar-standard {
+    border-color:#806e60;
+    background:var(--rp-material);
+    box-shadow:inset 0 0 0 2px #0c0b10;
+  }
+  .app .desktop-main-nav button:not(.active) {border-color:#796c63;background:var(--rp-control)}
+  .app .desktop-main-nav button.active {
+    border-color:#c4a0ed;
+    background:radial-gradient(ellipse at bottom,#673d89,#241c34 80%);
+    box-shadow:inset 0 0 0 1px #d4b8ff6a,0 0 7px #9664bd5e;
+  }
+}
+@media (min-width:1000px) and (orientation:landscape) and (max-height:800px) {
+  body:has(#combat.active):not(.rpg-group-visible) .app {padding-top:max(2px,env(safe-area-inset-top));padding-bottom:4px}
+  body:has(#combat.active):not(.rpg-group-visible) .app > .top {margin-bottom:3px}
+  body:has(#combat.active):not(.rpg-group-visible) #cc-turnbar-standard {margin:4px 0;padding:3px 6px}
+  body:has(#combat.active):not(.rpg-group-visible) .desktop-main-nav {margin-bottom:3px}
+  .app .cockpit-strike {gap:4px}
+  .app .cockpit-strike .cockpit-attack {min-height:60px;padding-block:4px}
+}
+@media (min-width:1000px) and (max-width:1099px) and (orientation:landscape) {
+  .app .cockpit-weapon {grid-template-columns:58px minmax(0,1fr);gap:4px}
+  .app .cockpit-weapon img {width:58px;height:58px}
+  .app .cockpit-weapon strong {font-size:.92rem}
+  .app .cockpit-active:not(:has(.cockpit-ammo:not([hidden]))) .cockpit-portrait img {height:133px}
+  .app .cockpit-active #cockpitWeaponName {font-size:1.55rem}
+  .app .cockpit-active:has(.cockpit-ammo:not([hidden])) .cockpit-weapon-body {grid-template-columns:80px minmax(0,1fr);gap:6px}
+  .app .cockpit-active:has(.cockpit-ammo:not([hidden])) #cockpitWeaponName {font-size:1.3rem}
+  .app .cockpit-active:has(.cockpit-ammo:not([hidden])) .cockpit-weapon-info {padding-right:119px}
+  .app .cockpit-active #sharpshooterToggle {max-width:115px;padding-inline:5px}
+  .app .cockpit-active .cockpit-context button {font-size:.7rem;padding-inline:5px}
+  .app .tactical-label small {font-size:.61rem}
+}
+@media (max-width:999px) {
+  .app .combat-ability > strong > b {font-size:1.05rem}
+  .app .cockpit-attack .cockpit-attack-label > b {font-size:1.05rem}
+  .app .cockpit-attack .cockpit-attack-name {font-size:.92rem}
+  .app .cockpit-attack .cockpit-attack-emblem {font-size:1.75rem;left:18px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .app .rufus-cockpit button {transition:none}
+}

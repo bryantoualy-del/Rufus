@@ -59,6 +59,19 @@ try{
   await page.waitForFunction(()=>document.querySelector('#cc-turnbar-standard'));
   const strikeBox = await $('#ammoShoot').boundingBox();
   await capture('apres');
+  // Premium display reads existing state only; it must follow both HP and maxHP.
+  const meter = () => $('#cockpitHpMeter').evaluate(m => ({value:m.value,max:m.max,health:m.dataset.health}));
+  assert.deepEqual(await meter(),{value:80,max:80,health:'healthy'});
+  await page.evaluate(()=>window.__CompanionBridge.commands.setHP(20));
+  assert.deepEqual(await meter(),{value:20,max:80,health:'critical'});
+  await undo();
+  assert.deepEqual(await meter(),{value:80,max:80,health:'healthy'});
+  assert.equal(await $('.top .stat').count(),6);
+  assert.equal(await $('.top .stat').filter({hasText:'Sournoise'}).count(),0);
+  assert.ok(strikeBox.height>=60);
+  assert.ok(strikeBox.y+strikeBox.height<=820);
+  assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.combat-ability button')].every(b=>b.getBoundingClientRect().height>=44)));
+
   for (const key of ['action','bonus','reaction']) {
     await tap('.cc-turn-'+key);
     assert.equal((await state()).economy[key],false,key);
@@ -73,8 +86,17 @@ try{
     assert.equal((await state()).economy.bonus,true);
     assert.equal((await state()).economy.reaction,true);
     assert.deepEqual(await $('#ammoShoot').boundingBox(),strikeBox);
+    const box = await $('#cockpitPopup').boundingBox();
+    const col = await $('.cockpit-tactics').boundingBox();
+    assert.ok(box.x>=col.x && box.x+box.width<=col.x+col.width+1 &&
+      box.y>=col.y && box.y+box.height<=col.y+col.height+1,'Tactical panel stays in right column');
+    assert.equal(await $('#cockpitPopup').evaluate(p=>p.parentElement.classList.contains('cockpit-tactics')),true);
+    assert.equal(await $('#cockpitVision').isVisible(),true);
+    assert.equal(await $('[data-cockpit-menu='+key+']').getAttribute('aria-expanded'),'true');
     await capture('tactique-'+key);
-    await tap('[data-cockpit-close]');
+    await tap('[data-cockpit-menu='+key+']');
+    assert.equal(await $('#cockpitPopup').isHidden(),true);
+    assert.equal(await $('[data-cockpit-menu='+key+']').getAttribute('aria-expanded'),'false');
   }
   const abilityLabels = await $('.combat-ability').allTextContents();
   assert.deepEqual(abilityLabels,['FOR 8Test -1JDS -1','DEX 16Test +3JDS +7','CON 14Test +2JDS +2',
@@ -109,6 +131,13 @@ try{
     assert.equal((await state()).pending,null);
     assert.deepEqual(await $('#ammoShoot').boundingBox(),strikeBox);
     await $('#cockpitWeaponImage').evaluate(img=>img.decode());
+    const geometry=await page.evaluate(()=>{
+      const body=document.querySelector('.cockpit-weapon-body').getBoundingClientRect();
+      const ammo=document.querySelector('#cockpitAmmo');
+      const sneak=document.querySelector('.cockpit-sneak').getBoundingClientRect();
+      return {contentBottom:ammo.hidden?body.bottom:ammo.getBoundingClientRect().bottom,sneakTop:sneak.top};
+    });
+    assert.ok(geometry.contentBottom<=geometry.sneakTop+1,'Arme et sournoise sans chevauchement · '+key);
     await capture('arme-'+key);
   }
   await page.waitForFunction(()=>[...document.querySelectorAll('.cockpit-weapon img, #ammoOptions img')]
@@ -374,6 +403,15 @@ try{
     assert.equal(await stock('fire'),2);
   }
   await capture('table-libre-connectee');
+  await tap('[data-cockpit-menu=reaction]');
+  assert.equal(await $('#cockpitPopup').evaluate(p=>p.parentElement.classList.contains('cockpit-tactics')),true);
+  assert.ok(await page.evaluate(()=>{
+    const panel=document.querySelector('#cockpitPopup').getBoundingClientRect();
+    const vision=document.querySelector('#cockpitVision').getBoundingClientRect();
+    const attack=document.querySelector('#ammoShoot').getBoundingClientRect();
+    return panel.right<=innerWidth && panel.bottom<=vision.top && attack.bottom<=innerHeight;
+  }));
+  await tap('[data-cockpit-menu=reaction]');
   await tap('[data-rufus-target-toggle]');
   assert.equal(await $('#rpg-target-dock').isVisible(),true);
   await tap('[data-rufus-target-toggle]');
@@ -392,6 +430,7 @@ try{
   await page.reload();
   assert.equal(await $('[data-weapon-card=crossbow]').getAttribute('aria-pressed'),'true');
   assert.equal(await loadedIcons(),true);
+  assert.equal(await page.evaluate(()=>[...document.styleSheets].some(x=>x.href?.includes('rufus-premium-polish.css')&&x.cssRules.length>0)),true);
   await undo();
   await manual(12);
   assert.equal(await stock('fire'),1);
@@ -473,6 +512,10 @@ try{
   await mobile.locator('.mobile-main-nav [data-view=arsenal]').click();
   await mobile.locator('.mobile-main-nav [data-view=combat]').click();
   assert.equal(await mobile.locator('.identity').isVisible(),true);
+  await mobile.locator('[data-cockpit-menu=reaction]').click();
+  assert.equal(await mobile.locator('#cockpitPopup').evaluate(p=>p.classList.contains('cockpit-popup-inline')),false);
+  await mobile.locator('[data-cockpit-close]').click();
+  assert.equal(await mobile.locator('#cockpitPopup').isHidden(),true);
   assert.deepEqual(errors,[]);
   console.log('Rufus V3.1 cockpit browser smoke passed:',process.env.E2E_BROWSER||'chromium');
 }finally{await browser?.close();await new Promise(ok=>server.close(ok));}
