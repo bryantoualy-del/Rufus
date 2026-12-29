@@ -183,5 +183,9 @@
     revealResult(totalDamage>0,action.fxDuration? action.fxDuration+32:undefined);root.clearTimeout(clock);clock=0;
     return true;
   }
-  root.CompanionResultFocus={show:(title,description)=>{if(!isSocial(title))show(title,read(description),description);},read,hide,semanticColors,normalizeType,showStructured};
+  function syncHistory() {
+    if(source)lastSignature=String(source.textContent||'').trim();
+    hide();
+  }
+  root.CompanionResultFocus={syncHistory,show:(title,description)=>{if(!isSocial(title))show(title,read(description),description);},read,hide,semanticColors,normalizeType,showStructured};
 })(typeof window!=='undefined'?window:globalThis);

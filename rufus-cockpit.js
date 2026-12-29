@@ -10,8 +10,8 @@
     bow: ['arc-standard', 'Deux mains']
   };
   const labels = {
-    action: 'Actions', bonus: 'Actions bonus', reaction: 'Réactions',
-    saves: 'Jets de sauvegarde', resources: 'Ressources et effets', veille: 'Veille-songe'
+    action: 'Actions', bonus: 'Actions bonus', reaction: 'Réactions', other: 'Autres capacités',
+    resources: 'Ressources et effets', veille: 'Veille-songe'
   };
   const signed = n => (n >= 0 ? '+' : '') + n;
 
@@ -21,14 +21,43 @@
     return 'veille';
   }
 
-  function bind({ state, attacks, equipped, guided, select, eligibility, bucket, rollMode, correctEconomy, openArsenal }) {
+  function bind({ state, attacks, equipped, guided, select, eligibility, bucket, rollMode, abilities, openArsenal }) {
     const popup = $('cockpitPopup');
+    const popupHome = popup.parentNode;
+    const popupNext = popup.nextSibling;
+    const tactics = document.querySelector('.cockpit-tactics');
+    const tabletLandscape = matchMedia('(min-width:1000px) and (orientation:landscape)');
     const cards = all('[data-weapon-card]');
     const panes = all('[data-cockpit-pane]');
     const weaponPanes = all('[data-weapon-context]');
     const proxies = all('[data-native-control]');
     const portrait = $('cockpitWeaponImage');
     const attack = $('ammoShoot');
+    const abilityHost = $('combatAbilities');
+    const abilityTiles = abilities().map(({abbr, name, prof}) => {
+      const tile = document.createElement('div');
+      tile.className = 'combat-ability';
+      tile.dataset.proficient = String(prof);
+      tile.innerHTML = '<strong><span></span><b></b></strong><button type="button"><span></span><b></b></button><button type="button"><span></span><b></b></button>';
+      const [score, check, save] = tile.children;
+      check.setAttribute('aria-label', 'Test de ' + name);
+      save.setAttribute('aria-label', 'Jet de sauvegarde de ' + name + (prof ? ' · maîtrisé' : ''));
+      check.onclick = () => window.RPGPlayerSaves.prepareLocal(abbr, {check: true, quick: true});
+      save.onclick = () => window.RPGPlayerSaves.prepareLocal(abbr, {quick: true});
+      abilityHost.append(tile);
+      return {score, check, save};
+    });
+    const vision = $('cockpitVisionDialog');
+    const visionCard = document.querySelector('.vision-card');
+    const visionHome = visionCard.parentNode;
+    $('cockpitVision').onclick = () => {
+      close();
+      $('cockpitVisionContent').append(visionCard);
+      vision.showModal();
+      $('visionTarget').readOnly = !!window.RPGConnect?.getStatus()?.controlled;
+    };
+    $('visionBtn').addEventListener('click', () => vision.close(), true);
+    vision.addEventListener('close', () => visionHome.prepend(visionCard));
     let anchor = null;
 
     function close(restoreFocus = false) {
@@ -37,11 +66,29 @@
       previous.setAttribute('aria-expanded', 'false');
       anchor = null;
       popup.hidden = true;
+      resetPopupPlacement();
       if (restoreFocus && previous.getClientRects().length) previous.focus();
+    }
+
+    function resetPopupPlacement() {
+      popup.classList.remove('cockpit-popup-inline');
+      if (popup.parentNode !== popupHome) popupHome.insertBefore(popup, popupNext);
+      popup.style.removeProperty('left');
+      popup.style.removeProperty('top');
     }
 
     function position() {
       if (!anchor) return;
+      // The four tactical categories share a single live panel, docked within the
+      // right column on iPad. Keep the existing anchored popover elsewhere.
+      if (tabletLandscape.matches && tactics.contains(anchor)) {
+        popup.classList.add('cockpit-popup-inline');
+        popup.style.removeProperty('left');
+        popup.style.removeProperty('top');
+        if (anchor.nextElementSibling !== popup) anchor.after(popup);
+        return;
+      }
+      resetPopupPlacement();
       const bounds = anchor.getBoundingClientRect();
       popup.style.left = Math.max(12, Math.min(bounds.left, innerWidth - popup.offsetWidth - 12)) + 'px';
       const below = bounds.bottom + 5;
@@ -58,11 +105,14 @@
       button.setAttribute('aria-expanded', 'true');
       popup.dataset.menu = key;
       $('cockpitMenuTitle').textContent = labels[key];
+      popup.scrollTop = 0;
       for (const pane of panes) pane.hidden = pane.dataset.cockpitPane !== key;
-      if (key === 'saves') popup.querySelector('[data-combat-saves]').open = true;
       popup.hidden = false;
       position();
-      popup.querySelector('[data-cockpit-close]').focus({ preventScroll: true });
+      const focusTarget = popup.classList.contains('cockpit-popup-inline')
+        ? popup.querySelector('section:not([hidden]) button:not(:disabled)') || button
+        : popup.querySelector('[data-cockpit-close]');
+      focusTarget.focus({ preventScroll: true });
     }
 
     for (const card of cards) card.onclick = () => select(card.dataset.weaponCard);
@@ -81,9 +131,6 @@
         if (button.dataset.nativeControl) document.querySelector(button.dataset.nativeControl)?.focus();
       };
     }
-    for (const button of all('[data-economy-correction]')) {
-      button.onclick = () => correctEconomy(button.dataset.economyCorrection);
-    }
     popup.addEventListener('click', event => {
       if (event.target.closest('[data-cunning], .reaction-action, [data-reaction-attack], [data-combat-save]')) close();
     });
@@ -98,22 +145,6 @@
     });
     addEventListener('resize', position);
 
-    function installSaveShortcut() {
-      const bar = $('cc-turnbar-standard');
-      const rest = bar?.querySelector('.cc-turn-next');
-      if (!rest || $('cockpitDesktopSaves')) return;
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.id = 'cockpitDesktopSaves';
-      button.className = 'cc-turn-cell cockpit-jds';
-      button.dataset.cockpitMenu = 'saves';
-      button.textContent = 'JDS';
-      button.setAttribute('aria-label', 'Jets de sauvegarde');
-      bar.insertBefore(button, rest);
-    }
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => setTimeout(installSaveShortcut, 0), { once: true });
-    } else installSaveShortcut();
 
     function render() {
       const s = state();
@@ -123,7 +154,7 @@
       const isRanged = !!spec.ranged;
       const sharp = isRanged && s.sharpshooter;
       const ready = !s[bucket('own')];
-      const eligible = eligibility(spec, 'own');
+
       const armed = ready && s.sneakArmed;
       const ammo = window.RufusAmmo;
       const projectile = isRanged && (guided()
@@ -131,6 +162,29 @@
         : ammo.options(s, key).find(row => row.id === s.ammo.selected[key]) || ammo.ordinary[key]);
       const depleted = projectile && !guided() && ammo.stock(s.inventory, projectile.id) === 0;
       const fire = armed && s.fireBlade.armed && s.fireBlade.ready;
+      const followup = key === 'veille' && s.physicalFollowup ? 'kori' :
+        key === 'psychic' && s.psychicFollowup ? 'psychic2' : null;
+      const attackKey = !s.pending && followup && s.economy.bonus ? followup : key;
+      const strike = attacks[attackKey];
+      const eligible = eligibility(strike, 'own');
+
+      const hpMeter = $('cockpitHpMeter');
+      hpMeter.max = Math.max(1, s.maxHp);
+      hpMeter.value = s.hp;
+      hpMeter.textContent = s.hp + ' / ' + s.maxHp;
+      const ratio = hpMeter.value / hpMeter.max;
+      hpMeter.dataset.health = ratio <= .25 ? 'critical' : ratio <= .5 ? 'wounded' : 'healthy';
+
+      abilities().forEach(({abbr, score, mod, save}, index) => {
+        const tile = abilityTiles[index];
+        tile.score.firstElementChild.textContent = abbr + ' ';
+        tile.score.lastElementChild.textContent = score;
+        tile.check.firstElementChild.textContent = 'Test ';
+        tile.check.lastElementChild.textContent = signed(mod);
+        tile.save.firstElementChild.textContent = 'JDS ';
+        tile.save.lastElementChild.textContent = signed(save);
+      });
+      $('cockpitVisionStatus').textContent = s.vision.active ? 'Active · ' + s.vision.target : 'Action · Concentration';
 
       for (const card of cards) {
         const cardKey = card.dataset.weaponCard;
@@ -160,7 +214,14 @@
       for (const step of all('[data-hex-step]')) {
         step.disabled = Number(step.dataset.hexStep) < 0 ? s.hexCharges <= 0 : s.hexCharges >= 5;
       }
-      for (const proxy of proxies) proxy.disabled = !!document.querySelector(proxy.dataset.nativeControl)?.disabled;
+      for (const proxy of proxies) {
+        const native = document.querySelector(proxy.dataset.nativeControl);
+        const agonyUnavailable = native?.id === 'arsenalAgony' && s.linceul.state !== 'awakened';
+        proxy.disabled = !!(s.pending || native?.disabled || agonyUnavailable);
+        proxy.title = agonyUnavailable ? 'Nécessite le Linceul éveillé' :
+          native?.title || (proxy.disabled ? 'Ressource ou action indisponible' : '');
+        if (native?.id === 'arsenalAgony') proxy.setAttribute('aria-pressed', native.getAttribute('aria-pressed') || 'false');
+      }
 
       $('sneakBadge').textContent = !ready ? 'Consommée' : armed ? 'Armée' : eligible ? 'Éligible' : 'Disponible · condition manquante';
       $('sneakBadge').dataset.state = !ready ? 'spent' : armed ? 'armed' : eligible ? 'eligible' : 'available';
@@ -180,12 +241,20 @@
       $('cockpitAdvantage').textContent = rollMode() === 'adv' ? 'Avantage effectif' : rollMode() === 'dis' ? 'Désavantage effectif' : 'Jet normal';
       $('cockpitFire').dataset.state = !s.fireBlade.ready ? 'spent' : s.fireBlade.armed ? 'armed' : 'ready';
 
-      attack.dataset.attack = key;
-      attack.disabled = !!(s.pending || !s.economy.action || depleted);
-      attack.title = depleted ? 'Projectile épuisé' : !s.economy.action ? 'Action déjà utilisée' : '';
-      attack.textContent = (isRanged ? 'Tirer' : 'Attaquer') + ' · ' + spec.name +
-        (projectile ? ' · ' + projectile.name : '') + (depleted ? ' · Épuisé' : '') +
-        (armed ? ' · Sournoise armée' : '') + (fire ? ' + Feu Caché' : '');
+      attack.dataset.attack = attackKey;
+      attack.dataset.cost = strike.cost;
+      attack.disabled = !!(s.pending || !s.economy[strike.cost] || depleted);
+      attack.title = depleted ? 'Projectile épuisé' : s.pending ? 'Jet en cours' :
+        !s.economy[strike.cost] ? (followup ? 'Action bonus déjà utilisée' : 'Action déjà utilisée') : '';
+      const name = attackKey === 'psychic2' ? 'Seconde lame' : attackKey === 'kori' ? 'Kori' : strike.name;
+      attack.querySelector('.cockpit-attack-label > b').textContent = isRanged ? 'Tirer' : 'Attaquer';
+      attack.querySelector('.cockpit-attack-name').textContent = name;
+      const detail = strike.cost === 'bonus'
+        ? 'Action bonus · ' + signed(strike.bonus) + ' · ' + strike.count + 'd' + strike.sides +
+          (strike.mod ? signed(strike.mod) : '') + ' ' + strike.type
+        : [projectile?.name, armed && 'Sournoise armée', fire && 'Feu Caché'].filter(Boolean).join(' · ');
+      attack.lastElementChild.textContent = attack.disabled ? attack.title : detail;
+
     }
 
     return { render, menu, close };
