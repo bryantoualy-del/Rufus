@@ -364,7 +364,8 @@ try{
   assert.equal(await page.evaluate(()=>window.RPGConnect.getStatus().controlled),false);
   await page.waitForFunction(()=>document.querySelector('[data-rufus-target-toggle]')?.getClientRects().length&&
     document.querySelector('#ammoShoot').getBoundingClientRect().bottom<=innerHeight);
-  for (const available of [false,true]) {
+  const bonusBeforeCorrection = (await state()).economy.bonus;
+  for (const available of [!bonusBeforeCorrection,bonusBeforeCorrection]) {
     await tap('.cc-turn-bonus');
     assert.equal((await state()).economy.bonus,available);
     assert.equal(await stock('fire'),2);
@@ -400,6 +401,7 @@ try{
   guided.on('pageerror',error=>errors.push(error.message));
   await guided.route('https://**',route=>route.abort());
   const guidedWire=[];
+  let sendGuidedVerdict;
   const command=(socket,id,type,payload)=>socket.send(JSON.stringify({
     type:'command',characterId:'rufus',event:{id,type,payload}
   }));
@@ -416,10 +418,10 @@ try{
     if(msg.type==='event')socket.send(JSON.stringify({type:'ack',id:msg.event.id}));
     if(msg.type==='event'&&msg.event.type==='attack:pending-hit'){
       const id=msg.event.payload.attackId;
-      setTimeout(()=>{
+      sendGuidedVerdict=()=>{
         command(socket,'verdict-guided','attack:decision',{attackId:id,hit:true});
         command(socket,'verdict-guided','attack:decision',{attackId:id,hit:true});
-      },300);
+      };
     }
   }));
   await guided.goto(base,{waitUntil:'domcontentloaded'});
@@ -443,6 +445,9 @@ try{
   await guided.locator('#pendingAttack').waitFor({state:'visible'});
   assert.equal(await guided.locator('#pendingAttack [data-hit]').isHidden(),true);
   assert.equal(await guided.locator('[data-network-sneak]').count(),0);
+  for(let elapsed=0;!sendGuidedVerdict&&elapsed<2000;elapsed+=20)await new Promise(ok=>setTimeout(ok,20));
+  assert.ok(sendGuidedVerdict,'The guided attack was sent to Encounter');
+  sendGuidedVerdict();
   await guided.locator('#companion-result-focus').waitFor({state:'visible'});
   assert.match(await guided.locator('#companion-result-focus').innerText(),/Sournoise.*6d6/);
   const guidedResult=await guided.evaluate(()=>{
