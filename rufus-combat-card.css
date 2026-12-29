@@ -167,7 +167,14 @@
 }
 
 .app .premium-combat-card .combat-modifier-pair > .cockpit-fire {grid-row:auto}
-.app .premium-combat-card .combat-modifier-tools .cockpit-conditions > button {white-space:nowrap}
+.app .premium-combat-card .combat-modifier-tools .cockpit-conditions > [data-cond="allyAdjacent"] {
+  flex:0 0 auto;
+  padding-inline:12px;
+  text-align:center;
+  white-space:nowrap;
+}
+
+.app .premium-combat-card .combat-modifier-tools .cockpit-conditions {gap:6px}
 
 @media (min-width:1000px) and (orientation:landscape) {
   .app .cockpit-active:has(.premium-combat-card):has(.cockpit-ammo:not([hidden])) .cockpit-portrait,
