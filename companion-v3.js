@@ -24,7 +24,7 @@ const defaultItems=[
   {name:'Dague kori',category:'equipment',qty:1,note:'Dague légère · +7 au toucher · attaque bonus après Veille-songe.',image:'',icon:'blade',equipped:true},
   {name:'Hexen Blade',category:'equipment',qty:1,note:'+8 · 1d6+4 · 5 charges · illusions DD15.',image:'',icon:'blade',equipped:true},
   {name:'Arbalète légère duergar',category:'equipment',qty:1,note:'24/96 m · munitions · chargement · deux mains.',image:'',icon:'bow',equipped:true},
-  {name:'Arc standard',category:'equipment',qty:1,note:'Carquois de 30 flèches.',image:'',icon:'bow',equipped:false},
+  {name:'Arc standard',category:'equipment',qty:1,note:'Carquois de 30 flèches.',image:'',icon:'bow',equipped:true},
   {name:'Armure de cuir',category:'equipment',qty:1,note:'CA 14 avec DEX 16.',image:'',icon:'armor',equipped:true},
   {name:'Linceul du Jugement Noir',category:'equipment',qty:1,note:'Vestige · cuir clouté · Dormant CA16 / Éveillé CA17.',image:'',icon:'raven',equipped:false},
   {name:'Chaussons araignée',category:'equipment',qty:1,note:'Mobilité · propriété exacte à valider.',image:'',icon:'boots',equipped:true},
@@ -46,7 +46,7 @@ const inventoryCategoryLabels={equipment:'Équipement',misc:'Objet',consumable:'
 
 function defaults(){
   return {
-    schema:3,hp:80,maxHp:80,tempHp:0,turn:1,round:1,turnDamage:0,
+    schema:3,equipmentRevision:1,hp:80,maxHp:80,tempHp:0,turn:1,round:1,turnDamage:0,
     economy:{action:true,bonus:true,reaction:true,move:true},
     concentration:null,rollMode:'normal',socialMode:'normal',
     conditions:{allyAdjacent:false,agony:false},
@@ -89,6 +89,13 @@ function syncVeilleHp(state){
   state.hp=hp>0?clamp(hp+desired-current,0,desired):0;
   state.maxHp=desired;
 }
+// V3.2 loadout migration, scoped to the existing Standard Bow only.
+// Once migrated, preserve later manual equipment choices; do not recreate a removed item.
+function equipStandardBow(state){
+  const bow=state.inventory.find(i=>i.name.trim().toLocaleLowerCase('fr')==='arc standard'&&i.category==='equipment'&&Number(i.qty)>0);
+  if(bow)bow.equipped=true;
+  state.equipmentRevision=1;
+}
 function normalize(x){
   const d=defaults();
   if(!x||typeof x!=='object')return d;
@@ -117,6 +124,7 @@ function normalize(x){
   if(!['psi','hexen','linceul','powers'].includes(o.ui.subtabs.arsenal))o.ui.subtabs.arsenal='psi';
   if(!['mechanics','notes','backup'].includes(o.ui.subtabs.journal))o.ui.subtabs.journal='mechanics';
   o.inventory=Array.isArray(o.inventory)?o.inventory.slice(0,200).map(sanitizeItem):clone(defaultItems);o.inventory=o.inventory.filter(i=>i.name.trim().toLocaleLowerCase('fr')!=='dague spectrale');if(!o.inventory.some(i=>i.name.trim().toLocaleLowerCase('fr')==='veille-songe'))o.inventory.unshift(clone(defaultItems[0]));syncVeilleHp(o);
+  if(x.equipmentRevision!==1)equipStandardBow(o);
   o.notes=String(o.notes||'').slice(0,150000);
   o.journal=Array.isArray(o.journal)?o.journal.slice(0,MAX_JOURNAL):[];
   o.history=Array.isArray(o.history)?o.history.slice(-MAX_HISTORY):[];if(o.pending?.kind==='attack'&&o.pending.key==='spectral')o.pending=null;
@@ -149,13 +157,14 @@ function migrateLegacy(){
       }
     }
   }catch{}
-  n.inventory=n.inventory.filter(i=>i.name.trim().toLocaleLowerCase('fr')!=='dague spectrale');if(!n.inventory.some(i=>i.name.trim().toLocaleLowerCase('fr')==='veille-songe'))n.inventory.unshift(clone(defaultItems[0]));migrated=true;return n;
+  n.inventory=n.inventory.filter(i=>i.name.trim().toLocaleLowerCase('fr')!=='dague spectrale');if(!n.inventory.some(i=>i.name.trim().toLocaleLowerCase('fr')==='veille-songe'))n.inventory.unshift(clone(defaultItems[0]));equipStandardBow(n);migrated=true;return n;
 }
 function load(){
   try{
     const raw=localStorage.getItem(KEY);
-    S=raw?normalize(JSON.parse(raw)):migrateLegacy();
-    if(!raw&&migrated)save();
+    const previous=raw?JSON.parse(raw):null;
+    S=raw?normalize(previous):migrateLegacy();
+    if((!raw&&migrated)||(previous&&previous.equipmentRevision!==1))save();
   }catch(e){storageBlocked=true;CompanionStorage.block(KEY);S=defaults();console.warn('Rufus save unreadable; preserving existing storage.',e);}
 }
 function save(){

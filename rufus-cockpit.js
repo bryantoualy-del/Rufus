@@ -144,6 +144,8 @@
       if (event.key === 'Escape' && anchor) close(true);
     });
     addEventListener('resize', position);
+    tabletLandscape.addEventListener('change', position);
+    window.visualViewport?.addEventListener('resize', position);
 
 
     function render() {
@@ -191,11 +193,23 @@
         const row = attacks[cardKey];
         const unavailable = row.ranged && !available.includes(cardKey);
         const selected = cardKey === key;
+        card.hidden = unavailable;
         card.disabled = unavailable || !!s.pending;
         card.setAttribute('aria-pressed', String(selected));
         card.querySelector('[data-weapon-bonus]').textContent = signed(row.bonus - (row.ranged && s.sharpshooter ? 5 : 0));
         card.querySelector('[data-weapon-state]').textContent = unavailable ? 'Non équipée' : selected ? 'Choisie' : '';
       }
+
+      // Contextual information only when it exists; never create another permanent panel.
+      const effects = $('cockpitLiveEffects');
+      const activeEffects = [...new Set((Array.isArray(s.rpgTableConditions) ? s.rpgTableConditions : []).filter(x => typeof x === 'string' && x.trim()))];
+      const doubles = s.rpgRufusMirror?.mirror?.doubles;
+      if (Number.isFinite(doubles) && doubles > 0) activeEffects.push('Image miroir · ' + doubles + ' double' + (doubles > 1 ? 's' : ''));
+      effects.hidden = activeEffects.length === 0;
+      const list = effects.querySelector('ul');
+      if (list.textContent !== activeEffects.join('')) list.replaceChildren(...activeEffects.map(label => {
+        const li = document.createElement('li'); li.textContent = label; return li;
+      }));
 
       $('cockpitActiveWeapon').dataset.weapon = key;
       $('cockpitWeaponName').textContent = spec.name;

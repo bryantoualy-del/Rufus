@@ -57,6 +57,11 @@ try{
     }
   };
   await page.waitForFunction(()=>document.querySelector('#cc-turnbar-standard'));
+  for(const key of ['action','bonus','reaction']) {
+    assert.equal(await $('.cc-turn-'+key).getAttribute('data-rpg-economy-glow'),key);
+    assert.equal(await $('.cc-turn-'+key).getAttribute('aria-pressed'),'false');
+  }
+  assert.equal(await $('.cc-turn-conc').getAttribute('data-rpg-economy-glow'),null);
   const strikeBox = await $('#ammoShoot').boundingBox();
   await capture('apres');
   // Premium display reads existing state only; it must follow both HP and maxHP.
@@ -67,6 +72,11 @@ try{
   await undo();
   assert.deepEqual(await meter(),{value:80,max:80,health:'healthy'});
   assert.equal(await $('.top .stat').count(),6);
+  assert.equal(await $('#cockpitLiveEffects').isHidden(),true);
+  await page.evaluate(()=>{window.__CompanionBridge.read().rpgTableConditions=['Aveuglé'];window.__CompanionBridge.healthRefresh();});
+  assert.deepEqual(await $('#cockpitLiveEffects li').allTextContents(),['Aveuglé']);
+  await page.evaluate(()=>{window.__CompanionBridge.read().rpgTableConditions=[];window.__CompanionBridge.healthRefresh();});
+  assert.equal(await $('#cockpitLiveEffects').isHidden(),true);
   assert.equal(await $('.top .stat').filter({hasText:'Sournoise'}).count(),0);
   assert.ok(strikeBox.height>=60);
   assert.ok(strikeBox.y+strikeBox.height<=820);
@@ -75,9 +85,11 @@ try{
   for (const key of ['action','bonus','reaction']) {
     await tap('.cc-turn-'+key);
     assert.equal((await state()).economy[key],false,key);
+    await page.waitForFunction(key=>!document.querySelector('.cc-turn-'+key).hasAttribute('data-rpg-economy-glow'),key);
     assert.equal((await state()).pending,null);
     await tap('.cc-turn-'+key);
     assert.equal((await state()).economy[key],true,key);
+    await page.waitForFunction(key=>document.querySelector('.cc-turn-'+key).dataset.rpgEconomyGlow===key,key);
   }
   for(const key of ['action','bonus','reaction','other']){
     await tap('[data-cockpit-menu='+key+']');
@@ -122,9 +134,10 @@ try{
     const icons=[...document.querySelectorAll('.cockpit-weapon img, #ammoOptions img')];
     return icons.length===9&&icons.every(icon=>icon.complete&&icon.naturalWidth>0&&/\.(webp|png)$/.test(icon.src));
   });
-  assert.equal(await $('[data-weapon-card=bow]').isDisabled(),true);
+  assert.equal(await $('[data-weapon-card=bow]').isEnabled(),true);
+  assert.equal(await $('[data-weapon-card=bow]').isVisible(),true);
   assert.equal(await $('#cockpitAmmo').isHidden(),true);
-  for(const key of ['hexen','psychic','veille','crossbow']){
+  for(const key of ['hexen','psychic','veille','bow','crossbow']){
     await tap('[data-weapon-card='+key+']');
     assert.equal(await $('[data-weapon-card='+key+']').getAttribute('aria-pressed'),'true');
     assert.equal((await state()).economy.action,true);
@@ -431,6 +444,8 @@ try{
   assert.equal(await $('[data-weapon-card=crossbow]').getAttribute('aria-pressed'),'true');
   assert.equal(await loadedIcons(),true);
   assert.equal(await page.evaluate(()=>[...document.styleSheets].some(x=>x.href?.includes('rufus-premium-polish.css')&&x.cssRules.length>0)),true);
+  assert.equal(await page.evaluate(()=>[...document.styleSheets].some(x=>x.href?.includes('rufus-responsive-refinement.css')&&x.cssRules.length>0)),true);
+  assert.ok(await page.evaluate(()=>parseFloat(document.documentElement.style.getPropertyValue('--rufus-viewport-height'))>0));
   await undo();
   await manual(12);
   assert.equal(await stock('fire'),1);
@@ -508,6 +523,54 @@ try{
   mobile.on('pageerror',error=>errors.push(error.message));
   await mobile.route('https://**',route=>route.abort());
   await mobile.goto(base,{waitUntil:'domcontentloaded'});
+  await mobile.waitForFunction(()=>!!window.__CompanionBridge);
+  const viewGeometry=async(p)=>p.evaluate(()=>{
+    const rect=s=>document.querySelector(s).getBoundingClientRect();
+    const turnbar=rect('#cc-turnbar-standard'),attack=rect('#ammoShoot'),nav=rect('.mobile-main-nav');
+    return {width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,turnbar:{top:turnbar.top,bottom:turnbar.bottom,left:turnbar.left,right:turnbar.right},
+      attack:{top:attack.top,bottom:attack.bottom,left:attack.left,right:attack.right},
+      nav:{top:nav.top,bottom:nav.bottom},topBottom:rect('.top').bottom,combatTop:rect('.rufus-cockpit').top,
+      nativeHud:!!document.querySelector('#mobileHud').getClientRects().length,
+      weaponBottom:rect('.cockpit-weapon-body').bottom,sneakTop:rect('.cockpit-sneak').top};
+  });
+  assert.equal(await mobile.locator('#mobileHud').isVisible(),true);
+  assert.equal(await mobile.locator('[data-mobile-econ=action]').getAttribute('aria-pressed'),'false');
+  assert.equal(await mobile.locator('[data-weapon-card=bow]').isVisible(),true);
+  // Real portrait -> landscape -> compact landscape -> phone -> landscape layout, without reload.
+  for(const [w,h] of [[820,1180],[1180,720],[1024,768],[1180,620],[744,900],[844,390],[390,844],[1180,820],[390,844]]){
+    await mobile.setViewportSize({width:w,height:h});
+    await mobile.waitForFunction(()=>Math.abs(parseFloat(document.documentElement.style.getPropertyValue('--rufus-viewport-height'))-innerHeight)<=2);
+    // Let sticky positions/visual viewport and ResizeObserver settle.
+    await mobile.waitForTimeout(100);
+    const g=await viewGeometry(mobile);
+    assert.equal(g.width,w,'No horizontal overflow '+w+'x'+h);
+    if(w>=1000){
+      assert.ok(g.turnbar.top>=g.topBottom-1&&g.turnbar.bottom<=g.combatTop+1,'Turnbar stays above cockpit after rotation '+w+'x'+h);
+      assert.ok(g.turnbar.left>=0&&g.turnbar.right<=w,'Turnbar contained');
+      assert.ok(g.attack.top>=0&&g.attack.bottom<=h+1,'Attack visible after rotation');
+      assert.ok(g.weaponBottom<=g.sneakTop+1,'No central panel overlap');
+      assert.ok(g.height<=h+1,'No main page scroll');
+    }else if(w<768||h<=560){
+      assert.ok(g.nativeHud,'Native mobile HUD visible');
+      assert.ok(g.attack.bottom<=g.nav.top+1&&g.nav.bottom<=h+1,'Attack dock clear of mobile navigation');
+      assert.ok(g.attack.top>=0,'Attack dock fully visible');
+      assert.ok(g.nav.bottom-g.nav.top<90,'Single-row mobile navigation');
+    }
+    assert.equal(await mobile.evaluate(()=>window.__CompanionBridge.read().economy.action),true);
+  }
+  // Existing saves get precisely one loadout migration, preserving HP, stocks,
+  // and a later deliberate manual unequip.
+  await mobile.evaluate(()=>{const s=window.__CompanionBridge.read();delete s.equipmentRevision;s.inventory.find(x=>x.name==='Arc standard').equipped=false;s.hp=64;window.__CompanionBridge.healthRefresh();});
+  await mobile.reload({waitUntil:'domcontentloaded'});
+  await mobile.waitForFunction(()=>window.__CompanionBridge?.read()?.equipmentRevision===1);
+  assert.equal(await mobile.evaluate(()=>window.__CompanionBridge.read().hp),64);
+  assert.equal(await mobile.locator('[data-weapon-card=bow]').isVisible(),true);
+  assert.equal(await mobile.evaluate(()=>window.RufusAmmo.stock(window.__CompanionBridge.read().inventory,'arrow')),30);
+  await mobile.evaluate(()=>{window.__CompanionBridge.read().inventory.find(x=>x.name==='Arc standard').equipped=false;window.__CompanionBridge.healthRefresh();});
+  await mobile.reload({waitUntil:'domcontentloaded'});
+  assert.equal(await mobile.locator('[data-weapon-card=bow]').isHidden(),true);
+  await mobile.evaluate(()=>{window.__CompanionBridge.read().inventory.find(x=>x.name==='Arc standard').equipped=true;window.__CompanionBridge.healthRefresh();});
+  assert.equal(await mobile.locator('[data-weapon-card=bow]').isVisible(),true);
   assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth),390);
   await mobile.locator('.mobile-main-nav [data-view=arsenal]').click();
   await mobile.locator('.mobile-main-nav [data-view=combat]').click();
@@ -517,5 +580,5 @@ try{
   await mobile.locator('[data-cockpit-close]').click();
   assert.equal(await mobile.locator('#cockpitPopup').isHidden(),true);
   assert.deepEqual(errors,[]);
-  console.log('Rufus V3.1 cockpit browser smoke passed:',process.env.E2E_BROWSER||'chromium');
+  console.log('Rufus V3.2 cockpit browser smoke passed:',process.env.E2E_BROWSER||'chromium');
 }finally{await browser?.close();await new Promise(ok=>server.close(ok));}

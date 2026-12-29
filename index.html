@@ -105,7 +105,7 @@
   <section class="view active" id="combat">
     <div class="rufus-cockpit">
       <section class="cockpit-selector" aria-labelledby="cockpitWeaponSelector">
-        <h2 id="cockpitWeaponSelector">Sélection de l’arme</h2>
+        <h2 id="cockpitWeaponSelector">Armes équipées</h2>
         <div class="cockpit-weapon-grid">
         <button type="button" class="cockpit-weapon" data-weapon-card="veille" aria-pressed="false">
           <img src="assets/weapons/premium-v1/veille-songe.webp" width="82" height="82" alt="">
@@ -119,9 +119,9 @@
           <img src="assets/weapons/premium-v1/hexen-blade.webp" width="82" height="82" alt="">
           <span><strong>Hexen Blade</strong><b data-weapon-bonus>+8</b><small data-weapon-state></small></span>
         </button>
-        <button type="button" class="cockpit-weapon" data-weapon-card="crossbow" aria-pressed="false">
+        <button type="button" class="cockpit-weapon" data-weapon-card="crossbow" aria-label="Arbalète légère duergar" aria-pressed="false">
           <img src="assets/weapons/premium-v1/arbalete-legere-duergar.webp" width="82" height="82" alt="">
-          <span><strong>Arbalète légère duergar</strong><b data-weapon-bonus>+7</b><small data-weapon-state></small></span>
+          <span><strong>Arbalète duergar</strong><b data-weapon-bonus>+7</b><small data-weapon-state></small></span>
         </button>
         <button type="button" class="cockpit-weapon" data-weapon-card="bow" aria-pressed="false">
           <img src="assets/weapons/premium-v1/arc-standard.webp" width="82" height="82" alt="">
@@ -210,6 +210,7 @@
           <span class="vision-eye" aria-hidden="true"></span>
           <span>Vision de la vérité<small>Avantage / Faiblesse</small><small id="cockpitVisionStatus"></small></span>
         </button>
+        <section class="cockpit-live-effects" id="cockpitLiveEffects" hidden aria-label="Effets actifs"><h3>Effets actifs</h3><ul></ul></section>
       </aside>
     </div>
     <dialog id="cockpitVisionDialog" class="rufus-choice" aria-label="Vision de la vérité">
@@ -466,53 +467,14 @@
 <script src="rufus-ammo.js?v=1"></script>
 <script src="rufus-ammo-ui.js?v=cockpit3-2"></script>
 <link rel="stylesheet" href="rufus-cockpit.css?v=3.1-hud">
-<script src="rufus-cockpit.js?v=3.1-premium"></script>
-<script src="companion-v3.js?v=3.1"></script>
+<script src="rufus-cockpit.js?v=3.2"></script>
+<script src="companion-v3.js?v=3.2"></script>
 <link rel="stylesheet" href="companion-feedback.css?v=audit1"><script src="companion-feedback.js?v=4-lot1-dialogs"></script>
 <script src="companion-api.js?v=24-lot2-inspiration"></script>
 <script src="rpg-visual-types.js?v=2.3"></script>
 <script src="rpg-table-session.js?v=24-turns"></script><script src="rpg-resolution.js?v=3.1"></script><script src="rpg-connect-icon-registry.js?v=2.3"></script><script src="rpg-reactions.js?v=4-lot1-dialogs"></script><script src="rpg-rufus-defenses.js?v=4-lot1-dialogs"></script><script src="rpg-concentration.js?v=24-lot2-concentration"></script><script src="rpg-player-saves.js?v=3.1-hud"></script>
-<script src="rpg-turn-start.js?v=24-turns"></script><script src="rpg-correction-schema.js?v=24-turns"></script><script src="rpg-corrections.js?v=3.1"></script><script src="rpg-connect-client.js?v=rufus3-24-lot2-support-sync"></script><script src="rpg-multi-target.js?v=4-lot1-dialogs"></script><script>window.RPGMultiTargetUIConfig={"bindings":[]};</script><script src="rpg-effective-damage.js?v=4-lot1-dialogs"></script><script src="rpg-multi-target-ui.js?v=4-lot1-dialogs"></script><script src="social-dice.js?v=4-lot1-dialogs"></script><script type="module" src="dice-engine.js?v=4-lot1-dialogs"></script><script src="companion-turnbar.js?v=24-turns"></script>
-<script id="rufus-mobile-dock-lock">
-(()=>{
-  if(window.__rufusMobileDockLock)return;
-  window.__rufusMobileDockLock=true;
-  const nav=document.querySelector('nav.mobile-main-nav');
-  if(!nav)return;
-  let raf=0;
-  const apply=()=>{
-    raf=0;
-    const visible=getComputedStyle(nav).display!=='none';
-    if(!visible)return;
-    const vv=window.visualViewport;
-    const visualBottom=vv ? Math.max(0,window.innerHeight-(vv.offsetTop+vv.height)) : 0;
-    const s=nav.style;
-    s.setProperty('position','fixed','important');
-    s.setProperty('top','auto','important');
-    s.setProperty('right','0','important');
-    s.setProperty('bottom',visualBottom+'px','important');
-    s.setProperty('left','0','important');
-    s.setProperty('inset','auto 0 '+visualBottom+'px 0','important');
-    s.setProperty('transform','none','important');
-    s.setProperty('translate','none','important');
-    s.setProperty('margin','0','important');
-    s.setProperty('width','100vw','important');
-    s.setProperty('max-width','100vw','important');
-    s.setProperty('z-index','2147483000','important');
-  };
-  const schedule=()=>{if(!raf)raf=requestAnimationFrame(apply)};
-  apply();
-  addEventListener('resize',schedule,{passive:true});
-  addEventListener('orientationchange',schedule,{passive:true});
-  addEventListener('scroll',schedule,{passive:true});
-  visualViewport?.addEventListener('resize',schedule,{passive:true});
-  visualViewport?.addEventListener('scroll',schedule,{passive:true});
-  new ResizeObserver(schedule).observe(nav);
-  setTimeout(apply,50);
-  setTimeout(apply,300);
-  setTimeout(apply,1000);
-})();
-</script>
+<script src="rpg-turn-start.js?v=24-turns"></script><script src="rpg-correction-schema.js?v=24-turns"></script><script src="rpg-corrections.js?v=3.1"></script><script src="rpg-connect-client.js?v=rufus3-24-lot2-support-sync"></script><script src="rpg-multi-target.js?v=4-lot1-dialogs"></script><script>window.RPGMultiTargetUIConfig={"bindings":[]};</script><script src="rpg-effective-damage.js?v=4-lot1-dialogs"></script><script src="rpg-multi-target-ui.js?v=4-lot1-dialogs"></script><script src="social-dice.js?v=4-lot1-dialogs"></script><script type="module" src="dice-engine.js?v=4-lot1-dialogs"></script><script src="companion-turnbar.js?v=3.2"></script>
+<script src="rufus-viewport.js?v=3.2"></script>
 <script src="rpg-health.js?v=5-table-free-1"></script>
 <script>window.RPGOpportunityConfig=[{"id": "opportunity-veille", "label": "Opportunité · Veille-songe", "selector": "[data-reaction-attack=\"veille\"]"}, {"id": "opportunity-hexen", "label": "Opportunité · Hexen Blade", "selector": "[data-reaction-attack=\"hexen\"]"}];</script><script src="rpg-opportunities.js?v=cockpit3-4-lot1-dialogs"></script><script src="rpg-triggered-effects.js?v=4-lot1-dialogs"></script>
 <script src="mj-journal-model.js?v=4-lot1-dialogs"></script><script src="rpg-undo.js?v=v5-undo-revision-2"></script><script src="rpg-group.js?v=5-table-free-1"></script>
@@ -545,6 +507,7 @@
 <link rel="stylesheet" href="rpg-table-view.css?v=group-states-20261114"><script src="rpg-group-view.js?v=group-states-20261114"></script>
 <link rel="stylesheet" href="companion-result-card.css?v=2.3-damage-size">
 <link rel="stylesheet" href="rufus-premium-polish.css?v=1">
+<link rel="stylesheet" href="rufus-responsive-refinement.css?v=3.2">
 <style>:root{--crf-accent:#cbb2ff;--crf-damage:#d56e7e;--crf-heal:#68b995;--crf-panel:#151924;--crf-deep:#080a11;--crf-line:#5a3b83;--crf-text:#f2f4f8;--crf-muted:#9ea6b5}</style>
 <script>window.CompanionResultFocusConfig={name:"RUFUS",sources:["#resultRibbonText"],labels:["#resultRibbonTitle"]};</script>
 <script src="companion-result-card.js?v=3.1"></script>

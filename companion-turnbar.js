@@ -33,7 +33,7 @@ function boot(){
  const action=cell('cc-turn-action','⚔','Action','Disponible');
  const bonus=cell('cc-turn-bonus','✦','Bonus','Disponible');
  const reaction=cell('cc-turn-reaction','↯','Réaction','Disponible');
- const move=cell('cc-turn-move','↗','Mouvement','Disponible');
+ const move=cell('cc-turn-move','↗','Mouv.','Disponible');move.title='Mouvement';
  const damage=cell('cc-turn-damage','💥','0 dégâts','ce tour');
  const conc=cell('cc-turn-conc','◐','Concentration','—');
  const next=cell('cc-turn-next','›','Suivant','');
@@ -60,11 +60,20 @@ function boot(){
    setText(round.querySelector('.cc-turn-label'),'Tour '+turn);setText(round.querySelector('.cc-turn-state'),'Round '+roundValue);
    for(const [btn,key] of [[action,'action'],[bonus,'bonus'],[reaction,'reaction'],[move,'move']]){
      const el=get(cfg[key]),st=statusFrom(el);setText(btn.querySelector('.cc-turn-state'),st);
-     btn.classList.toggle('is-used',!!el&&(el.classList.contains('used')||/utilis|épuis|indispo/i.test(st)));
+     const used=!!el&&(el.classList.contains('used')||/utilis|épuis|indispo/i.test(st));
+     btn.classList.toggle('is-used',used);
+     // Rufus: paint availability from the native HUD on the first sync as well
+     // as subsequent updates; the independently loaded group view isn't required.
+     if(key!=='move'){
+       if(!used)btn.dataset.rpgEconomyGlow=key;
+       else delete btn.dataset.rpgEconomyGlow;
+     }
      btn.classList.toggle('is-active',!!el&&(el.classList.contains('extra')||el.classList.contains('active')||el.classList.contains('on')));
    }
    let d=txt(get(cfg.damage)).replace(/\s*dégâts?.*$/i,'');setText(damage.querySelector('.cc-turn-label'),(d||'0')+' dégâts');
    const cEl=get(cfg.conc),ct=txt(get(cfg.concText))||(cEl?txt(cEl.querySelector('b')):'')||'—';setText(conc.querySelector('.cc-turn-state'),ct);conc.classList.toggle('is-active',!/aucune|—|none/i.test(ct));
+   if(!/aucune|—|none/i.test(ct))conc.dataset.rpgEconomyGlow='concentration';
+   else delete conc.dataset.rpgEconomyGlow;
    const table=window.RPGTable?.active();
    local.hidden=!table;
    next.disabled=!!(table&&window.RPGTable.localEnded());
@@ -74,6 +83,11 @@ function boot(){
  window.addEventListener('rpg-table:context',sync);
  window.addEventListener('rpg-table:mode',sync);
  sync();
+ // Native state renderer updates the hidden original controls synchronously.
+ const observer=new MutationObserver(sync);
+ for(const key of ['turn','round','action','bonus','reaction','move','damage','conc','concText','next']){
+   const node=get(cfg[key]);if(node)observer.observe(node,{attributes:true,attributeFilter:['class'],childList:true,characterData:true,subtree:true});
+ }
  const syncTimer=setInterval(()=>{if(document.hidden||!document.body.contains(bar))return;sync()},500);
  function rpgVisibility(){
    const strip=$('#rpg-state-strip');if(!strip)return;
