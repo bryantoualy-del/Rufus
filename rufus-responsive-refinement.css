@@ -316,3 +316,9 @@ body:is(.cc-result-fx-pending,:has(#ccDiceOverlay.open,#companion-result-focus:n
 @media (min-width:1100px) and (orientation:landscape) and (max-height:790px) {
   .app .cockpit-strike {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center}
 }
+
+@media (min-width:768px) {
+  .app .desktop-main-nav:has(> .rpg-connect-launch) {
+    grid-template-columns:repeat(5,minmax(0,1fr)) auto;
+  }
+}
