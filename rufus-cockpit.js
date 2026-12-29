@@ -144,6 +144,8 @@
       if (event.key === 'Escape' && anchor) close(true);
     });
     addEventListener('resize', position);
+    tabletLandscape.addEventListener('change', position);
+    window.visualViewport?.addEventListener('resize', position);
 
 
     function render() {
@@ -161,7 +163,6 @@
         ? ammo.ordinary[key]
         : ammo.options(s, key).find(row => row.id === s.ammo.selected[key]) || ammo.ordinary[key]);
       const depleted = projectile && !guided() && ammo.stock(s.inventory, projectile.id) === 0;
-      const fire = armed && s.fireBlade.armed && s.fireBlade.ready;
       const followup = key === 'veille' && s.physicalFollowup ? 'kori' :
         key === 'psychic' && s.psychicFollowup ? 'psychic2' : null;
       const attackKey = !s.pending && followup && s.economy.bonus ? followup : key;
@@ -191,11 +192,23 @@
         const row = attacks[cardKey];
         const unavailable = row.ranged && !available.includes(cardKey);
         const selected = cardKey === key;
+        card.hidden = unavailable;
         card.disabled = unavailable || !!s.pending;
         card.setAttribute('aria-pressed', String(selected));
         card.querySelector('[data-weapon-bonus]').textContent = signed(row.bonus - (row.ranged && s.sharpshooter ? 5 : 0));
         card.querySelector('[data-weapon-state]').textContent = unavailable ? 'Non équipée' : selected ? 'Choisie' : '';
       }
+
+      // Contextual information only when it exists; never create another permanent panel.
+      const effects = $('cockpitLiveEffects');
+      const activeEffects = [...new Set((Array.isArray(s.rpgTableConditions) ? s.rpgTableConditions : []).filter(x => typeof x === 'string' && x.trim()))];
+      const doubles = s.rpgRufusMirror?.mirror?.doubles;
+      if (Number.isFinite(doubles) && doubles > 0) activeEffects.push('Image miroir · ' + doubles + ' double' + (doubles > 1 ? 's' : ''));
+      effects.hidden = activeEffects.length === 0;
+      const list = effects.querySelector('ul');
+      if (list.textContent !== activeEffects.join('')) list.replaceChildren(...activeEffects.map(label => {
+        const li = document.createElement('li'); li.textContent = label; return li;
+      }));
 
       $('cockpitActiveWeapon').dataset.weapon = key;
       $('cockpitWeaponName').textContent = spec.name;
@@ -225,6 +238,7 @@
 
       $('sneakBadge').textContent = !ready ? 'Consommée' : armed ? 'Armée' : eligible ? 'Éligible' : 'Disponible · condition manquante';
       $('sneakBadge').dataset.state = !ready ? 'spent' : armed ? 'armed' : eligible ? 'eligible' : 'available';
+      $('cockpitSneak').dataset.state = $('sneakBadge').dataset.state;
       $('armSneak').hidden = !ready;
       $('armSneak').disabled = !!s.pending;
       $('armSneak').textContent = armed ? 'Désarmer' : 'Armer';
@@ -240,6 +254,7 @@
       $('sneakStatus').textContent = armed && !eligible ? 'Condition manquante pour cette attaque' : '1 fois par tour · avantage ou allié proche';
       $('cockpitAdvantage').textContent = rollMode() === 'adv' ? 'Avantage effectif' : rollMode() === 'dis' ? 'Désavantage effectif' : 'Jet normal';
       $('cockpitFire').dataset.state = !s.fireBlade.ready ? 'spent' : s.fireBlade.armed ? 'armed' : 'ready';
+      $('fireBladeBtn').setAttribute('aria-pressed', String(s.fireBlade.ready && s.fireBlade.armed));
 
       attack.dataset.attack = attackKey;
       attack.dataset.cost = strike.cost;
@@ -252,7 +267,7 @@
       const detail = strike.cost === 'bonus'
         ? 'Action bonus · ' + signed(strike.bonus) + ' · ' + strike.count + 'd' + strike.sides +
           (strike.mod ? signed(strike.mod) : '') + ' ' + strike.type
-        : [projectile?.name, armed && 'Sournoise armée', fire && 'Feu Caché'].filter(Boolean).join(' · ');
+        : '';
       attack.lastElementChild.textContent = attack.disabled ? attack.title : detail;
 
     }

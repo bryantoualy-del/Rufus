@@ -1,0 +1,269 @@
+/* Rufus V3.2 • Responsive & Premium Refinement
+   Theme hierarchy is independent of the shared semantic economy palette. */
+:root {
+  --rp-forged:#88735c;
+  --rp-forged-hi:#c9ae83;
+  --rp-forged-low:#49392e;
+  --rp-grain:
+    repeating-linear-gradient(116deg,#f9dfb902 0 1px,transparent 1px 5px),
+    repeating-linear-gradient(27deg,#0b080b0f 0 1px,transparent 1px 13px);
+  --rp-material:var(--rp-grain),radial-gradient(ellipse at 32% -35%,#322934,#17141c 47%,#0b0a10 94%);
+  --rp-control:linear-gradient(155deg,#26222b,#18151c 48%,#100f15);
+  --rp-rim:inset 0 1px #e6d5bd23,inset 0 -1px #08070bb0,0 2px 6px #0005;
+  --rp-action:#F5C542;
+  --rp-bonus:#22D3EE;
+  --rp-reaction:#E879F9;
+  --rp-concentration:#10B981;
+}
+/* Deliberate hierarchy: small quiet bezels for supporting panels, richer forged
+   corners only on the signature and active weapon. Use original weapon artwork. */
+.app :is(.cockpit-selector,.cockpit-tactics),
+.app > .top :is(.vitals,.combat-abilities) {
+  border-color:#6b5b51;border-radius:6px;
+  box-shadow:inset 0 1px #c5a27e29,inset 0 0 0 1px #08070b,0 4px 10px #0006;
+}
+.app :is(.cockpit-selector,.cockpit-tactics)::before,
+.app > .top :is(.vitals,.combat-abilities)::before {display:none}
+.app .cockpit-active,.app > .top .identity {
+  border-color:var(--rp-forged);border-radius:7px;
+  box-shadow:inset 0 1px #d3b88a46,inset 0 0 0 1px #07060a,0 5px 14px #0008;
+}
+.app .cockpit-active::before,.app > .top .identity::before {
+  --corner-a:linear-gradient(135deg,transparent 37%,#4a3527 38% 42%,#9b7955 43% 46%,#d1b890 47% 49%,#75583d 50% 54%,transparent 55%);
+  --corner-b:linear-gradient(225deg,transparent 37%,#4a3527 38% 42%,#9b7955 43% 46%,#d1b890 47% 49%,#75583d 50% 54%,transparent 55%);
+  --corner-c:linear-gradient(45deg,transparent 37%,#4a3527 38% 42%,#9b7955 43% 46%,#d1b890 47% 49%,#75583d 50% 54%,transparent 55%);
+  --corner-d:linear-gradient(315deg,transparent 37%,#4a3527 38% 42%,#9b7955 43% 46%,#d1b890 47% 49%,#75583d 50% 54%,transparent 55%);
+  background:var(--corner-a) 0 0/19px 19px,var(--corner-b) 100% 0/19px 19px,
+    var(--corner-c) 0 100%/19px 19px,var(--corner-d) 100% 100%/19px 19px,
+    linear-gradient(90deg,transparent,#a085604a,transparent) 50% 0/65% 1px;
+  background-repeat:no-repeat;opacity:.86;
+}
+.app .cockpit-weapon {border-color:#554951;box-shadow:var(--rp-rim)}
+.app .cockpit-weapon[aria-pressed=true] {
+  border-color:var(--weapon-line);
+  background:radial-gradient(ellipse at 22% 52%,color-mix(in srgb,var(--weapon) 15%,#17131b),#17131b 78%);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--weapon) 48%,transparent),0 0 8px color-mix(in srgb,var(--weapon) 13%,transparent);
+}
+.app .cockpit-active .cockpit-portrait {
+  border-color:color-mix(in srgb,var(--weapon-line) 68%,#5a4b45);
+  background:var(--rp-grain),radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--weapon) 22%,#15131a),#15131a 53%,#09080e 93%);
+  box-shadow:inset 0 0 0 1px #0f0b12,inset 0 0 24px #08060a88;
+}
+.app .cockpit-active .cockpit-portrait img {
+  filter:brightness(1.19) drop-shadow(0 1px 7px color-mix(in srgb,var(--weapon) 45%,transparent)) drop-shadow(0 3px 4px #0008);
+}
+.app .cockpit-weapon strong {overflow-wrap:normal;word-break:normal;hyphens:auto;font-size:clamp(.88rem,1.35vw,1.05rem)}
+.app .cockpit-weapon small {font-size:.69rem}
+.app .cockpit-tactics > .tactical-category {border-color:color-mix(in srgb,var(--rp-category) 70%,#574954)}
+.app .cockpit-live-effects {border-top:1px solid #6c586b66;padding:6px 6px 0;color:var(--rp-muted);flex-shrink:0}
+.app .cockpit-live-effects h3 {font:700 .77rem/1.1 var(--rp-title);color:var(--rp-ivory);margin:0 0 5px}
+.app .cockpit-live-effects ul {padding:0 0 0 14px;margin:0;font-size:.73rem;line-height:1.55;overflow-wrap:anywhere}
+.app .desktop-main-nav button {border-radius:6px;min-width:0}
+.app .desktop-main-nav button:not(.active) {border-color:#62544b;background:var(--rp-control)}
+.app .desktop-main-nav button.active {border-color:#ac8ac5;background:radial-gradient(ellipse at bottom,#4e2f6d,#241b32 82%);box-shadow:inset 0 1px #d4b8ff65,0 0 5px #9664bd39}
+.app .cockpit-strike .cockpit-attack {
+  --rp-attack-rim:linear-gradient(174deg,#c8af83 0%,#6e5038 18%,#e0c599 35%,#8d6a48 49%,#50382a 60%,#c4a277 88%,#8e7456);
+  --rp-attack-face:radial-gradient(ellipse at 51% 95%,#56347b 0%,#302140 43%,#110f18 90%);
+  filter:drop-shadow(0 2px 3px #000a);
+}
+.app .cockpit-strike .cockpit-attack::after {inset:3px;box-shadow:inset 0 1px #e1bd8055,inset 0 -2px #09070e,inset 0 0 15px #0007}
+.app .cockpit-strike .cockpit-attack:not(:disabled) .cockpit-attack-emblem {color:#ebd1a2;filter:grayscale(1) sepia(.8);text-shadow:0 1px #fff0c888,0 3px 5px #000a}
+.app .cockpit-strike .cockpit-attack[data-cost=bonus] {
+  --rp-attack-rim:linear-gradient(180deg,#c7f6ff,#438a9e 30%,#b1e6f4 49%,#254654 64%,#8bcfdf);
+  --rp-attack-face:radial-gradient(ellipse at bottom,#24566d,#11202e 72%);
+}
+.app .cockpit-strike .cockpit-attack:disabled {
+  --rp-attack-rim:linear-gradient(180deg,#887c78,#51484d 50%,#776b72);
+  --rp-attack-face:linear-gradient(#2c2732,#1b1821);
+}
+/* Semantic availability — identical tokens at boot, after consumption and restore.
+   Inset borders prevent the old glowing outlines overflowing on rotation. */
+.app #cc-turnbar-standard {min-width:0;max-width:100%;width:100%;border-radius:7px;background:var(--rp-material);box-shadow:inset 0 1px #b3956b25}
+.app #cc-turnbar-standard .cc-turn-cell {min-width:0;border-radius:5px;padding-inline:3px}
+.app #cc-turnbar-standard .cc-turn-action,
+.app [data-mobile-econ=action] {--eco-tone:var(--rp-action)}
+.app #cc-turnbar-standard .cc-turn-bonus,
+.app [data-mobile-econ=bonus] {--eco-tone:var(--rp-bonus)}
+.app #cc-turnbar-standard .cc-turn-reaction,
+.app [data-mobile-econ=reaction] {--eco-tone:var(--rp-reaction)}
+.app #cc-turnbar-standard .cc-turn-conc,
+.app #mobileConcentration {--eco-tone:var(--rp-concentration)}
+.app #cc-turnbar-standard :is(.cc-turn-action,.cc-turn-bonus,.cc-turn-reaction):not(.is-used),
+.app #cc-turnbar-standard .cc-turn-conc.is-active,
+.app .mobile-econ.free:is([data-mobile-econ=action],[data-mobile-econ=bonus],[data-mobile-econ=reaction]),
+.app #mobileConcentration:not(.none) {
+  outline:none;color:var(--eco-tone);border-color:var(--eco-tone);
+  background:linear-gradient(155deg,color-mix(in srgb,var(--eco-tone) 15%,#16141c),#101016);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--eco-tone) 20%,transparent);
+}
+.app #cc-turnbar-standard :is(.cc-turn-action,.cc-turn-bonus,.cc-turn-reaction).is-used,
+.app .mobile-econ.used {outline:none;color:#b1aab6;border-color:#514653;box-shadow:none;background:#17141b;opacity:.7;filter:none}
+.app #cc-turnbar-standard .cc-turn-conc:not(.is-active) {color:var(--rp-muted);box-shadow:none;outline:none}
+.app #cc-turnbar-standard .cc-turn-label,.app #cc-turnbar-standard .cc-turn-state {max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app #cc-turnbar-standard .cc-turn-state {opacity:.85}
+.app #cc-turnbar-standard .cc-turn-cell:focus-visible {outline:2px solid #f5e1be;outline-offset:-3px}
+@media(min-width:768px) {
+  .app #cc-turnbar-standard {
+    grid-template-columns:minmax(0,.82fr) repeat(3,minmax(0,.91fr)) minmax(0,1.02fr) minmax(0,1fr) minmax(0,1.42fr) minmax(0,1.03fr) repeat(2,minmax(0,.72fr));
+    gap:4px;padding:5px;margin:5px 0;
+  }
+  .app #cc-turnbar-standard:has(.cc-turn-local:not([hidden])) {
+    grid-template-columns:minmax(0,.77fr) repeat(3,minmax(0,.83fr)) minmax(0,.94fr) minmax(0,.94fr) minmax(0,1.27fr) minmax(0,.93fr) minmax(0,1.12fr) repeat(2,minmax(0,.65fr));
+  }
+  .app #cc-turnbar-standard.cc-has-haste {grid-template-columns:repeat(11,minmax(0,1fr))}
+  .app #cc-turnbar-standard.cc-has-haste:has(.cc-turn-local:not([hidden])) {grid-template-columns:repeat(12,minmax(0,1fr))}
+}
+@media(min-width:768px) and (max-width:999px) and (orientation:portrait) {
+  .app > .top {display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.6fr)}
+  .app > .top .combat-abilities {grid-column:1/-1}
+  .app > .top .vitals .stat {display:flex}
+  .app .cockpit-weapon-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .app .cockpit-weapon-grid:has([data-weapon-card=bow]:not([hidden])) {grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+/* True landscape tablet: app flexes to the visual viewport, not a hardcoded
+   392px weapon panel. On a particularly short screen, only the content inside
+   the three columns may scroll; attack controls remain on screen. */
+@media(min-width:1000px) and (orientation:landscape) {
+  body:has(#combat.active):not(.rpg-group-visible) {min-height:0;margin:0;padding:0!important}
+  body:has(#combat.active):not(.rpg-group-visible) .app {
+    height:var(--rufus-viewport-height,100dvh);min-height:0;margin:0 auto;
+    display:flex;flex-direction:column;
+    padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));
+    padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom));
+  }
+  body:has(#combat.active):not(.rpg-group-visible) .app > :is(.top,#cc-turnbar-standard,.desktop-main-nav) {flex:0 0 auto}
+  /* Sticky positioning is unnecessary inside the viewport-bound combat view
+     and can retain the portrait offset until a second resize on Safari. */
+  body:has(#combat.active):not(.rpg-group-visible) .app > :is(#cc-turnbar-standard,.desktop-main-nav) {position:relative;top:auto}
+  body:has(#combat.active):not(.rpg-group-visible) #combat.active {flex:1 1 0;min-height:0;padding:0}
+  .app #combat.active .rufus-cockpit {height:100%;grid-template-rows:minmax(0,1fr);align-items:stretch}
+  .app .cockpit-panels {min-height:0;grid-template-rows:minmax(0,1fr) auto;gap:7px}
+  .app .cockpit-active,.app .cockpit-active:has(.cockpit-ammo:not([hidden])) {
+    min-height:0;display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain
+  }
+  .app .cockpit-active > * {flex-shrink:0}
+  .app .cockpit-active .cockpit-sneak {min-height:max-content;margin-top:auto;align-self:stretch}
+  .app .cockpit-active .cockpit-weapon-body {margin-bottom:5px}
+  .app .cockpit-active > .cockpit-ammo {margin-bottom:5px}
+  .app .cockpit-selector {min-height:0;overflow:hidden;grid-template-rows:auto minmax(0,1fr)}
+  .app .cockpit-selector .cockpit-weapon-grid {
+    min-height:0;overflow:auto;overscroll-behavior:contain;
+    grid-template-rows:none;grid-auto-rows:minmax(76px,1fr);grid-template-columns:1fr;
+    scrollbar-width:thin;align-content:stretch;
+  }
+  .app .cockpit-weapon {min-height:0;grid-template-columns:minmax(44px,34%) minmax(0,1fr)}
+  .app .cockpit-weapon img {width:100%;height:auto;max-height:76px}
+  .app .cockpit-tactics {min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  .app .cockpit-tactics .cockpit-popup-inline {min-height:98px}
+  .app .cockpit-strike {min-height:0}
+  .app .cockpit-strike .cockpit-attack {height:66px;min-height:66px;padding-block:4px}
+}
+@media(min-width:1000px) and (orientation:landscape) and (max-height:790px) {
+  .app > .top .vitals {grid-template-rows:77px 45px;padding:4px}
+  .app > .top .identity h1 {font-size:2.4rem}
+  .app .combat-ability > strong {gap:0}
+  .app .combat-ability > strong > b {font-size:1.03rem}
+  .app .cockpit-active:not(:has(.cockpit-ammo:not([hidden]))) .cockpit-portrait img {height:clamp(84px,17vh,133px)}
+  .app .cockpit-active:has(.cockpit-ammo:not([hidden])) .cockpit-portrait,
+  .app .cockpit-active:has(.cockpit-ammo:not([hidden])) .cockpit-portrait img {height:70px;min-height:70px}
+  .app .cockpit-strike .cockpit-attack {height:64px;min-height:64px;padding-block:3px}
+}
+/* Compact phone widths and short phone landscape. Keep the existing native
+   HUD, one real nav and one real attack control; no duplicate game actions. */
+@media(max-width:767px), (max-width:999px) and (max-height:560px) and (orientation:landscape) {
+  body {margin:0;padding:0!important}
+  .app {width:100%;max-width:none;padding:0 max(9px,env(safe-area-inset-right)) calc(var(--rufus-mobile-dock-height,70px) + 12px) max(9px,env(safe-area-inset-left))!important;overflow:clip}
+  body:has(#combat.active):not(.rpg-group-visible) .app {padding-bottom:calc(var(--rufus-mobile-dock-height,70px) + var(--rufus-mobile-strike-height,116px) + 18px + var(--rufus-visual-bottom,0px))!important}
+  .app > .top {display:block!important;margin:0 0 5px!important}
+  .app > .top .identity {min-height:68px!important;padding:8px 65px 8px 10px!important;border-radius:0 0 6px 6px!important}
+  .app > .top .identity h1 {font-size:1.6rem!important}
+  .app > .top .identity .signature-icon {width:48px!important;height:48px!important;top:50%!important;right:9px!important}
+  .app > .top .identity p {font-size:.68rem;max-width:100%}
+  .app > .top :is(.vitals,.combat-abilities),.app #cc-turnbar-standard,.app #turnbar {display:none!important}
+  body.cc-turnbar-ready .app #mobileHud,.app #mobileHud {
+    display:block!important;position:relative;top:auto;margin:0 0 8px;padding:6px;
+    background:var(--rp-material);border:1px solid #655448;border-radius:6px;z-index:5;
+  }
+  .app #mobileHud .mobile-hudtop {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:5px}
+  .app #mobileHud .mobile-reststack {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .app #mobileHud :is(.mobile-restbtn,.mobile-conc,.mobile-econ,.mobile-next) {min-height:44px;border-radius:5px;font-size:.74rem;min-width:0}
+  .app #mobileHud .mobile-econ:is([data-mobile-econ=action],[data-mobile-econ=bonus],[data-mobile-econ=reaction])::after {display:block;font-size:.55rem;line-height:1.05;font-weight:500;content:'Disponible'}
+  .app #mobileHud .mobile-econ.used::after {content:'Utilisée'}
+  .app #mobileHud .mobile-hudrow {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:5px}
+  .app #mobileHud .mobile-chip {background:var(--rp-control);border:1px solid #5b4b54;border-radius:5px;padding:5px;text-align:center;min-height:44px}
+  .app #mobileHud .mobile-chip small {font-size:.67rem;display:block}
+  .app #mobileHud .mobile-chip b {font-size:1rem}
+  .app #mobileHud .mobile-chip input {width:100%;padding:2px;min-height:24px;text-align:center;font-size:.82rem}
+  .app #mobileHud .mobile-vitalsbar {display:block;margin-top:4px}
+  .app #mobileHud .mobile-vitalctl {display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:5px}
+  .app #mobileHud .mobile-vitalctl button {height:44px;min-height:44px;padding:4px}
+  .app #mobileHud .mobile-vitalctl span {text-align:center;font-size:.72rem}
+  .app #mobileHud .mobile-turnline {display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.15fr);gap:4px;margin-top:4px}
+  .app #mobileHud .mobile-turnline.cc-has-haste {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .app .desktop-main-nav {display:none!important}
+  body nav.mobile-main-nav {
+    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;position:fixed!important;
+    inset:auto 0 var(--rufus-visual-bottom,0px) 0!important;transform:none!important;translate:none!important;
+    width:100%!important;max-width:100%!important;height:auto!important;min-height:60px!important;
+    padding:4px max(5px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))!important;
+    background:#100e16!important;border-top:1px solid #7f6955!important;margin:0!important;gap:4px!important;z-index:58!important;
+  }
+  body nav.mobile-main-nav button {display:flex!important;flex-direction:column;align-items:center;justify-content:center;min-height:47px!important;min-width:0;white-space:normal!important;font-size:.68rem!important;border-radius:5px!important;padding:4px!important;gap:2px!important}
+  body nav.mobile-main-nav:not(:has([data-rpg-group-tab])) {grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  body nav.mobile-main-nav [data-rpg-group-tab]::before {content:'♟';font-size:16px;line-height:1}
+  body nav.mobile-main-nav .nav-ico {font-size:16px!important;line-height:1}
+  body nav.mobile-main-nav button.active {background:#30233f!important;border-color:#8c6ca5!important;color:#e3c9f5!important}
+  .app .rufus-cockpit,.app .cockpit-panels {grid-template-columns:minmax(0,1fr);gap:8px}
+  .app .cockpit-selector {padding:7px}
+  .app .cockpit-weapon-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;gap:5px;overflow:visible}
+  .app .cockpit-weapon {display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;text-align:left;gap:4px;min-height:62px;padding:4px 6px}
+  .app .cockpit-weapon-grid > .cockpit-weapon:last-child:nth-child(odd):not([hidden]) {grid-column:1/-1}
+  .app .cockpit-weapon img {height:43px;width:43px}
+  .app .cockpit-weapon strong {font-size:.84rem;line-height:1.08}
+  .app .cockpit-weapon b {font-size:.91rem}
+  .app .cockpit-weapon small {font-size:.62rem}
+  .app .cockpit-active {min-height:0;padding:8px;overflow:visible;display:block}
+  .app .cockpit-weapon-body {grid-template-columns:minmax(64px,27%) minmax(0,1fr);gap:7px}
+  .app .cockpit-active .cockpit-portrait {min-height:85px}
+  .app .cockpit-active .cockpit-portrait img {height:85px}
+  .app .cockpit-active #cockpitWeaponName {font-size:1.26rem}
+  .app .cockpit-active #cockpitWeaponDice {font-size:.84rem}
+  .app .cockpit-active #cockpitWeaponProperties {font-size:.74rem}
+  .app .cockpit-active:has(.cockpit-ammo:not([hidden])) .cockpit-weapon-info {padding-right:0}
+  .app .cockpit-active #sharpshooterToggle {position:static;max-width:none;width:100%}
+  .app .cockpit-active .cockpit-sneak {margin-top:8px;min-height:0;padding:7px;gap:5px}
+  .app .cockpit-sneak-top>strong {font-size:1.7rem}
+  .app .cockpit-sneak-top button,.app .cockpit-fire button {min-width:66px;padding:4px}
+  .app .cockpit-sneak-top small,.app .cockpit-fire small {font-size:.69rem}
+  .app .cockpit-conditions,.app .cockpit-secondary {gap:4px}
+  .app .cockpit-conditions span {font-size:.69rem;padding:5px}
+  .app .cockpit-sneak .cockpit-secondary button {font-size:.73rem}
+  .app .cockpit-tactics {padding:8px}
+  .app .cockpit-tactics .cockpit-live-effects {margin-top:4px}
+  body:has(#combat.active):not(.rpg-group-visible) .app .cockpit-strike {
+    position:fixed;z-index:46;left:0;right:0;bottom:calc(var(--rufus-mobile-dock-height,60px) + var(--rufus-visual-bottom,0px));
+    background:linear-gradient(#17131d,#0c0a10);border-top:1px solid #625344;
+    padding:5px max(8px,env(safe-area-inset-right)) 5px max(8px,env(safe-area-inset-left));gap:4px;
+  }
+  .app .cockpit-rolls {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.82fr);gap:3px}
+  .app .cockpit-rolls button,.app .cockpit-rolls .manual {min-height:44px;margin:0;padding:4px 2px;font-size:.69rem}
+  .app .cockpit-rolls .manual {grid-column:auto!important;flex-wrap:wrap;gap:2px;line-height:1}
+  .app .cockpit-rolls .manual input {width:29px;font-size:.72rem;min-height:28px;padding:2px}
+  .app .cockpit-strike .cockpit-attack {min-height:58px;padding:5px 42px}
+  .app .cockpit-popup {max-height:calc(var(--rufus-viewport-height,100dvh) - 24px);z-index:76}
+  .app .subtabs,.app .social-roll-modes {position:static}
+  html:has(#combat.active) {scroll-padding-bottom:calc(var(--rufus-mobile-dock-height,60px) + var(--rufus-mobile-strike-height,116px) + 18px)}
+}
+/* Phone landscape: retain an operable one-column app and compact single-row
+   strike dock. This intentionally allows vertical scrolling. */
+@media(max-width:999px) and (max-height:560px) and (orientation:landscape) {
+  body:has(#combat.active):not(.rpg-group-visible) .app .cockpit-strike {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}
+  .app .cockpit-weapon-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .app .cockpit-weapon-grid:has([data-weapon-card=bow]:not([hidden])) {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .app .cockpit-weapon-grid > .cockpit-weapon:last-child:nth-child(odd):not([hidden]) {grid-column:auto}
+  .app .cockpit-weapon {grid-template-columns:32px minmax(0,1fr)}
+  .app .cockpit-weapon img {width:32px;height:32px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .app .cockpit-weapon,.app .cockpit-attack {transition:none}
+}
