@@ -87,7 +87,40 @@ try{
   assert.deepEqual(headerBezels[0],headerBezels[1],'Identity and vitals share a bezel');
   assert.deepEqual(headerBezels[0],headerBezels[2],'Identity and characteristics share a bezel');
   assert.equal(headerBezels[0].ornament,'none');
+  const assertPolish=async(p)=> {
+    const geometry=await p.evaluate(()=>{
+      const r=s=>document.querySelector(s).getBoundingClientRect();
+      const controls=[...document.querySelectorAll('.cockpit-rolls > button,.cockpit-rolls > label')];
+      const icon=r('#ammoShoot .cockpit-attack-emblem'),label=r('#ammoShoot .cockpit-attack-label');
+      const roll=r('.cockpit-rolls'),attack=r('#ammoShoot'),manual=r('.cockpit-rolls .manual'),input=r('#manualRoll');
+      return {
+        separate:icon.right<=label.left+1,
+        rows:roll.bottom<=attack.top+1,
+        contained:input.right<=manual.right+1&&input.left>=manual.left-1,
+        rollFit:controls.every(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().height>=44),
+        cards:r('#cockpitFire').top-r('#cockpitSneak').bottom,
+        aligned:Math.abs(r('#armSneak').width-r('#fireBladeBtn').width)<=1,
+        turnFit:[...document.querySelectorAll('#cc-turnbar-standard .cc-turn-cell')].filter(e=>e.getClientRects().length).every(e=>e.scrollHeight<=e.clientHeight+1),
+        attackVisible:attack.bottom<=innerHeight+1
+      };
+    });
+    assert.ok(geometry.separate,'Attack emblem does not overlap its dynamic label');
+    assert.ok(geometry.rows,'Roll controls above full-width attack');
+    assert.ok(geometry.contained&&geometry.rollFit,'Roll and manual input contained');
+    assert.ok(geometry.cards>=4&&geometry.aligned,'Attack modifiers separated with equal buttons');
+    assert.ok(geometry.turnFit&&geometry.attackVisible,'Turnbar and attack without vertical clipping');
+  };
+  await assertPolish(page);
   await capture('apres');
+  // Match the reduced browser viewport visible in the real iPad capture.
+  await page.setViewportSize({width:1180,height:790});
+  await page.waitForFunction(()=>Math.abs(parseFloat(document.documentElement.style.getPropertyValue('--rufus-viewport-height'))-innerHeight)<=2);
+  await page.waitForTimeout(100);
+  await assertPolish(page);
+  await capture('ipad-zone-utile');
+  await page.setViewportSize({width:1180,height:820});
+  await page.waitForFunction(()=>Math.abs(parseFloat(document.documentElement.style.getPropertyValue('--rufus-viewport-height'))-innerHeight)<=2);
+  await page.waitForTimeout(100);
   // Premium display reads existing state only; it must follow both HP and maxHP.
   const meter = () => $('#cockpitHpMeter').evaluate(m => ({value:m.value,max:m.max,health:m.dataset.health}));
   assert.deepEqual(await meter(),{value:80,max:80,health:'healthy'});
@@ -198,6 +231,7 @@ try{
     assert.ok(geometry.panelOverflow<=1,'Carte centrale visible sans défilement · '+key+' ('+geometry.panelOverflow+' px)');
     assert.equal(await $('#sharpshooterToggle').isVisible(),['bow','crossbow'].includes(key));
     assert.equal(await $('#cockpitFire').isVisible(),true);
+    await assertPolish(page);
     await capture('arme-'+key);
   }
   await page.waitForFunction(()=>[...document.querySelectorAll('.cockpit-weapon img, #ammoOptions img')]
@@ -228,6 +262,7 @@ try{
   await result();
   await closeResult();
   assert.equal(await $('[data-attack=kori]').isEnabled(),true);
+  await assertPolish(page);
   await capture('transition-kori');
   await tap('.cc-turn-bonus');
   assert.equal(await $('#ammoShoot').isDisabled(),true);

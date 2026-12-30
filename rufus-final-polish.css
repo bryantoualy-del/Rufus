@@ -1,0 +1,164 @@
+/* Final tablet polish — local geometry only. Semantic colours, assets and controls are unchanged. */
+/* Put the emblem in normal flow; neither the dynamic name nor the bonus detail can overlap it. */
+.app .cockpit-strike .cockpit-attack {
+  min-width:0;
+  padding-inline:18px;
+  justify-content:center;
+  gap:2px;
+}
+.app .cockpit-attack .cockpit-attack-main {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:11px;
+  max-width:100%;
+  min-width:0;
+}
+.app .cockpit-attack .cockpit-attack-emblem {
+  position:static;
+  transform:none;
+  flex:0 0 auto;
+}
+.app .cockpit-strike .cockpit-attack .cockpit-attack-emblem img {
+  display:block;
+  width:36px;
+  height:36px;
+}
+.app .cockpit-attack .cockpit-attack-label {
+  min-width:0;
+  gap:2px;
+  line-height:1.08;
+  text-align:center;
+}
+.app .cockpit-attack .cockpit-attack-label > b {letter-spacing:.075em}
+.app .cockpit-attack .cockpit-attack-name {overflow-wrap:anywhere}
+.app .cockpit-attack > small {max-width:100%;text-align:center;line-height:1.1}
+
+/* Four independent controls with a reserved field for manual rolls. */
+.app .cockpit-strike .cockpit-rolls {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.92fr);
+  gap:6px;
+  min-width:0;
+  margin:0;
+  align-items:stretch;
+}
+.app .cockpit-rolls > button {
+  min-width:0;
+  min-height:44px;
+  margin:0;
+  padding:4px 3px;
+  font-size:clamp(.7rem,1.12vw,.9rem);
+  line-height:1.12;
+  white-space:nowrap;
+}
+.app .cockpit-rolls > .manual {
+  grid-column:auto!important;
+  min-width:0;
+  min-height:44px;
+  display:grid;
+  grid-template-columns:minmax(0,auto) minmax(25px,39px);
+  justify-content:center;
+  align-items:center;
+  gap:4px;
+  padding:3px 4px;
+  margin:0;
+  line-height:1.05;
+}
+.app .cockpit-manual-copy {
+  display:grid;
+  gap:2px;
+  font-size:.72rem;
+  text-align:center;
+  white-space:nowrap;
+}
+.app .cockpit-manual-copy small {font-size:.64rem;line-height:1.05}
+.app .cockpit-rolls > .manual input {
+  width:100%;
+  min-width:0;
+  min-height:30px;
+  padding:2px;
+  text-align:center;
+  appearance:textfield;
+  -moz-appearance:textfield;
+}
+.app .cockpit-rolls > .manual input::-webkit-inner-spin-button,
+.app .cockpit-rolls > .manual input::-webkit-outer-spin-button {-webkit-appearance:none;margin:0}
+
+/* Compact, independent rows. Equal buttons, consistent icon alignment and real inner margins. */
+.app .premium-combat-card :is(.cockpit-sneak-top,.cockpit-fire) > button {
+  flex:0 0 66px;
+  min-width:0;
+  min-height:44px;
+  padding:4px;
+  font-size:.73rem;
+  text-align:center;
+}
+.app .premium-combat-card :is(.cockpit-sneak-top,.cockpit-fire) > button[hidden] {display:none}
+.app .premium-combat-card .cockpit-sneak-top > strong {flex:none;line-height:1;font-size:clamp(1.65rem,2.5vw,2.15rem)}
+.app .premium-combat-card .combat-modifier-copy {overflow-wrap:normal;word-break:normal}
+.app .premium-combat-card .combat-modifier-tools .cockpit-conditions {gap:6px}
+.app .premium-combat-card .combat-modifier-tools .cockpit-secondary {gap:6px}
+.app .premium-combat-card .combat-modifier-tools .cockpit-conditions > [data-cond="allyAdjacent"] {padding-inline:10px}
+
+/* 17px art previously competed with three clipped text lines in a 46px cell. */
+@media(min-width:768px) {
+  .app #cc-turnbar-standard .cc-turn-cell {
+    height:48px;
+    min-height:48px;
+    padding:3px 4px;
+    gap:2px;
+  }
+  .app #cc-turnbar-standard .cc-turn-icon {
+    height:15px;
+    flex:0 0 15px;
+  }
+  .app #cc-turnbar-standard .cc-turn-icon .rpg-asset-icon {width:15px;height:15px}
+  .app #cc-turnbar-standard .cc-turn-label,
+  .app #cc-turnbar-standard .cc-turn-state {
+    margin:0;
+    line-height:1.12;
+    flex:0 0 auto;
+  }
+}
+@media(min-width:1000px) and (orientation:landscape) {
+  /* No side-by-side attack footer on the real iPad viewport (often <790px). */
+  .app .cockpit-strike {
+    grid-template-columns:minmax(0,1fr);
+    gap:6px;
+    align-items:stretch;
+  }
+  .app .cockpit-strike .cockpit-attack {
+    height:62px;
+    min-height:62px;
+    padding-block:4px;
+  }
+  .app .cockpit-active .premium-combat-card {gap:7px;padding-bottom:3px}
+  .app .premium-combat-card :is(.cockpit-sneak-top,.cockpit-fire) {gap:8px;padding:5px 8px}
+  .app .premium-combat-card .cockpit-sneak-top .combat-glyph,
+  .app .premium-combat-card .cockpit-fire .combat-glyph {width:36px;height:36px}
+  .app .premium-combat-card .combat-modifier-tools {gap:6px}
+  .app .premium-combat-card .combat-modifier-pair {gap:6px}
+  .app .cockpit-active:has(.cockpit-ammo:not([hidden])) .premium-combat-card {gap:5px}
+  .app .cockpit-active:has(.cockpit-ammo:not([hidden])) .premium-combat-card :is(.cockpit-sneak-top,.cockpit-fire) {padding:4px 6px;gap:6px}
+  .app .cockpit-active:has(.cockpit-ammo:not([hidden])) .premium-combat-card .cockpit-fire .combat-glyph {width:32px;height:32px}
+  .app .cockpit-active:has(.cockpit-ammo:not([hidden])) .cockpit-portrait,
+  .app .cockpit-active:has(.cockpit-ammo:not([hidden])) .cockpit-portrait img {height:52px;min-height:52px}
+  .app .cockpit-active:has(.premium-combat-card) .cockpit-weapon-body {margin-bottom:1px}
+  .app .cockpit-active:has(.cockpit-ammo:not([hidden])) .cockpit-ammo {margin-bottom:1px}
+}
+@media(min-width:1000px) and (orientation:landscape) and (max-height:790px) {
+  .app .cockpit-strike .cockpit-attack {height:60px;min-height:60px}
+  .app .cockpit-active {padding-block:6px}
+  .app .cockpit-active:not(:has(.cockpit-ammo:not([hidden]))) .cockpit-portrait img {height:clamp(72px,12vh,94px)}
+}
+@media(max-width:999px) {
+  .app .cockpit-strike .cockpit-rolls {gap:3px}
+  .app .cockpit-rolls > button {font-size:.69rem}
+  .app .cockpit-rolls > .manual {gap:2px;padding-inline:2px;grid-template-columns:minmax(0,auto) minmax(24px,29px)}
+  .app .cockpit-manual-copy {font-size:.65rem}
+  .app .cockpit-manual-copy small {font-size:.59rem}
+  .app .cockpit-strike .cockpit-attack {padding-inline:12px}
+  .app .cockpit-attack .cockpit-attack-main {gap:7px}
+  .app .cockpit-strike .cockpit-attack .cockpit-attack-emblem img {width:29px;height:29px}
+}
