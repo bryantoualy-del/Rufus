@@ -73,6 +73,12 @@ try{
   await page.evaluate(()=>document.body.classList.remove('cc-result-fx-pending'));
   assert.equal(await connect.isVisible(),true);
   const strikeBox = await $('#ammoShoot').boundingBox();
+  await page.waitForFunction(()=>[...document.querySelectorAll('img.rpg-asset-icon')].filter(i=>i.getClientRects().length).every(i=>i.complete&&i.naturalWidth>0));
+  assert.equal(await $('.top .rpg-stat-label img').count(),6);
+  assert.equal(await $('#cc-turnbar-standard .cc-turn-icon img').count(),11);
+  assert.equal(await $('.tactical-category img').count(),4);
+  assert.equal(await $('#ammoShoot .cockpit-attack-emblem img').count(),1);
+  assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.top .stat')].every(e=>e.scrollWidth<=e.clientWidth+1)),'Stats without horizontal overflow');
   await capture('apres');
   // Premium display reads existing state only; it must follow both HP and maxHP.
   const meter = () => $('#cockpitHpMeter').evaluate(m => ({value:m.value,max:m.max,health:m.dataset.health}));

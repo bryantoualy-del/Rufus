@@ -42,19 +42,19 @@
     </div>
     <div class="vitals">
       <div class="stat hpstat">
-        <small>Points de vie</small>
+        <small class="rpg-stat-label"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/statistics/hp.webp" alt="" aria-hidden="true"> Points de vie</small>
         <div class="hp-current"><input id="hpInput" class="num" type="number" min="0" max="80" value="80"><b>/ <span id="maxHpValue">80</span></b></div>
         <meter id="cockpitHpMeter" class="cockpit-hp-meter" min="0" max="80" value="80" aria-label="Points de vie restants">80 / 80</meter>
         <div class="hp-actions"><button class="mini dangerish" id="damageBtn">Dégâts</button><button class="mini healish" id="healBtn">Soins</button></div>
       </div>
       <div class="stat temp-hpstat">
-        <small>PV temp</small>
+        <small class="rpg-stat-label"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/statistics/hp.webp" alt="" aria-hidden="true"> PV temp</small>
         <input id="tempHpInput" class="num temp-hp-input" type="number" min="0" value="0" inputmode="numeric">
       </div>
-      <div class="stat"><small>CA</small><b id="acValue">14</b><span id="acLabel">Cuir</span></div>
-      <div class="stat"><small>Initiative</small><b>+3</b><span>DEX 16</span></div>
-      <div class="stat"><small>Vitesse</small><b>9 m</b><span>30 ft</span></div>
-      <div class="stat"><small>Maîtrise</small><b>+4</b><span>Niveau 11</span></div>
+      <div class="stat"><small class="rpg-stat-label"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/statistics/armor-class.webp" alt="" aria-hidden="true"> CA</small><b id="acValue">14</b><span id="acLabel">Cuir</span></div>
+      <div class="stat"><small class="rpg-stat-label"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/statistics/initiative.webp" alt="" aria-hidden="true"> Initiative</small><b>+3</b><span>DEX 16</span></div>
+      <div class="stat"><small class="rpg-stat-label"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/statistics/speed.webp" alt="" aria-hidden="true"> Vitesse</small><b>9 m</b><span>30 ft</span></div>
+      <div class="stat"><small class="rpg-stat-label"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/statistics/proficiency.webp" alt="" aria-hidden="true"> Maîtrise</small><b>+4</b><span>Niveau 11</span></div>
     </div>
     <section class="combat-abilities rpg-ds-characteristics" aria-label="Caractéristiques et jets de sauvegarde" id="combatAbilities"><h2 class="combat-abilities-title rpg-ds-characteristics-heading">Caractéristiques</h2></section>
   </section>
@@ -67,19 +67,19 @@
     <button class="economy" data-econ="move"><b>Mouvement</b><small>9 m</small></button>
     <div class="damage-turn"><b><span id="turnDamageValue">0</span> dégâts</b><small>par Rufus</small></div>
     <button class="turn-conc none" id="turnConcentration" title="Interrompre la concentration"><small>Concentration</small><b id="turnConcText">Aucune</b></button>
-    <button class="next" id="nextTurn">Fin du tour de Rufus ›</button>
-    <button class="restquick" id="quickShortRestBtn" title="Repos court">↻ Court</button>
-    <button class="restquick long" id="quickLongRestBtn" title="Repos long">☾ Long</button>
+    <button class="next" id="nextTurn"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/actions/end-turn.webp" alt="" aria-hidden="true"> Fin du tour de Rufus</button>
+    <button class="restquick" id="quickShortRestBtn" title="Repos court"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/actions/short-rest.webp" alt="" aria-hidden="true"> Court</button>
+    <button class="restquick long" id="quickLongRestBtn" title="Repos long"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/actions/long-rest.webp" alt="" aria-hidden="true"> Long</button>
   </section>
   <section class="mobile-hud" id="mobileHud" aria-label="HUD mobile Rufus">
     <div class="mobile-hudtop">
-      <div class="mobile-reststack"><button class="mobile-restbtn" id="mobileShortRest" type="button">☕ Court</button><button class="mobile-restbtn long" id="mobileLongRest" type="button">☾ Long</button></div>
+      <div class="mobile-reststack"><button class="mobile-restbtn" id="mobileShortRest" type="button"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/actions/short-rest.webp" alt="" aria-hidden="true"> Court</button><button class="mobile-restbtn long" id="mobileLongRest" type="button"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/actions/long-rest.webp" alt="" aria-hidden="true"> Long</button></div>
       <button class="mobile-conc none" id="mobileConcentration" type="button"><span><small>Concentration</small><b id="mobileConcText">Aucune</b></span><i>×</i></button>
     </div>
     <div class="mobile-hudrow">
-      <div class="mobile-chip hp"><small>PV</small><b id="mobileHp">53/53</b></div>
-      <label class="mobile-chip temp mobile-temp-entry"><small>PV temp</small><input id="mobileTempHpInput" type="number" min="0" value="0" inputmode="numeric" aria-label="PV temporaires"></label>
-      <div class="mobile-chip"><small>CA</small><b id="mobileAc">14</b></div>
+      <div class="mobile-chip hp"><small class="rpg-stat-label"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/statistics/hp.webp" alt="" aria-hidden="true"> PV</small><b id="mobileHp">53/53</b></div>
+      <label class="mobile-chip temp mobile-temp-entry"><small class="rpg-stat-label"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/statistics/hp.webp" alt="" aria-hidden="true"> PV temp</small><input id="mobileTempHpInput" type="number" min="0" value="0" inputmode="numeric" aria-label="PV temporaires"></label>
+      <div class="mobile-chip"><small class="rpg-stat-label"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/statistics/armor-class.webp" alt="" aria-hidden="true"> CA</small><b id="mobileAc">14</b></div>
       <div class="mobile-chip"><small>Tour</small><b id="mobileTurn">1</b></div>
     </div>
     <div class="mobile-vitalsbar">
@@ -91,15 +91,15 @@
       <button class="mobile-econ free" data-mobile-econ="bonus" type="button">Bonus</button>
       <button class="mobile-econ free" data-mobile-econ="reaction" type="button">Réaction</button>
       <button class="mobile-econ free" data-mobile-econ="move" type="button">Mvt</button>
-      <button class="mobile-next" id="mobileNextTurn" type="button">Suivant ›</button>
+      <button class="mobile-next" id="mobileNextTurn" type="button"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/actions/end-turn.webp" alt="" aria-hidden="true"> Suivant</button>
     </div>
   </section>
 
   <nav class="nav main-nav desktop-main-nav" aria-label="Navigation principale">
-    <button class="active" data-view="combat"><span class="nav-ico">⚔</span><span>Combat</span></button>
-    <button data-view="arsenal"><span class="nav-ico">✦</span><span>Sorts & pouvoirs</span></button>
-    <button data-view="social"><span class="nav-ico">◇</span><span>Social</span></button>
-    <button data-view="journal"><span class="nav-ico">☷</span><span>Journal</span></button>
+    <button class="active" data-view="combat"><span class="nav-ico"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/nav.combat.png" alt="" aria-hidden="true"></span><span>Combat</span></button>
+    <button data-view="arsenal"><span class="nav-ico"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/nav.grimoire.webp" alt="" aria-hidden="true"></span><span>Sorts & pouvoirs</span></button>
+    <button data-view="social"><span class="nav-ico"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/nav.social.webp" alt="" aria-hidden="true"></span><span>Social</span></button>
+    <button data-view="journal"><span class="nav-ico"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/nav.journal.webp" alt="" aria-hidden="true"></span><span>Journal</span></button>
   </nav>
 
   <section class="view active" id="combat">
@@ -215,15 +215,15 @@
           <button type="button" class="toggle" data-roll-mode="dis">Désavantage</button>
           <label class="manual">d20 manuel <input id="manualRoll" type="number" min="1" max="20" inputmode="numeric" placeholder="—"></label>
         </div>
-        <button type="button" class="primary attack-btn cockpit-attack" id="ammoShoot" data-attack="veille"><span class="cockpit-attack-emblem" aria-hidden="true">⚔︎</span><span class="cockpit-attack-label"><b>Attaquer</b><span class="cockpit-attack-name">Veille-songe</span></span><small></small></button>
+        <button type="button" class="primary attack-btn cockpit-attack" id="ammoShoot" data-attack="veille"><span class="cockpit-attack-emblem" aria-hidden="true"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/actions/attack.webp" alt="" aria-hidden="true"></span><span class="cockpit-attack-label"><b>Attaquer</b><span class="cockpit-attack-name">Veille-songe</span></span><small></small></button>
       </div>
       </div>
       <aside class="cockpit-tactics" aria-labelledby="cockpitTacticsTitle">
         <h2 id="cockpitTacticsTitle">Capacités tactiques</h2>
-        <button type="button" class="ability tactical-category" data-cockpit-menu="action" aria-expanded="false" aria-controls="cockpitPopup"><span class="tactical-icon" aria-hidden="true">⚔</span><span class="tactical-label"><b>Actions</b><small>Murmures · Blessure · Invisibilité</small></span><span class="tactical-chevron" aria-hidden="true">⌄</span></button>
-        <button type="button" class="ability tactical-category" data-cockpit-menu="bonus" aria-expanded="false" aria-controls="cockpitPopup"><span class="tactical-icon" aria-hidden="true">ϟ</span><span class="tactical-label"><b>Bonus</b><small>Ruse · Téléportation · Psi</small></span><span class="tactical-chevron" aria-hidden="true">⌄</span></button>
-        <button type="button" class="ability tactical-category" data-cockpit-menu="reaction" aria-expanded="false" aria-controls="cockpitPopup"><span class="tactical-icon" aria-hidden="true">↶</span><span class="tactical-label"><b>Réactions</b><small>Esquive · Opportunité</small></span><span class="tactical-chevron" aria-hidden="true">⌄</span></button>
-        <button type="button" class="ability tactical-category" data-cockpit-menu="other" aria-expanded="false" aria-controls="cockpitPopup"><span class="tactical-icon" aria-hidden="true">✦</span><span class="tactical-label"><b>Autres capacités</b><small>Chanceux · Linceul · Agonie</small></span><span class="tactical-chevron" aria-hidden="true">⌄</span></button>
+        <button type="button" class="ability tactical-category" data-cockpit-menu="action" aria-expanded="false" aria-controls="cockpitPopup"><span class="tactical-icon" aria-hidden="true"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/action.economy.main.png" alt="" aria-hidden="true"></span><span class="tactical-label"><b>Actions</b><small>Murmures · Blessure · Invisibilité</small></span><span class="tactical-chevron" aria-hidden="true">⌄</span></button>
+        <button type="button" class="ability tactical-category" data-cockpit-menu="bonus" aria-expanded="false" aria-controls="cockpitPopup"><span class="tactical-icon" aria-hidden="true"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/action.economy.bonus.png" alt="" aria-hidden="true"></span><span class="tactical-label"><b>Bonus</b><small>Ruse · Téléportation · Psi</small></span><span class="tactical-chevron" aria-hidden="true">⌄</span></button>
+        <button type="button" class="ability tactical-category" data-cockpit-menu="reaction" aria-expanded="false" aria-controls="cockpitPopup"><span class="tactical-icon" aria-hidden="true"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/action.economy.reaction.png" alt="" aria-hidden="true"></span><span class="tactical-label"><b>Réactions</b><small>Esquive · Opportunité</small></span><span class="tactical-chevron" aria-hidden="true">⌄</span></button>
+        <button type="button" class="ability tactical-category" data-cockpit-menu="other" aria-expanded="false" aria-controls="cockpitPopup"><span class="tactical-icon" aria-hidden="true"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/ui.more.webp" alt="" aria-hidden="true"></span><span class="tactical-label"><b>Autres capacités</b><small>Chanceux · Linceul · Agonie</small></span><span class="tactical-chevron" aria-hidden="true">⌄</span></button>
         <button type="button" class="ability cockpit-vision" id="cockpitVision">
           <span class="vision-eye" aria-hidden="true"></span>
           <span>Vision de la vérité<small>Avantage / Faiblesse</small><small id="cockpitVisionStatus"></small></span>
@@ -232,7 +232,7 @@
       </aside>
     </div>
     <dialog id="cockpitVisionDialog" class="rufus-choice" aria-label="Vision de la vérité">
-      <form method="dialog"><button class="ability" type="submit">Fermer</button></form>
+      <form method="dialog"><button class="ability" type="submit"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/ui.close.webp" alt="" aria-hidden="true"> Fermer</button></form>
       <div id="cockpitVisionContent"></div>
     </dialog>
     <div id="cockpitPopup" class="cockpit-popup" role="region" aria-labelledby="cockpitMenuTitle" hidden>
@@ -245,15 +245,15 @@
       <section data-cockpit-pane="bonus" hidden>
         <b>Ruse</b>
         <div class="cockpit-menu-row">
-          <button type="button" class="ability bonus-action" data-cunning="Foncer">Foncer</button>
-          <button type="button" class="ability bonus-action" data-cunning="Se désengager">Se désengager</button>
-          <button type="button" class="ability bonus-action" data-cunning="Se cacher">Se cacher</button>
+          <button type="button" class="ability bonus-action" data-cunning="Foncer"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/actions/dash.webp" alt="" aria-hidden="true"> Foncer</button>
+          <button type="button" class="ability bonus-action" data-cunning="Se désengager"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/actions/disengage.webp" alt="" aria-hidden="true"> Se désengager</button>
+          <button type="button" class="ability bonus-action" data-cunning="Se cacher"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/actions/hide.webp" alt="" aria-hidden="true"> Se cacher</button>
         </div>
         <button type="button" class="ability" data-native-control="#psiTeleportBtn">Téléportation psychique · 12 m</button>
         <button type="button" class="ability" data-native-control="#psiRestoreBtn">Reconstitution du psi</button>
       </section>
       <section data-cockpit-pane="reaction" hidden>
-        <button type="button" class="ability reaction-action" title="Divise par deux les dégâts d’une attaque visible qui touche Rufus.">Esquive instinctive</button>
+        <button type="button" class="ability reaction-action" title="Divise par deux les dégâts d’une attaque visible qui touche Rufus."><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/actions/dodge.webp" alt="" aria-hidden="true"> Esquive instinctive</button>
         <b id="opportunityMain">Opportunité · choisir l’arme</b>
         <button type="button" class="ability" id="cockpitReactionSneak" aria-pressed="false">Armer la sournoise</button>
         <div id="opportunityOptions" class="cockpit-menu-row">
@@ -293,33 +293,33 @@
             <article class="card resource-card">
               <div class="eyebrow">Repos court</div><h2>Récupération</h2>
               <p class="meta">Le repos court restaure l’économie du tour, mais ne restaure ni le dé psionique ni Reconstitution du psi.</p>
-              <button class="ability" id="shortRestBtn">☕ Repos court</button>
+              <button class="ability" id="shortRestBtn"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/actions/short-rest.webp" alt="" aria-hidden="true"> Repos court</button>
             </article>
             <article class="card resource-card">
               <div class="eyebrow">Repos long</div><h2>Récupération</h2>
               <p class="meta">PV, Chanceux, dé psionique d10, Reconstitution du psi, Lame du Feu Caché, Vision et pouvoirs / repos long du Linceul.</p>
-              <button class="ability" id="longRestBtn">🌙 Repos long</button>
+              <button class="ability" id="longRestBtn"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/actions/long-rest.webp" alt="" aria-hidden="true"> Repos long</button>
             </article>
             <article class="card resource-card">
               <div class="eyebrow">Nouveau jour / aube</div><h2>Ressources quotidiennes</h2>
               <p class="meta">Blessure, Invisibilité, Langue du Dernier Souffle et recharge 1d4+1 de la Hexen Blade.</p>
-              <button class="ability" id="newDayBtn">☀ Nouveau jour</button>
+              <button class="ability" id="newDayBtn"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/ui.refresh.webp" alt="" aria-hidden="true"> Nouveau jour</button>
             </article>
             <article class="card resource-card">
               <div class="eyebrow">Historique d’état</div><h2>Annulation</h2>
               <p class="meta">Restaure atomiquement la dernière modification de combat / ressource et son journal associé.</p>
-              <button class="ability" id="undoBtn">↶ Annuler dernière action</button>
+              <button class="ability" id="undoBtn"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/ui.undo.webp" alt="" aria-hidden="true"> Annuler dernière action</button>
             </article>
           </div>
 
       </section>
     </div>
       <section class="rufus-panel rufus-ammo-manager" id="ammoManager" hidden aria-labelledby="ammoManagerTitle">
-        <div class="rufus-ammo-head"><h2 id="ammoManagerTitle">Gérer les munitions</h2><button class="ability" id="ammoManagerClose" type="button">Fermer</button></div>
+        <div class="rufus-ammo-head"><h2 id="ammoManagerTitle">Gérer les munitions</h2><button class="ability" id="ammoManagerClose" type="button"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/ui.close.webp" alt="" aria-hidden="true"> Fermer</button></div>
         <p class="meta">Configurer les effets avec le MJ. Les effets secondaires se résolvent à la table.</p>
         <div id="ammoStocks"></div>
         <div class="rufus-ammo-controls">
-          <button class="ability" id="ammoAdd" type="button">Ajouter un type</button>
+          <button class="ability" id="ammoAdd" type="button"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/ui.add.webp" alt="" aria-hidden="true"> Ajouter un type</button>
           <button class="ability" id="ammoExport" type="button">Exporter JSON</button>
           <button class="ability" id="ammoImport" type="button">Importer JSON</button>
           <input id="ammoFile" type="file" accept=".json,application/json" hidden>
@@ -342,7 +342,7 @@
             <label>Note au MJ <textarea name="description" maxlength="300"></textarea></label>
           </div></details>
           <p class="meta" id="ammoError" role="alert" hidden></p>
-          <div class="rufus-ammo-controls"><button class="primary" type="submit">Enregistrer</button><button class="ability" id="ammoEditCancel" type="button">Annuler</button></div>
+          <div class="rufus-ammo-controls"><button class="primary" type="submit"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/ui.save.webp" alt="" aria-hidden="true"> Enregistrer</button><button class="ability" id="ammoEditCancel" type="button">Annuler</button></div>
         </form>
       </section>
     <div class="pending" id="pendingAttack" hidden aria-live="polite" role="dialog" aria-modal="true" aria-label="Résolution de l’attaque"></div>
@@ -361,13 +361,13 @@
     <div class="subpane" data-subpane="hexen">
       <div class="grid">
         <article class="card full">
-          <div class="section-head"><div><div class="eyebrow">Objet magique · DD 15</div><h2>Hexen Blade · Illusions</h2></div><div class="resource-big"><span id="hexCharges">5</span><small>/ 5 charges</small></div></div>
+          <div class="section-head"><div><div class="eyebrow"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/statistics/spell-save-dc.webp" alt="" aria-hidden="true"> Objet magique · DD 15</div><h2>Hexen Blade · Illusions</h2></div><div class="resource-big"><span id="hexCharges">5</span><small>/ 5 charges</small></div></div>
           <div class="spell-grid">
             <div class="spell"><div class="spell-head"><b>Déguisement</b><span>1 charge</span></div><p class="meta">Action · personnelle · 1 h.</p><details><summary>Détails</summary><p>Modifie l’apparence visible, vêtements et équipement apparent sans transformation physique.</p></details><button class="ability hex-spell" data-hex-spell="Déguisement" data-cost="1">Lancer</button></div>
             <div class="spell"><div class="spell-head"><b>Image miroir</b><span>2 charges</span></div><p class="meta">Action · personnelle · 1 min · trois doubles illusoires.</p><details><summary>Détails</summary><p>Les doubles peuvent détourner les attaques selon les règles du sort.</p></details><button class="ability hex-spell" data-hex-spell="Image miroir" data-cost="2">Lancer</button></div>
             <div class="spell"><div class="spell-head"><b>Motif hypnotique</b><span>3 charges</span></div><p class="meta">Action · 36 m · cube 9 m · concentration 1 min · SAG DD 15.</p><details><summary>Détails</summary><p>Échec : charmé, incapable d’agir, vitesse 0. L’effet cesse sur dégâts ou si quelqu’un secoue la cible avec une action.</p></details><button class="ability hex-spell" data-hex-spell="Motif hypnotique" data-cost="3" data-concentration="true">Lancer</button></div>
           </div>
-          <div class="aube-row"><button class="ability" id="hexDawnBtn">☀ Aube · récupérer 1d4 + 1 charges</button></div>
+          <div class="aube-row"><button class="ability" id="hexDawnBtn"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/ui.refresh.webp" alt="" aria-hidden="true"> Aube · récupérer 1d4 + 1 charges</button></div>
         </article>
       </div>
     </div>
@@ -429,12 +429,12 @@
     <article class="card full inventory-shell">
       <div class="inventory-hero">
         <div><div class="eyebrow">Équipement lié</div><h2>Arsenal & reliques de Rufus</h2><p class="meta">Les pièces actives restent visibles en tête ; tout le reste est filtrable et éditable.</p></div>
-        <button class="primary compact" id="addItemBtn">+ Objet</button>
+        <button class="primary compact" id="addItemBtn"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/ui.add.webp" alt="" aria-hidden="true"> Objet</button>
       </div>
       <div class="inventory-loadout" id="inventoryLoadout"></div>
       <div class="inventory-toolbar">
         <label class="inventory-search">Rechercher<input id="inventorySearch" type="search" placeholder="Arme, poison, objet…"></label>
-        <div class="inventory-tabs"><button class="ability on" data-inventory-tab="equipment">Équipements</button><button class="ability" data-inventory-tab="misc">Objets</button><button class="ability" data-inventory-tab="consumable">Consommables</button></div>
+        <div class="inventory-tabs"><button class="ability on" data-inventory-tab="equipment">Équipements</button><button class="ability" data-inventory-tab="misc">Objets</button><button class="ability" data-inventory-tab="consumable"><img class="rpg-asset-icon" src="assets/icons/gold/v1.0.1/webp/actions/drink-potion.webp" alt="" aria-hidden="true"> Consommables</button></div>
       </div>
       <div class="inventory-summary"><b id="inventoryCount">0 objet</b><span>Cliquer sur un objet pour ouvrir ses détails.</span></div>
       <div class="inventory-grid" id="inventoryGrid"></div>
@@ -443,7 +443,7 @@
 
       <form class="item-editor" id="itemEditor" hidden>
         <input type="hidden" name="index">
-        <div class="item-editor-head"><div><div class="eyebrow">Inventaire</div><h3 id="itemEditorTitle">Modifier l’objet</h3></div><button type="button" class="ability item-editor-close" id="closeItemBtn" aria-label="Fermer">×</button></div>
+        <div class="item-editor-head"><div><div class="eyebrow">Inventaire</div><h3 id="itemEditorTitle">Modifier l’objet</h3></div><button type="button" class="ability item-editor-close" id="closeItemBtn" aria-label="Fermer"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/ui.close.webp" alt="" aria-hidden="true"></button></div>
         <div class="item-editor-grid">
           <label>Nom<input name="name" maxlength="120" required></label>
           <label>Catégorie<select name="category"><option value="equipment">Équipement</option><option value="misc">Objet divers</option><option value="consumable">Consommable</option></select></label>
@@ -453,7 +453,7 @@
           <label class="editor-wide">Notes<textarea name="note" rows="3" maxlength="3000"></textarea></label>
           <label class="editor-wide">Image personnalisée<input name="image" type="text" maxlength="350000" placeholder="URL HTTPS ou image locale"></label>
         </div>
-        <div class="editor-actions"><button type="button" class="ability" id="pickImageBtn">Choisir une image</button><button type="submit" class="primary compact">Enregistrer</button><button type="button" class="ability dangerish" id="deleteItemBtn">Supprimer</button></div>
+        <div class="editor-actions"><button type="button" class="ability" id="pickImageBtn"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/ui.edit.webp" alt="" aria-hidden="true"> Choisir une image</button><button type="submit" class="primary compact"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/ui.save.webp" alt="" aria-hidden="true"> Enregistrer</button><button type="button" class="ability dangerish" id="deleteItemBtn">Supprimer</button></div>
       </form>
       <input type="file" id="imageFile" accept="image/*" hidden>
     </article>
@@ -468,16 +468,16 @@
   </section>
 </main>
 <nav class="nav mobile-main-nav" aria-label="Navigation mobile">
-  <button class="active" data-view="combat" type="button"><span class="nav-ico">⚔</span><span>Combat</span></button>
-  <button data-view="arsenal" type="button"><span class="nav-ico">✦</span><span>Sorts & pouvoirs</span></button>
-  <button data-view="social" type="button"><span class="nav-ico">◇</span><span>Social</span></button>
-  <button data-view="journal" type="button"><span class="nav-ico">☷</span><span>Journal</span></button>
+  <button class="active" data-view="combat" type="button"><span class="nav-ico"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/nav.combat.png" alt="" aria-hidden="true"></span><span>Combat</span></button>
+  <button data-view="arsenal" type="button"><span class="nav-ico"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/nav.grimoire.webp" alt="" aria-hidden="true"></span><span>Sorts & pouvoirs</span></button>
+  <button data-view="social" type="button"><span class="nav-ico"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/nav.social.webp" alt="" aria-hidden="true"></span><span>Social</span></button>
+  <button data-view="journal" type="button"><span class="nav-ico"><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/nav.journal.webp" alt="" aria-hidden="true"></span><span>Journal</span></button>
 </nav>
 <aside class="result-ribbon collapsed" id="resultRibbon" aria-live="polite">
   <b id="resultRibbonTitle">Dernier résultat</b>
   <div id="resultRibbonText">Prêt · les détails complets sont dans Journal / Notes.</div>
   <div class="result-ribbon-actions">
-    <button class="ribbon-undo" id="ribbonUndo" aria-label="Annuler la dernière action" title="Annuler la dernière action"><span>↶</span><span class="undo-label">Annuler</span></button>
+    <button class="ribbon-undo" id="ribbonUndo" aria-label="Annuler la dernière action" title="Annuler la dernière action"><span><img class="rpg-asset-icon" src="assets/icons/shared/v1.0.0/ui.undo.webp" alt="" aria-hidden="true"></span><span class="undo-label">Annuler</span></button>
     <button class="ribbon-toggle" id="ribbonToggle" aria-label="Afficher ou réduire le dernier résultat" title="Afficher ou réduire">⌄</button>
   </div>
 </aside>
@@ -486,16 +486,17 @@
 <script src="rufus-ammo-ui.js?v=cockpit3-2"></script>
 <link rel="stylesheet" href="rufus-cockpit.css?v=3.1-hud">
 <script src="rufus-cockpit.js?v=3.2-ds-car"></script>
-<script src="companion-v3.js?v=3.2.1"></script>
+<script src="rufus-assets.js?v=1"></script>
+<script src="companion-v3.js?v=3.2.1-assets"></script>
 <link rel="stylesheet" href="companion-feedback.css?v=audit1"><script src="companion-feedback.js?v=4-lot1-dialogs"></script>
 <script src="companion-api.js?v=24-lot2-inspiration"></script>
 <script src="rpg-visual-types.js?v=2.3"></script>
 <script src="rpg-table-session.js?v=24-turns"></script><script src="rpg-resolution.js?v=3.1"></script><script src="rpg-connect-icon-registry.js?v=2.3"></script><script src="rpg-reactions.js?v=4-lot1-dialogs"></script><script src="rpg-rufus-defenses.js?v=4-lot1-dialogs"></script><script src="rpg-concentration.js?v=24-lot2-concentration"></script><script src="rpg-player-saves.js?v=3.1-hud"></script>
-<script src="rpg-turn-start.js?v=24-turns"></script><script src="rpg-correction-schema.js?v=24-turns"></script><script src="rpg-corrections.js?v=3.1"></script><script src="rpg-connect-client.js?v=rufus-nav"></script><script src="rpg-multi-target.js?v=4-lot1-dialogs"></script><script>window.RPGMultiTargetUIConfig={"bindings":[]};</script><script src="rpg-effective-damage.js?v=4-lot1-dialogs"></script><script src="rpg-multi-target-ui.js?v=4-lot1-dialogs"></script><script src="social-dice.js?v=4-lot1-dialogs"></script><script type="module" src="dice-engine.js?v=4-lot1-dialogs"></script><script src="companion-turnbar.js?v=3.2"></script>
+<script src="rpg-turn-start.js?v=24-turns"></script><script src="rpg-correction-schema.js?v=24-turns"></script><script src="rpg-corrections.js?v=3.1-assets"></script><script src="rpg-connect-client.js?v=rufus-nav-assets"></script><script src="rpg-multi-target.js?v=4-lot1-dialogs"></script><script>window.RPGMultiTargetUIConfig={"bindings":[]};</script><script src="rpg-effective-damage.js?v=4-lot1-dialogs"></script><script src="rpg-multi-target-ui.js?v=4-lot1-dialogs"></script><script src="social-dice.js?v=4-lot1-dialogs"></script><script type="module" src="dice-engine.js?v=4-lot1-dialogs"></script><script src="companion-turnbar.js?v=3.2-assets"></script>
 <script src="rufus-viewport.js?v=3.2"></script>
 <script src="rpg-health.js?v=5-table-free-1"></script>
 <script>window.RPGOpportunityConfig=[{"id": "opportunity-veille", "label": "Opportunité · Veille-songe", "selector": "[data-reaction-attack=\"veille\"]"}, {"id": "opportunity-hexen", "label": "Opportunité · Hexen Blade", "selector": "[data-reaction-attack=\"hexen\"]"}];</script><script src="rpg-opportunities.js?v=cockpit3-4-lot1-dialogs"></script><script src="rpg-triggered-effects.js?v=4-lot1-dialogs"></script>
-<script src="mj-journal-model.js?v=4-lot1-dialogs"></script><script src="rpg-undo.js?v=v5-undo-revision-2"></script><script src="rpg-group.js?v=5-table-free-1"></script>
+<script src="mj-journal-model.js?v=4-lot1-dialogs"></script><script src="rpg-undo.js?v=v5-undo-revision-2"></script><script src="rpg-group.js?v=5-table-free-1-assets"></script>
 <script src="rpg-resources.js?v=4-lot3v2"></script>
 <style id="rufus-compact-group-nav">
 @media(min-width:768px){
@@ -517,17 +518,18 @@
 </script>
 <script src="rpg-instruction.js?v=4-lot1-dialogs"></script>
 <script src="rpg-weapon-gate.js?v=4-lot1-dialogs"></script>
-<script src="rpg-combat-effects-client.js?v=5-table-free-2"></script>
+<script src="rpg-combat-effects-client.js?v=5-table-free-2-assets"></script>
 <script src="rpg-rufus-combat.js?v=4-lot1-dialogs"></script>
 <link rel="stylesheet" href="rpg-activity.css?v=20261013-haste-menu">
 <script src="rpg-journal-ui.js?v=20261014-lot4-final"></script><script src="rpg-activity.js?v=5-table-free-1"></script>
 <script src="rpg-combat-fx.js?v=20261014-lot4-final"></script>
-<link rel="stylesheet" href="rpg-table-view.css?v=group-states-20261114"><script src="rpg-group-view.js?v=rufus-nav"></script>
+<link rel="stylesheet" href="rpg-table-view.css?v=group-states-20261114"><script src="rpg-group-view.js?v=rufus-nav-assets"></script>
 <link rel="stylesheet" href="companion-result-card.css?v=2.3-damage-size">
 <link rel="stylesheet" href="rufus-premium-polish.css?v=ds-car-1">
-<link rel="stylesheet" href="rufus-responsive-refinement.css?v=3.2.3">
+<link rel="stylesheet" href="rufus-responsive-refinement.css?v=3.2.3-assets">
 <link rel="stylesheet" href="design-system/characteristics/v1.0.1/characteristics.css">
 <link rel="stylesheet" href="rufus-combat-card.css?v=3">
+<link rel="stylesheet" href="rufus-assets.css?v=1">
 <style>:root{--crf-accent:#cbb2ff;--crf-damage:#d56e7e;--crf-heal:#68b995;--crf-panel:#151924;--crf-deep:#080a11;--crf-line:#5a3b83;--crf-text:#f2f4f8;--crf-muted:#9ea6b5}</style>
 <script>window.CompanionResultFocusConfig={name:"RUFUS",sources:["#resultRibbonText"],labels:["#resultRibbonTitle"]};</script>
 <script src="companion-result-card.js?v=3.1"></script>

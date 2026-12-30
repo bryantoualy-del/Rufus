@@ -1,0 +1,23 @@
+/* Approved Gold assets and ecosystem pictograms. Scope: Rufus only. */
+.rpg-asset-icon { display:inline-block; width:19px; height:19px; object-fit:contain; vertical-align:middle; flex:none; }
+.rpg-stat-label { display:flex!important; align-items:center; gap:4px; min-width:0; }
+.rpg-stat-label .rpg-asset-icon { width:15px;height:15px; }
+.app .top .hpstat .rpg-stat-label .rpg-asset-icon {width:17px;height:17px}
+.app .top .temp-hpstat .rpg-stat-label {justify-content:center}
+.app .nav .nav-ico img,.app .nav [data-rpg-group-tab] img, nav.mobile-main-nav .rpg-asset-icon {width:21px;height:21px}
+.app #cc-turnbar-standard .cc-turn-icon {display:flex;align-items:center;justify-content:center;height:17px;line-height:1}
+.app #cc-turnbar-standard .cc-turn-icon .rpg-asset-icon {width:17px;height:17px}
+.app .tactical-icon .rpg-asset-icon {width:25px;height:25px}
+.app .cockpit-strike .cockpit-attack .cockpit-attack-emblem {filter:none;line-height:0}
+.app .cockpit-strike .cockpit-attack .cockpit-attack-emblem img {width:42px;height:42px;filter:drop-shadow(0 2px 3px #0008)}
+.app .cockpit-menu-row .rpg-asset-icon {width:21px;height:21px}
+.companion-rest-symbol .rpg-asset-icon {width:72px;height:72px}
+.inventory-object-icon img.rpg-asset-icon,.loadout-icon img.rpg-asset-icon {width:70%;height:70%;object-fit:contain}
+@media(min-width:1000px) and (orientation:landscape) {
+ .app > .top .stat small.rpg-stat-label {line-height:1.04;font-size:.62rem;white-space:nowrap;gap:3px}
+ .app .top .stat:not(.hpstat):not(.temp-hpstat) .rpg-stat-label .rpg-asset-icon {width:13px;height:13px}
+}
+@media(max-width:767px) {
+ .app .cockpit-strike .cockpit-attack .cockpit-attack-emblem img {width:29px;height:29px}
+ nav.mobile-main-nav .rpg-asset-icon {width:18px;height:18px}
+}

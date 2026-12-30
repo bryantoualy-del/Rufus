@@ -210,7 +210,7 @@
   }
   body nav.mobile-main-nav button {display:flex!important;flex-direction:column;align-items:center;justify-content:center;min-height:47px!important;min-width:0;white-space:normal!important;font-size:.68rem!important;border-radius:5px!important;padding:4px!important;gap:2px!important}
   body nav.mobile-main-nav:not(:has([data-rpg-group-tab])) {grid-template-columns:repeat(4,minmax(0,1fr))!important}
-  body nav.mobile-main-nav [data-rpg-group-tab]::before {content:'♟';font-size:16px;line-height:1}
+  body nav.mobile-main-nav [data-rpg-group-tab]::before {content:none}
   body nav.mobile-main-nav .nav-ico {font-size:16px!important;line-height:1}
   body nav.mobile-main-nav button.active {background:#30233f!important;border-color:#8c6ca5!important;color:#e3c9f5!important}
   .app .rufus-cockpit,.app .cockpit-panels {grid-template-columns:minmax(0,1fr);gap:8px}

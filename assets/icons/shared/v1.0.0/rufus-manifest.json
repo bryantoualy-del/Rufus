@@ -1,0 +1,474 @@
+{
+  "goldVersion": "1.0.1",
+  "sourceCommit": "b821e6543876f7a49818264acbee369431b5742c",
+  "icons": {
+    "characteristics.strength": {
+      "path": "assets/icons/gold/v1.0.1/webp/characteristics/strength.webp",
+      "sha256": "2e20ead1b8a4a647ad8f6e1b87d50b32d47e20ec40d7e7edfc5c353fe5f12059",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/characteristics/strength.webp"
+      }
+    },
+    "characteristics.dexterity": {
+      "path": "assets/icons/gold/v1.0.1/webp/characteristics/dexterity.webp",
+      "sha256": "0f2f25cedabc7c3463f347ee298dfac9a0b9c402722038efebd96ab27aa80ab9",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/characteristics/dexterity.webp"
+      }
+    },
+    "characteristics.constitution": {
+      "path": "assets/icons/gold/v1.0.1/webp/characteristics/constitution.webp",
+      "sha256": "9e56ed5ac72652aa55108d1f9c1a0fabaec1cc189db483db5102947592eac34d",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/characteristics/constitution.webp"
+      }
+    },
+    "characteristics.intelligence": {
+      "path": "assets/icons/gold/v1.0.1/webp/characteristics/intelligence.webp",
+      "sha256": "a8cb7a45adcace3623485b4505c8d72d9e3a4a191c9ebd8051ea98b343253128",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/characteristics/intelligence.webp"
+      }
+    },
+    "characteristics.wisdom": {
+      "path": "assets/icons/gold/v1.0.1/webp/characteristics/wisdom.webp",
+      "sha256": "e563632ee43577a5bb87300462d982f9419536b91e74965c48b5ee1d3fce4f85",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/characteristics/wisdom.webp"
+      }
+    },
+    "characteristics.charisma": {
+      "path": "assets/icons/gold/v1.0.1/webp/characteristics/charisma.webp",
+      "sha256": "68f768c0e5fd9b2b458570d6d664c83448af216881f22da83e3d9bc8f7e1cde7",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/characteristics/charisma.webp"
+      }
+    },
+    "statistics.hp": {
+      "path": "assets/icons/gold/v1.0.1/webp/statistics/hp.webp",
+      "sha256": "e4cae5f1fb22ca3abf2f356b95acbcfb660f7a11e330423d13b1bf264f54ac34",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/statistics/hp.webp"
+      }
+    },
+    "statistics.armor-class": {
+      "path": "assets/icons/gold/v1.0.1/webp/statistics/armor-class.webp",
+      "sha256": "7f3a08a90acd2229385effaef1c95265e45484b1c7df01fedea70e0e65f5b19f",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/statistics/armor-class.webp"
+      }
+    },
+    "statistics.initiative": {
+      "path": "assets/icons/gold/v1.0.1/webp/statistics/initiative.webp",
+      "sha256": "f74bd0111801fbbb2c4f3ce956dcb53f080e571a81b9b947f944385a8ac4334b",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/statistics/initiative.webp"
+      }
+    },
+    "statistics.speed": {
+      "path": "assets/icons/gold/v1.0.1/webp/statistics/speed.webp",
+      "sha256": "ed29c024a5977cd3fb104fc744e54e39a84fabb2e334c7159b70e3c1935f0694",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/statistics/speed.webp"
+      }
+    },
+    "statistics.proficiency": {
+      "path": "assets/icons/gold/v1.0.1/webp/statistics/proficiency.webp",
+      "sha256": "bae7f73b55b760a9b77b2557ba838f5cc4180bc5e42a9909c3b58c4b17a44ebe",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/statistics/proficiency.webp"
+      }
+    },
+    "statistics.spell-save-dc": {
+      "path": "assets/icons/gold/v1.0.1/webp/statistics/spell-save-dc.webp",
+      "sha256": "ce204875d2af216407dbb717aec2dd8d3283ba15b4b5dad2653dde0d87960e9a",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/statistics/spell-save-dc.webp"
+      }
+    },
+    "statistics.hit-dice": {
+      "path": "assets/icons/gold/v1.0.1/webp/statistics/hit-dice.webp",
+      "sha256": "480171f7978252ed794d462ecd6e3f36b8659a1e1ac0df45e2d73db2679e8000",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/statistics/hit-dice.webp"
+      }
+    },
+    "actions.attack": {
+      "path": "assets/icons/gold/v1.0.1/webp/actions/attack.webp",
+      "sha256": "e37e77bbf33527e1f446295ef199a4bbdf0651737dd1c571fca47a784c7cb2b7",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/actions/attack.webp"
+      }
+    },
+    "actions.dash": {
+      "path": "assets/icons/gold/v1.0.1/webp/actions/dash.webp",
+      "sha256": "139240a450865a3ddc6fafe2ba3b94fb4a3ef3e49d9b5a4f0c60fadb61a358ba",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/actions/dash.webp"
+      }
+    },
+    "actions.dodge": {
+      "path": "assets/icons/gold/v1.0.1/webp/actions/dodge.webp",
+      "sha256": "63d7e1e5938b8c0028b1027591cddbd1922115c117af92deddaffdae2218f85b",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/actions/dodge.webp"
+      }
+    },
+    "actions.disengage": {
+      "path": "assets/icons/gold/v1.0.1/webp/actions/disengage.webp",
+      "sha256": "0a2c2aefa1a35a96a3b0adeb30a0ea5cb0dad64f8274aa1a2fe9bd27a1ff9ee1",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/actions/disengage.webp"
+      }
+    },
+    "actions.hide": {
+      "path": "assets/icons/gold/v1.0.1/webp/actions/hide.webp",
+      "sha256": "b2f92f65b459af5aa09a6d4a69cadb07ae77de70212d519001341111a68a0f6f",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/actions/hide.webp"
+      }
+    },
+    "actions.help": {
+      "path": "assets/icons/gold/v1.0.1/webp/actions/help.webp",
+      "sha256": "974ebdcf8cec05edc6404bd367b50a0980a2cb321e5202f96e77a5b4c8df30a7",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/actions/help.webp"
+      }
+    },
+    "actions.grapple": {
+      "path": "assets/icons/gold/v1.0.1/webp/actions/grapple.webp",
+      "sha256": "0190cd86a622fce63c864732711bfcab22d05a22d4356c3d26b3652d25b362d7",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/actions/grapple.webp"
+      }
+    },
+    "actions.shove": {
+      "path": "assets/icons/gold/v1.0.1/webp/actions/shove.webp",
+      "sha256": "90cd65c40d684bddf1a0e66533222daad7a350509a0a7127c38ba4b08b58fbfd",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/actions/shove.webp"
+      }
+    },
+    "actions.ready": {
+      "path": "assets/icons/gold/v1.0.1/webp/actions/ready.webp",
+      "sha256": "0fc48f0836633d2178f8423ba6ca66bf442041b456a2a164063d0b79abc9e062",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/actions/ready.webp"
+      }
+    },
+    "actions.short-rest": {
+      "path": "assets/icons/gold/v1.0.1/webp/actions/short-rest.webp",
+      "sha256": "8603afa02f07afde3103ff41c067b3b72fb3505c6a7fd90873339783152f2b53",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/actions/short-rest.webp"
+      }
+    },
+    "actions.long-rest": {
+      "path": "assets/icons/gold/v1.0.1/webp/actions/long-rest.webp",
+      "sha256": "1d85318b29fe1ee371ec2b6380b6673f9ca1c890a17c1c4e9645476836b7a24f",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/actions/long-rest.webp"
+      }
+    },
+    "actions.use-object": {
+      "path": "assets/icons/gold/v1.0.1/webp/actions/use-object.webp",
+      "sha256": "0ed8430235375db90e9b8e81dcc04a524dc42715cdbcf409f253f038385a922f",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/actions/use-object.webp"
+      }
+    },
+    "actions.drink-potion": {
+      "path": "assets/icons/gold/v1.0.1/webp/actions/drink-potion.webp",
+      "sha256": "c7f267b3c09c600006f28c58b546b12e5d6f7d820d3f3be93a0b41e9f140b5fa",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/actions/drink-potion.webp"
+      }
+    },
+    "actions.end-turn": {
+      "path": "assets/icons/gold/v1.0.1/webp/actions/end-turn.webp",
+      "sha256": "970eeccb738a3f86d804c906e480e118ca57363150da03b0733b57ce7d63a709",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "b821e6543876f7a49818264acbee369431b5742c",
+        "path": "assets/icons/gold/v1.0.1/webp/actions/end-turn.webp"
+      }
+    },
+    "action.economy.main": {
+      "path": "assets/icons/shared/v1.0.0/action.economy.main.png",
+      "sha256": "93766ef2a50a99c38b6a49be139ea1923669ab0001edf36d2af016587865b941",
+      "source": {
+        "repo": "Encounter",
+        "commit": "ad95c9d61cf60ceafd06fff0259420bcb5d7f14b",
+        "path": "assets/mj/actions/action.png"
+      }
+    },
+    "action.economy.bonus": {
+      "path": "assets/icons/shared/v1.0.0/action.economy.bonus.png",
+      "sha256": "04927f524fd7e1d903c5959b89cf34dea89d39219d8bbb17e0223a1f4330d059",
+      "source": {
+        "repo": "Encounter",
+        "commit": "ad95c9d61cf60ceafd06fff0259420bcb5d7f14b",
+        "path": "assets/mj/actions/action_bonus.png"
+      }
+    },
+    "action.economy.reaction": {
+      "path": "assets/icons/shared/v1.0.0/action.economy.reaction.png",
+      "sha256": "b74ff93622d28e50a6bcc3336357c1c34678f4241e73e23ba0702de8da86b5ca",
+      "source": {
+        "repo": "Encounter",
+        "commit": "ad95c9d61cf60ceafd06fff0259420bcb5d7f14b",
+        "path": "assets/mj/actions/reaction.png"
+      }
+    },
+    "action.concentration": {
+      "path": "assets/icons/shared/v1.0.0/action.concentration.png",
+      "sha256": "ff5050370a10f9c0ee20ed89798c570e59e2db63ea611945fae127c6caa2d5ee",
+      "source": {
+        "repo": "Encounter",
+        "commit": "ad95c9d61cf60ceafd06fff0259420bcb5d7f14b",
+        "path": "assets/mj/actions/concentration.png"
+      }
+    },
+    "nav.grimoire": {
+      "path": "assets/icons/shared/v1.0.0/nav.grimoire.webp",
+      "sha256": "5b8d52f59c5f4d1f24bdd43f0919d15b2c44671561d6e2bdb44bd784272308a1",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "598fccef79493b297993fad40588ee82e3a0e7c1",
+        "path": "assets/icon-data/icon-data-07.json",
+        "key": "ui/grimoire"
+      }
+    },
+    "nav.inventory": {
+      "path": "assets/icons/shared/v1.0.0/nav.inventory.webp",
+      "sha256": "5e01b6258dde36dffeaead372d6e576d665dce01ff51ae1a6d13915446af1968",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "598fccef79493b297993fad40588ee82e3a0e7c1",
+        "path": "assets/icon-data/icon-data-09.json",
+        "key": "ui/sac_a_dos"
+      }
+    },
+    "nav.group": {
+      "path": "assets/icons/shared/v1.0.0/nav.group.webp",
+      "sha256": "521f86069cf9cb68e12d0111ac954709c648ad383d0073fb9e780ee64ac03efd",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "598fccef79493b297993fad40588ee82e3a0e7c1",
+        "path": "assets/icon-data/icon-data-07.json",
+        "key": "ui/groupe"
+      }
+    },
+    "nav.journal": {
+      "path": "assets/icons/shared/v1.0.0/nav.journal.webp",
+      "sha256": "4bf8dbedcb0fe3dc3c95248893afc77ed313dd97b9bf04d64ef44f2718889552",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "598fccef79493b297993fad40588ee82e3a0e7c1",
+        "path": "assets/icon-data/icon-data-08.json",
+        "key": "ui/parchemin"
+      }
+    },
+    "nav.social": {
+      "path": "assets/icons/shared/v1.0.0/nav.social.webp",
+      "sha256": "99206ea9c4128a05e1df67211b39a4f77b19b1b64b3337f0de6604d5f3e79d5f",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "598fccef79493b297993fad40588ee82e3a0e7c1",
+        "path": "assets/icon-data/icon-data-05.json",
+        "key": "ui/bulle_dialogue"
+      }
+    },
+    "ui.edit": {
+      "path": "assets/icons/shared/v1.0.0/ui.edit.webp",
+      "sha256": "87e3061356068b1b4eb77a462b83d587aefd5796d4e4f82fcb60a4fe386b510e",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "598fccef79493b297993fad40588ee82e3a0e7c1",
+        "path": "assets/icon-data/icon-data-06.json",
+        "key": "ui/crayon"
+      }
+    },
+    "ui.add": {
+      "path": "assets/icons/shared/v1.0.0/ui.add.webp",
+      "sha256": "98235591a8e733f480aa12716bb3ccc29891d894e48795b81103c4ce69ff2a07",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "598fccef79493b297993fad40588ee82e3a0e7c1",
+        "path": "assets/icon-data/icon-data-08.json",
+        "key": "ui/plus"
+      }
+    },
+    "ui.close": {
+      "path": "assets/icons/shared/v1.0.0/ui.close.webp",
+      "sha256": "12ea33e9e20cf58526119eb7e0d3bcb7efcb6df7d6e8c5da7deb0eb591a05c2c",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "598fccef79493b297993fad40588ee82e3a0e7c1",
+        "path": "assets/icon-data/icon-data-06.json",
+        "key": "ui/fermer"
+      }
+    },
+    "ui.confirm": {
+      "path": "assets/icons/shared/v1.0.0/ui.confirm.webp",
+      "sha256": "2b77e60ad21a6d6281a798c0548eca6dc8f973b625dc03146825a298c7f4f0a3",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "598fccef79493b297993fad40588ee82e3a0e7c1",
+        "path": "assets/icon-data/icon-data-06.json",
+        "key": "ui/coche"
+      }
+    },
+    "ui.undo": {
+      "path": "assets/icons/shared/v1.0.0/ui.undo.webp",
+      "sha256": "820e2732e72b7c4b197f4815118c8676f6f9a4198402a850435a288c77075999",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "598fccef79493b297993fad40588ee82e3a0e7c1",
+        "path": "assets/icon-data/icon-data-05.json",
+        "key": "ui/annuler"
+      }
+    },
+    "ui.refresh": {
+      "path": "assets/icons/shared/v1.0.0/ui.refresh.webp",
+      "sha256": "0aa9d33485904da605005805ca329cee97cbd233cb69b0bc4a556b63e42eec4f",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "598fccef79493b297993fad40588ee82e3a0e7c1",
+        "path": "assets/icon-data/icon-data-05.json",
+        "key": "ui/actualiser"
+      }
+    },
+    "ui.save": {
+      "path": "assets/icons/shared/v1.0.0/ui.save.webp",
+      "sha256": "6ad518c2899f4456aa8f038cbca7a4e75b272363650ed0e34148b2c85f43d57e",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "598fccef79493b297993fad40588ee82e3a0e7c1",
+        "path": "assets/icon-data/icon-data-09.json",
+        "key": "ui/sauvegarde"
+      }
+    },
+    "ui.warning": {
+      "path": "assets/icons/shared/v1.0.0/ui.warning.webp",
+      "sha256": "19831c3bdcbb8aa9bb17c6780425d51d30b1bdd07643345f68009bb0e37ac5b2",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "598fccef79493b297993fad40588ee82e3a0e7c1",
+        "path": "assets/icon-data/icon-data-08.json",
+        "key": "ui/point_exclamation"
+      }
+    },
+    "ui.help": {
+      "path": "assets/icons/shared/v1.0.0/ui.help.webp",
+      "sha256": "79b146d229cdcd1e84346aaba4c6144e7ce4e7cbd7f37e750a5c0689f1a7363f",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "598fccef79493b297993fad40588ee82e3a0e7c1",
+        "path": "assets/icon-data/icon-data-08.json",
+        "key": "ui/point_interrogation"
+      }
+    },
+    "ui.target": {
+      "path": "assets/icons/shared/v1.0.0/ui.target.webp",
+      "sha256": "325e9d0c6b6baa6b2dfac3595b54ee41d0c12920da6aecb2a1eccabe789ec584",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "598fccef79493b297993fad40588ee82e3a0e7c1",
+        "path": "assets/icon-data/icon-data-09.json",
+        "key": "ui/spotlight"
+      }
+    },
+    "ui.more": {
+      "path": "assets/icons/shared/v1.0.0/ui.more.webp",
+      "sha256": "bc7c6ea351e702e646112fbff54d960cbd68eda655f3d1b46003be627fd43b4e",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "598fccef79493b297993fad40588ee82e3a0e7c1",
+        "path": "assets/icon-data/icon-data-08.json",
+        "key": "ui/menu_trois_points"
+      }
+    },
+    "ui.previous": {
+      "path": "assets/icons/shared/v1.0.0/ui.previous.webp",
+      "sha256": "b1d323ba0069715008e4a2875129a434fd6cb796cd657829aa80ef233ad94988",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "598fccef79493b297993fad40588ee82e3a0e7c1",
+        "path": "assets/icon-data/icon-data-07.json",
+        "key": "ui/fleche_gauche"
+      }
+    },
+    "ui.next": {
+      "path": "assets/icons/shared/v1.0.0/ui.next.webp",
+      "sha256": "2631d393c01b52d69d448af9cb90b8531218b1316efc767b9c2f8eb1da2af97f",
+      "source": {
+        "repo": "RPG-Connect",
+        "commit": "598fccef79493b297993fad40588ee82e3a0e7c1",
+        "path": "assets/icon-data/icon-data-07.json",
+        "key": "ui/fleche_droite"
+      }
+    },
+    "nav.combat": {
+      "path": "assets/icons/shared/v1.0.0/nav.combat.png",
+      "sha256": "d8b871c8f197d22c7f29edc22c0ae540446442cfdd1ec3b47073b4b2f41160bb",
+      "source": {
+        "repo": "Wonq",
+        "commit": "1b78fe0efb34d62e53ae719ce4fcfb1ba63bb5ce",
+        "path": "assets/inventory/combat.png"
+      }
+    }
+  }
+}
