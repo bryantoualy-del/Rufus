@@ -323,3 +323,20 @@ body:is(.cc-result-fx-pending,:has(#fxStage.play,#ccDiceOverlay.open,#companion-
     grid-template-columns:repeat(5,minmax(0,1fr)) auto;
   }
 }
+
+/* Connected cockpit: seven visible nav entries, including the target and RPG. */
+@media (min-width:1000px) and (orientation:landscape) {
+  .app .desktop-main-nav:has(> .rpg-connect-launch):has(> #rufusTargetSlot #rpg-target-dock:not([hidden])) {
+    grid-template-columns:repeat(4,minmax(0,1fr)) minmax(108px,.82fr) minmax(0,1fr) auto;
+  }
+  /* Non-interactive toast at the foot of the tactical column, away from HUD
+     and primary attack controls. Mobile and other views retain native placement. */
+  body:has(#combat.active):not(.rpg-group-visible) #toast {
+    top:auto;bottom:calc(70px + env(safe-area-inset-bottom));left:auto;
+    right:calc(12px + env(safe-area-inset-right));width:min(24vw,320px);
+    transform:translateY(130%);pointer-events:none;
+  }
+  body:has(#combat.active):not(.rpg-group-visible) #toast.show {
+    transform:translateY(0);
+  }
+}

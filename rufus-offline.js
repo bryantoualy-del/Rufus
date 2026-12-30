@@ -1,10 +1,13 @@
 /* Cache only Rufus's static shell. Character data stays in localStorage. */
-const CACHE='rufus-shell-tactical-cockpit-v3-2-polish';
+const CACHE='rufus-shell-tactical-cockpit-v3-2-ds-car-v1-0-1-polish';
 const scope=new URL(self.registration.scope);
 const home=new URL('index.html',scope).href;
 const icons=['explosive','fire','lightning','poison'].map(name=>'assets/ammo/'+name+'.png');
 icons.push(...['veille-songe','lame-psychique','hexen-blade','arbalete-legere-duergar','arc-standard']
   .map(name=>'assets/weapons/premium-v1/'+name+'.png'));
+
+icons.push(...['strength','dexterity','constitution','intelligence','wisdom','charisma']
+  .map(name=>'assets/icons/gold/v1.0.1/webp/characteristics/'+name+'.webp'));
 
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const index=await fetch(home,{cache:'reload'});

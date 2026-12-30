@@ -1,0 +1,14 @@
+{
+  "repository": "bryantoualy-del/RPG-Connect",
+  "commit": "b821e6543876f7a49818264acbee369431b5742c",
+  "goldVersion": "1.0.1",
+  "sha256": {
+    "wisdom.webp": "e563632ee43577a5bb87300462d982f9419536b91e74965c48b5ee1d3fce4f85",
+    "charisma.webp": "68f768c0e5fd9b2b458570d6d664c83448af216881f22da83e3d9bc8f7e1cde7",
+    "dexterity.webp": "0f2f25cedabc7c3463f347ee298dfac9a0b9c402722038efebd96ab27aa80ab9",
+    "intelligence.webp": "a8cb7a45adcace3623485b4505c8d72d9e3a4a191c9ebd8051ea98b343253128",
+    "strength.webp": "2e20ead1b8a4a647ad8f6e1b87d50b32d47e20ec40d7e7edfc5c353fe5f12059",
+    "constitution.webp": "9e56ed5ac72652aa55108d1f9c1a0fabaec1cc189db483db5102947592eac34d",
+    "design-system/characteristics/v1.0.1/characteristics.css": "5ac1b4a814470478648d66be3850b06d24833912a006fb42ad27fb11445389ef"
+  }
+}
