@@ -16,6 +16,20 @@ jobs:
         run: npm install --no-save --no-audit --no-fund playwright@1.61.1
       - name: Install browser
         run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Material background visual regression
+        if: always()
+        env:
+          E2E_BROWSER: ${{ matrix.browser }}
+          MDL_CAPTURES: ${{ runner.temp }}/mdl-captures
+        run: node e2e/material-preview.mjs
+      - name: Retain material before-after evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mdl-captures-${{ matrix.browser }}
+          path: ${{ runner.temp }}/mdl-captures
+          if-no-files-found: warn
+          retention-days: 7
       - name: Level 11 and V2 smoke
         env:
           E2E_BROWSER: ${{ matrix.browser }}

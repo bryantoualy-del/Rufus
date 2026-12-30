@@ -1,0 +1,11 @@
+/* RPG Connect MDL v1.0.0 - Shadow Steel. Background only.
+   Source: RPG-Connect@6927fe219f41e51232dc365e4f0e7407fc2d9e72
+   SHA-256: e99ae5379841cc441afc313ff96fc0e85217e1dad19db6581e1e50a6991dd2e5 */
+body {
+  background-color: #06070b;
+  background-image: linear-gradient(180deg, rgba(7,7,10,.18), rgba(7,7,10,.28)), url("assets/materials/v1.0.0/shadow-steel.webp");
+  background-position: center top;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+}
