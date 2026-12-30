@@ -262,3 +262,33 @@
   .app .premium-combat-card .combat-modifier-tools .cockpit-conditions > [data-cond="allyAdjacent"] {padding-inline:8px}
   .app .premium-combat-card .combat-modifier-tools #cockpitAdvantage {min-width:0;white-space:normal;line-height:1.1;padding:3px 4px}
 }
+/* Short landscape: keep the complete ammunition and attack controls in view.
+   Name and damage share the first line; all interactive targets retain their height. */
+@media(min-width:1000px) and (orientation:landscape) and (max-height:780px) {
+  .app .cockpit-active:has(.premium-combat-card):has(.cockpit-ammo:not([hidden])) .cockpit-weapon-info {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:2px 6px;
+    align-items:baseline;
+    min-width:0;
+  }
+  .app .cockpit-active:has(.premium-combat-card):has(.cockpit-ammo:not([hidden])) #cockpitWeaponName {
+    grid-column:1;grid-row:1;
+    font-size:clamp(1.05rem,1.52vw,1.32rem);
+    line-height:1.04;margin:0;
+    overflow-wrap:normal;
+  }
+  .app .cockpit-active:has(.premium-combat-card):has(.cockpit-ammo:not([hidden])) #cockpitWeaponDice {
+    grid-column:2;grid-row:1;
+    font-size:.8rem;margin:0;white-space:nowrap;
+  }
+  .app .cockpit-active:has(.premium-combat-card):has(.cockpit-ammo:not([hidden])) #cockpitWeaponProperties {
+    grid-column:1/-1;grid-row:2;
+    font-size:.73rem;margin:0;
+  }
+  .app .cockpit-active:has(.premium-combat-card):has(.cockpit-ammo:not([hidden])) :is(.cockpit-portrait,.cockpit-portrait img) {
+    height:38px;min-height:38px;
+  }
+  .app .cockpit-active:has(.premium-combat-card):has(.cockpit-ammo:not([hidden])) .premium-combat-card {gap:4px}
+  .app .cockpit-active:has(.premium-combat-card):has(.cockpit-ammo:not([hidden])) .premium-combat-card :is(.cockpit-sneak-top,.cockpit-fire) {padding-block:2px}
+}
