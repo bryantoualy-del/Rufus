@@ -332,7 +332,7 @@ body:is(.cc-result-fx-pending,:has(#fxStage.play,#ccDiceOverlay.open,#companion-
   /* Non-interactive toast at the foot of the tactical column, away from HUD
      and primary attack controls. Mobile and other views retain native placement. */
   body:has(#combat.active):not(.rpg-group-visible) #toast {
-    top:auto;bottom:calc(14px + env(safe-area-inset-bottom));left:auto;
+    top:auto;bottom:calc(70px + env(safe-area-inset-bottom));left:auto;
     right:calc(12px + env(safe-area-inset-right));width:min(24vw,320px);
     transform:translateY(130%);pointer-events:none;
   }

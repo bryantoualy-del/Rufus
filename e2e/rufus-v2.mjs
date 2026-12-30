@@ -462,8 +462,9 @@ try{
     const tops=buttons.map(e=>e.getBoundingClientRect().top);
     return Math.max(...tops)-Math.min(...tops)<3 && nav.scrollWidth<=nav.clientWidth+1;
   }), 'Connected navigation stays on one row including RPG');
+  await page.waitForFunction(()=>!document.querySelector('#toast.show'));
   await page.evaluate(()=>{const t=document.querySelector('#toast');t.textContent='Notification de recette';t.classList.add('show');});
-  await page.waitForFunction(()=>{const t=document.querySelector('#toast'),b=t.getBoundingClientRect(),h=document.querySelector('#combatAbilities').getBoundingClientRect();return b.top>h.bottom&&Number(getComputedStyle(t).opacity)>.9&&b.bottom<=innerHeight;});
+  await page.waitForFunction(()=>{const t=document.querySelector('#toast'),b=t.getBoundingClientRect(),h=document.querySelector('#combatAbilities').getBoundingClientRect();const status=document.querySelector('[data-session-banner]')?.getBoundingClientRect();return b.top>h.bottom&&Number(getComputedStyle(t).opacity)>.9&&b.bottom<=innerHeight&&(!status||b.bottom<=status.top);});
   if(process.env.RUFUS_CAPTURES)await page.screenshot({path:resolve(process.env.RUFUS_CAPTURES,'notification.png')});
   await page.evaluate(()=>document.querySelector('#toast').classList.remove('show'));
   await capture('table-libre-connectee');
