@@ -19,6 +19,16 @@ jobs:
       - name: Level 11 and V2 smoke
         env:
           E2E_BROWSER: ${{ matrix.browser }}
+          RUFUS_CAPTURES: ${{ runner.temp }}/rufus-captures
         run: |
+          mkdir -p "$RUFUS_CAPTURES"
           node e2e/level11-smoke.mjs
           node e2e/rufus-v2.mjs
+      - name: Retain visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rufus-captures-${{ matrix.browser }}
+          path: ${{ runner.temp }}/rufus-captures
+          if-no-files-found: warn
+          retention-days: 7
