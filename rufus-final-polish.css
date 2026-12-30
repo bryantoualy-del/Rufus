@@ -165,3 +165,130 @@
   .app .cockpit-attack .cockpit-attack-main {gap:7px}
   .app .cockpit-strike .cockpit-attack .cockpit-attack-emblem img {width:29px;height:29px}
 }
+
+/* Weapon-specific space budget, including the installed iPad's shorter viewport.
+   Hexen uses its full-width controls instead of squeezing seven buttons next to its art. */
+@media(min-width:1000px) and (orientation:landscape) {
+  .app .cockpit-active:has(.premium-combat-card) .cockpit-weapon-body:has([data-weapon-context="hexen"]:not([hidden])) {
+    grid-template-columns: minmax(0,100px) minmax(0,1fr);
+    grid-template-rows:auto auto auto auto;
+    column-gap:10px;
+    row-gap:2px;
+    margin-top:3px;
+  }
+  .app .cockpit-weapon-body:has([data-weapon-context="hexen"]:not([hidden])) .cockpit-weapon-info {display:contents}
+  .app .cockpit-weapon-body:has([data-weapon-context="hexen"]:not([hidden])) #cockpitWeaponName {grid-column:2;grid-row:1}
+  .app .cockpit-weapon-body:has([data-weapon-context="hexen"]:not([hidden])) #cockpitWeaponDice {grid-column:2;grid-row:2}
+  .app .cockpit-weapon-body:has([data-weapon-context="hexen"]:not([hidden])) #cockpitWeaponProperties {grid-column:2;grid-row:3}
+  .app .cockpit-active:has(.premium-combat-card) .cockpit-weapon-body:has([data-weapon-context="hexen"]:not([hidden])) :is(.cockpit-portrait,.cockpit-portrait img) {
+    grid-column:1;grid-row:1/4;
+    height:62px;min-height:62px;
+    align-self:center;
+  }
+  .app .cockpit-active:has(.premium-combat-card) .cockpit-weapon-body:has([data-weapon-context="hexen"]:not([hidden])) [data-weapon-context="hexen"] {
+    display:grid;
+    grid-column:1/-1;grid-row:4;
+    grid-template-columns:minmax(0,1.17fr) minmax(0,1fr);
+    gap:6px;
+    align-items:stretch;
+    margin:2px 0 0;
+    min-width:0;
+  }
+  .app .cockpit-active .cockpit-weapon-body [data-weapon-context="hexen"] .cockpit-hex-spells {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:4px;
+    min-width:0;
+  }
+  .app .cockpit-active .cockpit-weapon-body [data-weapon-context="hexen"] .cockpit-charges {
+    display:grid;
+    grid-template-columns:repeat(3,44px) minmax(0,1fr);
+    gap:4px;
+    min-width:0;
+  }
+  .app .cockpit-active .cockpit-weapon-body [data-weapon-context="hexen"] button {
+    min-width:0;min-height:44px;
+    padding:3px 4px;
+    font-size:.72rem;
+    line-height:1.12;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  /* Use the entire row for projectile buttons; group title and description below. */
+  .app .cockpit-active:has(.premium-combat-card) > .cockpit-ammo:not([hidden]) {
+    grid-template-columns:auto minmax(0,1fr);
+    grid-template-areas:"projectiles projectiles" "heading summary";
+    gap:3px 7px;
+    margin:0 0 3px;
+    padding-top:2px;
+  }
+  .app .cockpit-active > .cockpit-ammo h4 {grid-area:heading;align-self:start;margin:0}
+  .app .cockpit-active > .cockpit-ammo .cockpit-ammo-row {grid-area:projectiles;min-width:0}
+  .app .cockpit-active:has(.premium-combat-card) > .cockpit-ammo .rufus-ammo-summary {
+    grid-area:summary;
+    min-height:0;
+    margin:0;
+    font-size:.72rem;
+    line-height:1.12;
+  }
+  .app .cockpit-active > .cockpit-ammo .rufus-ammo-options {min-width:0;padding:0;align-items:stretch}
+  .app .cockpit-active:has(.premium-combat-card) > .cockpit-ammo .rufus-projectile {
+    min-height:44px;
+    padding:3px 4px;
+    line-height:1.05;
+  }
+  .app .cockpit-active > .cockpit-ammo .rufus-projectile > span:not(.rufus-ammo-ordinary) {
+    overflow-wrap:anywhere;
+    font-size:.7rem;
+  }
+}
+@media(min-width:1000px) and (orientation:landscape) and (max-height:810px) {
+  .app .cockpit-active:has(.premium-combat-card) {padding:5px 9px 6px}
+  .app .cockpit-active > h2 {margin-bottom:0;padding-bottom:2px}
+  .app .cockpit-active:has(.premium-combat-card) .cockpit-weapon-body {margin-top:2px;margin-bottom:1px}
+  .app .cockpit-active:has(.premium-combat-card) .cockpit-weapon-info :is(h3,p) {margin-bottom:1px;line-height:1.1}
+  .app .cockpit-active:has(.cockpit-ammo:not([hidden])) .cockpit-weapon-body {grid-template-columns:90px minmax(0,1fr);gap:7px}
+  .app .cockpit-active:has(.premium-combat-card):has(.cockpit-ammo:not([hidden])) :is(.cockpit-portrait,.cockpit-portrait img) {height:46px;min-height:46px}
+  .app .cockpit-active:has(.premium-combat-card) .premium-combat-card {gap:5px;padding-bottom:0}
+  .app .premium-combat-card .combat-modifier-pair {gap:5px}
+  .app .premium-combat-card :is(.cockpit-sneak-top,.cockpit-fire) {padding-block:3px}
+  .app .premium-combat-card .combat-modifier-copy :is(h3,b,small) {margin-block:0;line-height:1.12}
+  .app .premium-combat-card .combat-modifier-copy small {margin-top:2px}
+  .app .premium-combat-card .combat-modifier-tools {
+    gap:4px;flex-wrap:nowrap;min-width:0;
+  }
+  .app .premium-combat-card .combat-modifier-tools :is(.cockpit-conditions,.cockpit-secondary) {min-width:0;gap:4px}
+  .app .premium-combat-card .combat-modifier-tools .cockpit-secondary button {padding-inline:3px;white-space:normal;line-height:1.1}
+  .app .premium-combat-card .combat-modifier-tools .cockpit-conditions > [data-cond="allyAdjacent"] {padding-inline:8px}
+  .app .premium-combat-card .combat-modifier-tools #cockpitAdvantage {min-width:0;white-space:normal;line-height:1.1;padding:3px 4px}
+}
+/* Short landscape: keep the complete ammunition and attack controls in view.
+   Name and damage share the first line; all interactive targets retain their height. */
+@media(min-width:1000px) and (orientation:landscape) and (max-height:780px) {
+  .app .cockpit-active:has(.premium-combat-card):has(.cockpit-ammo:not([hidden])) .cockpit-weapon-info {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:2px 6px;
+    align-items:baseline;
+    min-width:0;
+  }
+  .app .cockpit-active:has(.premium-combat-card):has(.cockpit-ammo:not([hidden])) #cockpitWeaponName {
+    grid-column:1;grid-row:1;
+    font-size:clamp(1.05rem,1.52vw,1.32rem);
+    line-height:1.04;margin:0;
+    overflow-wrap:normal;
+  }
+  .app .cockpit-active:has(.premium-combat-card):has(.cockpit-ammo:not([hidden])) #cockpitWeaponDice {
+    grid-column:2;grid-row:1;
+    font-size:.8rem;margin:0;white-space:nowrap;
+  }
+  .app .cockpit-active:has(.premium-combat-card):has(.cockpit-ammo:not([hidden])) #cockpitWeaponProperties {
+    grid-column:1/-1;grid-row:2;
+    font-size:.73rem;margin:0;
+  }
+  .app .cockpit-active:has(.premium-combat-card):has(.cockpit-ammo:not([hidden])) :is(.cockpit-portrait,.cockpit-portrait img) {
+    height:38px;min-height:38px;
+  }
+  .app .cockpit-active:has(.premium-combat-card):has(.cockpit-ammo:not([hidden])) .premium-combat-card {gap:4px}
+  .app .cockpit-active:has(.premium-combat-card):has(.cockpit-ammo:not([hidden])) .premium-combat-card :is(.cockpit-sneak-top,.cockpit-fire) {padding-block:2px}
+}
