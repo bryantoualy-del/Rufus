@@ -1,5 +1,5 @@
 /* Cache only Rufus's static shell. Character data stays in localStorage. */
-const CACHE='rufus-shell-tactical-cockpit-v3-2-ds-car-v1-0-1-polish';
+const CACHE='rufus-shell-tactical-cockpit-v3-2-premium-assets-v1-header';
 const scope=new URL(self.registration.scope);
 const home=new URL('index.html',scope).href;
 const icons=['explosive','fire','lightning','poison'].map(name=>'assets/ammo/'+name+'.png');
@@ -10,6 +10,11 @@ icons.push(...['strength','dexterity','constitution','intelligence','wisdom','ch
   .map(name=>'assets/icons/gold/v1.0.1/webp/characteristics/'+name+'.webp'));
 
 self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const manifestUrl=new URL('assets/icons/shared/v1.0.0/rufus-manifest.json',scope).href;
+  const manifest=await fetch(manifestUrl,{cache:'reload'});
+  if(!manifest.ok)throw new Error('Rufus asset manifest unavailable');
+  const catalog=await manifest.clone().json();
+  icons.push(...Object.values(catalog.icons).map(e=>e.path));
   const index=await fetch(home,{cache:'reload'});
   if(!index.ok)throw new Error('Rufus shell unavailable');
   const html=await index.clone().text();
@@ -21,6 +26,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   icons.push(...iconNames.map(name=>'assets/icons/damage/degats_'+name.toLowerCase()+'.png'),...states.map(name=>'assets/icons/conditions/'+name+'.png'));
   const cache=await caches.open(CACHE);
   await cache.addAll([...new Set([...local.map(url=>url.href),...icons.map(path=>new URL(path,scope).href)])]);
+  await cache.put(manifestUrl,manifest);
   await cache.put(home,index);
 })()));
 

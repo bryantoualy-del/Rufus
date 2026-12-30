@@ -41,7 +41,7 @@ const defaultItems=[
   {name:'Carreaux d’arbalète',category:'consumable',qty:20,note:'Munitions.',image:'',icon:'ammo',equipped:false},
   {name:'Flèches',category:'consumable',qty:30,note:'Munitions.',image:'',icon:'ammo',equipped:false}
 ];
-const inventoryIcons={auto:'✦',blade:'🗡',raven:'◆',armor:'◈',bow:'➶',poison:'☠',ring:'◉',boots:'⌁',amulet:'◇',bag:'▣',globe:'◌',elephant:'♜',disguise:'◐',ammo:'⋙',misc:'✦'};
+const inventoryIcons={auto:'actions.use-object',blade:'actions.attack',raven:'actions.use-object',armor:'statistics.armor-class',bow:'actions.attack',poison:'poison',ring:'actions.use-object',boots:'statistics.speed',amulet:'actions.use-object',bag:'nav.inventory',globe:'actions.use-object',elephant:'actions.use-object',disguise:'actions.use-object',ammo:'actions.attack',misc:'actions.use-object'};
 const inventoryCategoryLabels={equipment:'Équipement',misc:'Objet',consumable:'Consommable'};
 
 function defaults(){
@@ -214,7 +214,7 @@ dialog.companion-rest-confirm::backdrop{background:#030508dc;backdrop-filter:blu
   d.addEventListener('click',e=>{if(e.target===d)d.close()});
   d.querySelector('.companion-rest-go').onclick=()=>{let fn=d._restApply;d._restApply=null;d.close();if(fn)fn()};
  }
- let isLong=kind==='long';d.querySelector('.companion-rest-symbol').textContent=isLong?'☾':'↻';d.querySelector('.companion-rest-question').textContent=isLong?'Effectuer un repos long ?':'Effectuer un repos court ?';d.querySelector('.companion-rest-detail').textContent=detail;d.querySelector('.companion-rest-go').textContent=isLong?'Confirmer le repos long':'Confirmer le repos court';d._restApply=apply;if(!d.open)d.showModal();
+ let isLong=kind==='long';d.querySelector('.companion-rest-symbol').innerHTML=window.RufusAssets.html(isLong?'actions.long-rest':'actions.short-rest');d.querySelector('.companion-rest-question').textContent=isLong?'Effectuer un repos long ?':'Effectuer un repos court ?';d.querySelector('.companion-rest-detail').textContent=detail;d.querySelector('.companion-rest-go').textContent=isLong?'Confirmer le repos long':'Confirmer le repos court';d._restApply=apply;if(!d.open)d.showModal();
 }
 function renderResultRibbon(){
   const ribbon=$('#resultRibbon');if(!ribbon)return;
@@ -753,7 +753,9 @@ function inferItemIcon(i){
 }
 function itemVisual(i){
   if(i.image)return '<img alt="" src="'+esc(i.image)+'" loading="lazy">';
-  return '<span aria-hidden="true">'+esc(inventoryIcons[inferItemIcon(i)]||'✦')+'</span>';
+  const key=inferItemIcon(i);
+  if(key==='poison')return '<img class="rpg-asset-icon" src="assets/icons/damage/degats_poison.png" alt="">';
+  return window.RufusAssets.html(inventoryIcons[key]||'actions.use-object');
 }
 function renderInventory(){
   const grid=$('#inventoryGrid');if(!grid)return;
