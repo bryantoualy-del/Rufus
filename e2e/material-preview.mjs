@@ -49,7 +49,7 @@ try {
         return {url,width:image.naturalWidth,height:image.naturalHeight};
       });
       assert(image?.url.includes('/assets/materials/v1.0.0/'),'approved local background loaded');
-      assert.equal(image.width,1536);assert.equal(image.height,1024);
+      assert.equal(image.width,1254);assert.equal(image.height,1254);
       const active=await getGeometry();
       await page.screenshot({path:resolve(out,`after-${height}.png`),animations:'disabled'});
       await page.evaluate(()=>{const link=document.querySelector('link[href^="companion-material-v1.css"]');link.disabled=true;});
