@@ -113,14 +113,36 @@ try{
     assert.ok(geometry.turnFit&&geometry.attackVisible,'Turnbar and attack without vertical clipping');
     assert.ok(geometry.detailFit,'Dynamic attack detail clear of lower bevel');
   };
+  const assertWeaponFit=async(p,context)=>{
+    const g=await p.evaluate(()=>{
+      const panel=document.querySelector('.cockpit-active');
+      const pr=panel.getBoundingClientRect();
+      const items=[...panel.querySelectorAll('button, .combat-modifier-copy, #cockpitWeaponName, #cockpitWeaponProperties, #ammoSummary, #cockpitAdvantage')].filter(e=>e.getClientRects().length);
+      // The intentional horizontally scrollable projectile list can have extra custom ammo.
+      const offenders=items.filter(e=>{
+        const r=e.getBoundingClientRect();
+        return r.bottom>pr.bottom-2||r.top<pr.top||(!e.closest('.rufus-ammo-options')&&(r.right>pr.right-2||r.left<pr.left))||e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+2;
+      }).map(e=>({label:e.textContent.trim(),id:e.id,bottom:Math.round(e.getBoundingClientRect().bottom-pr.bottom),overflowX:e.scrollWidth-e.clientWidth,overflowY:e.scrollHeight-e.clientHeight}));
+      return {overflow:panel.scrollHeight-panel.clientHeight,offenders};
+    });
+    assert.ok(g.overflow<=1&&g.offenders.length===0,'All controls inside the active weapon panel · '+context+' '+JSON.stringify(g));
+  };
   await assertPolish(page);
   await capture('apres');
   // Match the reduced browser viewport visible in the real iPad capture.
-  await page.setViewportSize({width:1180,height:790});
-  await page.waitForFunction(()=>Math.abs(parseFloat(document.documentElement.style.getPropertyValue('--rufus-viewport-height'))-innerHeight)<=2);
-  await page.waitForTimeout(100);
-  await assertPolish(page);
-  await capture('ipad-zone-utile');
+  for(const height of [790,760]){
+    await page.setViewportSize({width:1180,height});
+    await page.waitForFunction(()=>Math.abs(parseFloat(document.documentElement.style.getPropertyValue('--rufus-viewport-height'))-innerHeight)<=2);
+    await page.waitForTimeout(100);
+    for(const key of ['veille','psychic','hexen','crossbow','bow']){
+      await tap('[data-weapon-card='+key+']');
+      await $('#cockpitWeaponImage').evaluate(img=>img.decode());
+      await assertPolish(page);
+      await assertWeaponFit(page,key+' '+height);
+      await capture('ipad-'+height+'-'+key);
+    }
+  }
+  await tap('[data-weapon-card=veille]');
   await page.setViewportSize({width:1180,height:820});
   await page.waitForFunction(()=>Math.abs(parseFloat(document.documentElement.style.getPropertyValue('--rufus-viewport-height'))-innerHeight)<=2);
   await page.waitForTimeout(100);
@@ -235,6 +257,7 @@ try{
     assert.equal(await $('#sharpshooterToggle').isVisible(),['bow','crossbow'].includes(key));
     assert.equal(await $('#cockpitFire').isVisible(),true);
     await assertPolish(page);
+    await assertWeaponFit(page,key+' 820');
     await capture('arme-'+key);
   }
   await page.waitForFunction(()=>[...document.querySelectorAll('.cockpit-weapon img, #ammoOptions img')]
@@ -520,6 +543,14 @@ try{
   if(process.env.RUFUS_CAPTURES)await page.screenshot({path:resolve(process.env.RUFUS_CAPTURES,'notification.png')});
   await page.evaluate(()=>document.querySelector('#toast').classList.remove('show'));
   await capture('table-libre-connectee');
+  await page.setViewportSize({width:1180,height:790});
+  await page.waitForFunction(()=>Math.abs(parseFloat(document.documentElement.style.getPropertyValue('--rufus-viewport-height'))-innerHeight)<=2);
+  await page.waitForTimeout(100);
+  await assertWeaponFit(page,'connected crossbow with special projectile 790');
+  await capture('ipad-790-connecte');
+  await page.setViewportSize({width:1180,height:820});
+  await page.waitForFunction(()=>Math.abs(parseFloat(document.documentElement.style.getPropertyValue('--rufus-viewport-height'))-innerHeight)<=2);
+  await page.waitForTimeout(100);
   await tap('[data-cockpit-menu=reaction]');
   assert.equal(await $('#cockpitPopup').evaluate(p=>p.parentElement.classList.contains('cockpit-tactics')),true);
   assert.ok(await page.evaluate(()=>{
