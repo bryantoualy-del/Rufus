@@ -101,7 +101,9 @@ try{
         cards:r('#cockpitFire').top-r('#cockpitSneak').bottom,
         aligned:Math.abs(r('#armSneak').width-r('#fireBladeBtn').width)<=1,
         turnFit:[...document.querySelectorAll('#cc-turnbar-standard .cc-turn-cell')].filter(e=>e.getClientRects().length).every(e=>e.scrollHeight<=e.clientHeight+1),
-        attackVisible:attack.bottom<=innerHeight+1
+        attackVisible:attack.bottom<=innerHeight+1,
+        detailFit:!document.querySelector('.cockpit-attack-detail').getClientRects().length ||
+          r('.cockpit-attack-detail').bottom<=attack.bottom-5
       };
     });
     assert.ok(geometry.separate,'Attack emblem does not overlap its dynamic label');
@@ -109,6 +111,7 @@ try{
     assert.ok(geometry.contained&&geometry.rollFit,'Roll and manual input contained');
     assert.ok(geometry.cards>=4&&geometry.aligned,'Attack modifiers separated with equal buttons');
     assert.ok(geometry.turnFit&&geometry.attackVisible,'Turnbar and attack without vertical clipping');
+    assert.ok(geometry.detailFit,'Dynamic attack detail clear of lower bevel');
   };
   await assertPolish(page);
   await capture('apres');

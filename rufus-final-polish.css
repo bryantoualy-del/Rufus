@@ -32,7 +32,10 @@
 }
 .app .cockpit-attack .cockpit-attack-label > b {letter-spacing:.075em}
 .app .cockpit-attack .cockpit-attack-name {overflow-wrap:anywhere}
-.app .cockpit-attack > small {max-width:100%;text-align:center;line-height:1.1}
+.app .cockpit-attack .cockpit-attack-detail {max-width:100%;text-align:center;line-height:1.12;font-size:.7rem}
+.app .cockpit-attack:has(.cockpit-attack-detail:not(:empty)) .cockpit-attack-label {gap:1px}
+.app .cockpit-attack:has(.cockpit-attack-detail:not(:empty)) .cockpit-attack-label > b {font-size:1.07rem}
+.app .cockpit-attack:has(.cockpit-attack-detail:not(:empty)) .cockpit-attack-name {font-size:.92rem}
 
 /* Four independent controls with a reserved field for manual rolls. */
 .app .cockpit-strike .cockpit-rolls {

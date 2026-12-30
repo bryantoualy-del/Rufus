@@ -272,7 +272,7 @@
         ? 'Action bonus · ' + signed(strike.bonus) + ' · ' + strike.count + 'd' + strike.sides +
           (strike.mod ? signed(strike.mod) : '') + ' ' + strike.type
         : '';
-      attack.lastElementChild.textContent = attack.disabled ? attack.title : detail;
+      attack.querySelector('.cockpit-attack-detail').textContent = attack.disabled ? attack.title : detail;
 
     }
 
