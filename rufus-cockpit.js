@@ -34,18 +34,20 @@
     const portrait = $('cockpitWeaponImage');
     const attack = $('ammoShoot');
     const abilityHost = $('combatAbilities');
+    const abilityIcons = {FOR:'strength',DEX:'dexterity',CON:'constitution',INT:'intelligence',SAG:'wisdom',CHA:'charisma'};
     const abilityTiles = abilities().map(({abbr, name, prof}) => {
       const tile = document.createElement('div');
-      tile.className = 'combat-ability';
+      tile.className = 'combat-ability rpg-ds-characteristic';
       tile.dataset.proficient = String(prof);
-      tile.innerHTML = '<strong><span></span><b></b></strong><button type="button"><span></span><b></b></button><button type="button"><span></span><b></b></button>';
+      tile.innerHTML = '<strong><span></span><img class="rpg-ds-characteristic-icon" width="27" height="27" alt=""><b></b></strong><button type="button"><span></span><b></b></button><button type="button"><span></span><b></b></button>';
       const [score, check, save] = tile.children;
+      score.querySelector('img').src = 'assets/icons/gold/v1.0.1/webp/characteristics/' + abilityIcons[abbr] + '.webp';
       check.setAttribute('aria-label', 'Test de ' + name);
       save.setAttribute('aria-label', 'Jet de sauvegarde de ' + name + (prof ? ' · maîtrisé' : ''));
       check.onclick = () => window.RPGPlayerSaves.prepareLocal(abbr, {check: true, quick: true});
       save.onclick = () => window.RPGPlayerSaves.prepareLocal(abbr, {quick: true});
       abilityHost.append(tile);
-      return {score, check, save};
+      return {tile, score, check, save};
     });
     const vision = $('cockpitVisionDialog');
     const visionCard = document.querySelector('.vision-card');
@@ -176,8 +178,10 @@
       const ratio = hpMeter.value / hpMeter.max;
       hpMeter.dataset.health = ratio <= .25 ? 'critical' : ratio <= .5 ? 'wounded' : 'healthy';
 
-      abilities().forEach(({abbr, score, mod, save}, index) => {
+      abilities().forEach(({abbr, name, score, mod, save, prof}, index) => {
         const tile = abilityTiles[index];
+        tile.tile.dataset.proficient = String(prof);
+        tile.save.setAttribute('aria-label', 'Jet de sauvegarde de ' + name + (prof ? ' · maîtrisé' : ''));
         tile.score.firstElementChild.textContent = abbr + ' ';
         tile.score.lastElementChild.textContent = score;
         tile.check.firstElementChild.textContent = 'Test ';

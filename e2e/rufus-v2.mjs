@@ -90,7 +90,7 @@ try{
   assert.equal(await $('.top .stat').filter({hasText:'Sournoise'}).count(),0);
   assert.ok(strikeBox.height>=60);
   assert.ok(strikeBox.y+strikeBox.height<=820);
-  assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.combat-ability button')].every(b=>b.getBoundingClientRect().height>=44)));
+  assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.combat-ability button')].every(b=>b.getBoundingClientRect().height>=44 && b.getBoundingClientRect().width>=44)));
 
   for (const key of ['action','bonus','reaction']) {
     await tap('.cc-turn-'+key);
@@ -120,6 +120,11 @@ try{
     assert.equal(await $('#cockpitPopup').isHidden(),true);
     assert.equal(await $('[data-cockpit-menu='+key+']').getAttribute('aria-expanded'),'false');
   }
+  assert.equal(await $('.rpg-ds-characteristic-icon').count(),6);
+  await page.waitForFunction(()=>[...document.querySelectorAll('.rpg-ds-characteristic-icon')].every(i=>i.complete&&i.naturalWidth===144));
+  assert.deepEqual(await $('.rpg-ds-characteristic-icon').evaluateAll(imgs=>imgs.map(i=>i.getAttribute('src').split('/').pop())),
+    ['strength.webp','dexterity.webp','constitution.webp','intelligence.webp','wisdom.webp','charisma.webp']);
+  assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.rpg-ds-characteristic')].every(t=>t.scrollWidth<=t.clientWidth+1&&t.scrollHeight<=t.clientHeight+1)));
   const abilityLabels = await $('.combat-ability').allTextContents();
   assert.deepEqual(abilityLabels,['FOR 8Test -1JDS -1','DEX 16Test +3JDS +7','CON 14Test +2JDS +2',
     'INT 13Test +1JDS +5','SAG 14Test +2JDS +2','CHA 16Test +3JDS +3']);
@@ -227,8 +232,12 @@ try{
   assert.ok(Math.abs((selectorBox.y+selectorBox.height)-(strikeBox.y+strikeBox.height))<14);
   const roll = $('#rpgPlayerSavePopup');
   for(const [name,modifier,label] of [
-    ['Test de Dextérité',3,'Test DEX'],
-    ['Jet de sauvegarde de Dextérité · maîtrisé',7,'JdS DEX']
+    ['Test de Force',-1,'Test FOR'],['Jet de sauvegarde de Force',-1,'JdS FOR'],
+    ['Test de Dextérité',3,'Test DEX'],['Jet de sauvegarde de Dextérité · maîtrisé',7,'JdS DEX'],
+    ['Test de Constitution',2,'Test CON'],['Jet de sauvegarde de Constitution',2,'JdS CON'],
+    ['Test de Intelligence',1,'Test INT'],['Jet de sauvegarde de Intelligence · maîtrisé',5,'JdS INT'],
+    ['Test de Sagesse',2,'Test SAG'],['Jet de sauvegarde de Sagesse',2,'JdS SAG'],
+    ['Test de Charisme',3,'Test CHA'],['Jet de sauvegarde de Charisme',3,'JdS CHA']
   ]){
     await page.getByRole('button',{name,exact:true}).click();
     assert.equal(await roll.isHidden(),true);
