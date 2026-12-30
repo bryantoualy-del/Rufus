@@ -79,6 +79,14 @@ try{
   assert.equal(await $('.tactical-category img').count(),4);
   assert.equal(await $('#ammoShoot .cockpit-attack-emblem img').count(),1);
   assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.top .stat')].every(e=>e.scrollWidth<=e.clientWidth+1)),'Stats without horizontal overflow');
+  const headerBezels=await page.evaluate(()=>[...document.querySelectorAll('.top > :is(.identity,.vitals,.combat-abilities)')].map(e=>{
+    const css=getComputedStyle(e);
+    return {border:css.borderTop,radius:css.borderTopLeftRadius,shadow:css.boxShadow,ornament:getComputedStyle(e,'::before').display};
+  }));
+  assert.equal(headerBezels.length,3);
+  assert.deepEqual(headerBezels[0],headerBezels[1],'Identity and vitals share a bezel');
+  assert.deepEqual(headerBezels[0],headerBezels[2],'Identity and characteristics share a bezel');
+  assert.equal(headerBezels[0].ornament,'none');
   await capture('apres');
   // Premium display reads existing state only; it must follow both HP and maxHP.
   const meter = () => $('#cockpitHpMeter').evaluate(m => ({value:m.value,max:m.max,health:m.dataset.health}));

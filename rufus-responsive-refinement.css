@@ -15,29 +15,14 @@
   --rp-reaction:#E879F9;
   --rp-concentration:#10B981;
 }
-/* Deliberate hierarchy: small quiet bezels for supporting panels, richer forged
-   corners only on the signature and active weapon. Use original weapon artwork. */
+/* Quiet, identical bezels across the header; the active weapon keeps its own accent. */
 .app :is(.cockpit-selector,.cockpit-tactics),
-.app > .top :is(.vitals,.combat-abilities) {
+.app > .top :is(.identity,.vitals,.combat-abilities) {
   border-color:#6b5b51;border-radius:6px;
   box-shadow:inset 0 1px #c5a27e29,inset 0 0 0 1px #08070b,0 4px 10px #0006;
 }
 .app :is(.cockpit-selector,.cockpit-tactics)::before,
-.app > .top :is(.vitals,.combat-abilities)::before {display:none}
-.app > .top .identity {
-  border-color:var(--rp-forged);border-radius:7px;
-  box-shadow:inset 0 1px #d3b88a46,inset 0 0 0 1px #07060a,0 5px 14px #0008;
-}
-.app > .top .identity::before {
-  --corner-a:linear-gradient(135deg,transparent 37%,#4a3527 38% 42%,#9b7955 43% 46%,#d1b890 47% 49%,#75583d 50% 54%,transparent 55%);
-  --corner-b:linear-gradient(225deg,transparent 37%,#4a3527 38% 42%,#9b7955 43% 46%,#d1b890 47% 49%,#75583d 50% 54%,transparent 55%);
-  --corner-c:linear-gradient(45deg,transparent 37%,#4a3527 38% 42%,#9b7955 43% 46%,#d1b890 47% 49%,#75583d 50% 54%,transparent 55%);
-  --corner-d:linear-gradient(315deg,transparent 37%,#4a3527 38% 42%,#9b7955 43% 46%,#d1b890 47% 49%,#75583d 50% 54%,transparent 55%);
-  background:var(--corner-a) 0 0/19px 19px,var(--corner-b) 100% 0/19px 19px,
-    var(--corner-c) 0 100%/19px 19px,var(--corner-d) 100% 100%/19px 19px,
-    linear-gradient(90deg,transparent,#a085604a,transparent) 50% 0/65% 1px;
-  background-repeat:no-repeat;opacity:.86;
-}
+.app > .top :is(.identity,.vitals,.combat-abilities)::before {display:none}
 .app .cockpit-weapon {border-color:#554951;box-shadow:var(--rp-rim)}
 .app .cockpit-weapon[aria-pressed=true] {
   border-color:var(--weapon-line);
