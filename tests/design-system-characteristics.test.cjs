@@ -5,7 +5,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const root=path.resolve(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f));
-const version='design-system/characteristics/v1.0.0';
+const version='design-system/characteristics/v1.0.1';
 const assets='assets/icons/gold/v1.0.1/webp/characteristics/';
 test('DS-CAR pinned assets and CSS, all six local WebP cached',()=>{
   const source=JSON.parse(read(version+'/source.json'));

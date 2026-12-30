@@ -52,7 +52,7 @@ try{
 
   const capture = async name => {
     if (process.env.RUFUS_CAPTURES) {
-      await page.waitForFunction(()=>!document.querySelector('#toast.show'));
+      await page.waitForFunction(()=>{const t=document.querySelector('#toast');return !t.classList.contains('show')&&Number(getComputedStyle(t).opacity)<.01;});
       await page.screenshot({path:resolve(process.env.RUFUS_CAPTURES,name+'.png')});
     }
   };
@@ -125,6 +125,11 @@ try{
   assert.deepEqual(await $('.rpg-ds-characteristic-icon').evaluateAll(imgs=>imgs.map(i=>i.getAttribute('src').split('/').pop())),
     ['strength.webp','dexterity.webp','constitution.webp','intelligence.webp','wisdom.webp','charisma.webp']);
   assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.rpg-ds-characteristic')].every(t=>t.scrollWidth<=t.clientWidth+1&&t.scrollHeight<=t.clientHeight+1)));
+  assert.equal(await $('.rpg-ds-characteristics-heading').innerText(),'Caractéristiques');
+  assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.rpg-ds-characteristic')].every(tile=>{
+    const right=tile.getBoundingClientRect().right;
+    return [...tile.querySelectorAll('strong > span,strong > b')].every(el=>right-el.getBoundingClientRect().right>=6);
+  })), 'DS-CAR score/labels have >=6px clearance from tile edge');
   const abilityLabels = await $('.combat-ability').allTextContents();
   assert.deepEqual(abilityLabels,['FOR 8Test -1JDS -1','DEX 16Test +3JDS +7','CON 14Test +2JDS +2',
     'INT 13Test +1JDS +5','SAG 14Test +2JDS +2','CHA 16Test +3JDS +3']);
@@ -451,6 +456,16 @@ try{
     assert.equal((await state()).economy.bonus,available);
     assert.equal(await stock('fire'),2);
   }
+  assert.ok(await page.evaluate(()=>{
+    const nav=document.querySelector('.desktop-main-nav');
+    const buttons=[...nav.children].filter(e=>e.getClientRects().length);
+    const tops=buttons.map(e=>e.getBoundingClientRect().top);
+    return Math.max(...tops)-Math.min(...tops)<3 && nav.scrollWidth<=nav.clientWidth+1;
+  }), 'Connected navigation stays on one row including RPG');
+  await page.evaluate(()=>{const t=document.querySelector('#toast');t.textContent='Notification de recette';t.classList.add('show');});
+  await page.waitForFunction(()=>{const t=document.querySelector('#toast'),b=t.getBoundingClientRect(),h=document.querySelector('#combatAbilities').getBoundingClientRect();return b.top>h.bottom&&Number(getComputedStyle(t).opacity)>.9&&b.bottom<=innerHeight;});
+  if(process.env.RUFUS_CAPTURES)await page.screenshot({path:resolve(process.env.RUFUS_CAPTURES,'notification.png')});
+  await page.evaluate(()=>document.querySelector('#toast').classList.remove('show'));
   await capture('table-libre-connectee');
   await tap('[data-cockpit-menu=reaction]');
   assert.equal(await $('#cockpitPopup').evaluate(p=>p.parentElement.classList.contains('cockpit-tactics')),true);
