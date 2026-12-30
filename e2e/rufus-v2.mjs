@@ -381,7 +381,7 @@ try{
   await tap('#fireBladeBtn');
   assert.equal(await $('#cockpitSneak').getAttribute('data-state'),'armed');
   assert.equal(await $('#fireBladeBtn').getAttribute('aria-pressed'),'true');
-  assert.equal(await $('#ammoShoot > small').innerText(),'');
+  assert.equal(await $('#ammoShoot .cockpit-attack-detail').innerText(),'');
   await manual(12);
   await tap('[data-hit]');
   await result();
