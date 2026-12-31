@@ -232,6 +232,10 @@ function renderResultRibbon(){
 function commit(title,detail,mutate,fx,includeAmmo=false){
   pushHistory(includeAmmo);mutate();logEvent(title,detail);save();render();if(fx)playFx(fx,title);
 }
+function abilityFeedback(kind,label,value,detail){
+  const event=S.journal[0];
+  if(event)window.CompanionResultFocus?.showEffect?.({eventId:event.id,title:event.title,kind,label,value,detail:detail||event.detail});
+}
 function beginPendingTransaction(){
   const p=S.pending;if(!p)return;
   p.undoBefore=clone(S.history[S.history.length-1]);
@@ -455,16 +459,19 @@ function psiRollWithFlux(){
 function usePsiKnack(){
   const rr=psiRollWithFlux();if(!rr)return toast('Dé psionique épuisé.');
   commit('Truc de psi','d'+rr.before+' = '+rr.r+(rr.after!==rr.before?' · dé → '+(rr.after?'d'+rr.after:'épuisé'):''),()=>{S.psiDie=rr.after;S.psiKnackLast='+'+rr.r+' au test maîtrisé · dé '+(rr.after?'d'+rr.after:'épuisé');},'psychic');
+  abilityFeedback('resource','BONUS AU TEST','+'+rr.r,S.psiKnackLast);
 }
 function usePsiWhispers(){
   if(!S.economy.action)return toast('Action déjà utilisée.');
   const rr=psiRollWithFlux();if(!rr)return toast('Dé psionique épuisé.');
   commit('Murmures psychiques',rr.r+' créature'+(rr.r>1?'s':'')+' · télépathie 1 h à 1,5 km'+(rr.after!==rr.before?' · dé → '+(rr.after?'d'+rr.after:'épuisé'):''),()=>{S.economy.action=false;S.psiDie=rr.after;S.psiWhispersLast=rr.r+' créature'+(rr.r>1?'s':'')+' reliée'+(rr.r>1?'s':'');},'psychic');
+  abilityFeedback('action','CRÉATURES',String(rr.r),'Télépathie 1 h à 1,5 km · action consommée.');
 }
 function restorePsi(){
   if(!S.psiReconstitutionReady)return toast('Reconstitution du psi déjà utilisée.');
   if(!S.economy.bonus)return toast('Action bonus déjà utilisée.');
   commit('Reconstitution du psi','Dé psionique restauré à d10.',()=>{S.economy.bonus=false;S.psiDie=10;S.psiReconstitutionReady=false;},'psychic');
+  abilityFeedback('bonus','DÉ PSIONIQUE','d10','Action bonus consommée.');
 }
 function psychicTeleport(){
   if(window.RufusCombat?.online()&&!window.RufusCombat.consuming())return window.RufusCombat.effect({kind:'rufus-teleport',source:'Téléportation psychique',meters:12},()=>psychicTeleport());
@@ -472,6 +479,7 @@ function psychicTeleport(){
   if(!S.psiDie)return toast('Dé psionique épuisé.');
   const before=S.psiDie,after=psiStepDown(before);
   commit('Téléportation psychique','Jusqu’à 12 m · dé d'+before+' → '+(after?'d'+after:'épuisé'),()=>{S.economy.bonus=false;S.psiDie=after;},'teleport psychic');
+  abilityFeedback('bonus','DISTANCE MAXIMALE','12 m','Action bonus consommée · dé '+(after?'d'+after:'épuisé')+'.');
 }
 function useGuidedStrikePending(){
   if(window.RufusCombat?.online()&&!window.RufusCombat.guidanceGranted())return toast('Frappes autoguidées attend le raté proposé par le MJ.');
@@ -597,6 +605,7 @@ async function useInvisibility(confirmed=false){
   if(!S.invisibilityReady||!S.economy.action)return;
   if(window.RufusCombat?.online()&&!window.RufusCombat.consuming())return window.RufusCombat.invisibility(()=>useInvisibility(true));
   commit('Invisibilité','Concentration jusqu’à 1 h.',()=>{S.economy.action=false;S.invisibilityReady=false;S.concentration={name:'Invisibilité',source:'quotidien'};S.vision.active=false;},'raven');
+  abilityFeedback('action','CONCENTRATION','1 h max.','Action consommée · invisibilité activée.');
 }
 async function useVision(confirmed=false){
   if(!S.economy.action)return toast('Action déjà utilisée.');
@@ -610,6 +619,7 @@ async function useVision(confirmed=false){
     S.economy.action=false;S.vision.active=true;S.vision.target=target;S.vision.targetId=selected?.id||null;S.vision.uses++;if(failed)S.vision.wisPenalty++;
     S.concentration={name:'Vision de la Vérité',source:'pouvoir maison'};
   },'raven');
+  abilityFeedback('action','JDS SAG',String(total)+' / DD '+dc,failed?'Échec du JdS · pénalité de Sagesse accrue.':'Réussite du JdS · concentration active.');
 }
 async function castHex(name,cost,concentration){
   if(name==='Image miroir'&&window.RufusCombat?.online()&&!window.RufusCombat.consuming())return window.RufusCombat.effect({kind:'rufus-mirror',source:name},()=>castHex(name,cost,concentration));
@@ -623,6 +633,7 @@ async function castHex(name,cost,concentration){
     S.hexCharges-=cost;S.economy.action=false;
     if(concentration){S.concentration={name,source:'Hexen Blade'};S.vision.active=false;}
   },'raven');
+  abilityFeedback('action','CHARGES HEXEN',String(S.hexCharges)+' / 5',cost+' charge(s) dépensée(s) · '+(isPattern?'JdS SAG DD 15 à résoudre.':concentration?'Concentration active.':'Action consommée.'));
   if(isPattern&&!saveNet.connected)toast('SAG DD 15 · Échec : charmé, incapacité et vitesse 0 · Réussite : aucun effet.');
   if(isPattern&&saveNet.connected)rufusRequestSave({ability:'SAG',dc:15,source:'Motif hypnotique',targetMode:'multi',damageRollMode:'shared',conditions:[{name:'Charmé',durationType:'rounds',remaining:10,source:'Motif hypnotique'},{name:'Incapacité',durationType:'rounds',remaining:10,source:'Motif hypnotique'},{name:'Vitesse 0',durationType:'rounds',remaining:10,source:'Motif hypnotique'}],failureEffect:'L’effet cesse si la cible subit des dégâts ou si une créature utilise une action pour la secouer.'});
 }
@@ -635,11 +646,13 @@ function useCunning(name){
   if(window.RufusCombat?.online()&&!window.RufusCombat.consuming())return window.RufusCombat.effect({kind:'rufus-cunning',source:'Ruse · '+name,operation:name},()=>useCunning(name));
   if(!S.economy.bonus)return toast('Action bonus déjà utilisée.');
   commit('Ruse · '+name,'Action bonus',()=>{S.economy.bonus=false;});
+  abilityFeedback('bonus','ACTION BONUS','Consommée',name+' · effet à appliquer à la table.');
 }
 function useReaction(name='Esquive instinctive'){
   if(window.RPGConnect?.getStatus()?.controlled)return window.RufusCombat?.manualDodge();
   if(!S.economy.reaction)return toast('Réaction déjà utilisée.');
-  commit(name,'Réaction consommée.',()=>{S.economy.reaction=false;});
+  commit(name,'Réaction consommée · dégâts de l’attaque divisés par deux si l’attaquant est visible.',()=>{S.economy.reaction=false;});
+  abilityFeedback('reaction','DÉGÂTS DE L’ATTAQUE','−50 %','Réaction consommée. Appliquer la réduction à la table si l’attaquant est visible.');
 }
 function toggleFireBlade(){
   if(S.pending)return;
@@ -653,7 +666,7 @@ function spendLucky(){
   if(window.RufusCombat?.online()&&S.pending)return window.RufusCombat.luckyPending();
   if(S.lucky<=0)return toast('Plus de points de Chance.');
   const r=die(20);commit('Chanceux','d20 supplémentaire : '+r,()=>{S.lucky--;});
-  toast('Chanceux : '+r+' — choisissez le d20 à utiliser selon la situation.');
+  abilityFeedback('resource','D20 SUPPLÉMENTAIRE',String(r),'Choisissez le d20 à utiliser · '+S.lucky+' point(s) de Chance restant(s).');
 }
 function useLinceul(kind){
   if(kind==='ravenShadow'&&window.RufusCombat?.online()&&!window.RufusCombat.consuming())return window.RufusCombat.absorb(()=>useLinceul(kind));
@@ -670,6 +683,7 @@ function useLinceul(kind){
     if(kind==='ravenShadow'){S.linceul.ravenShadow=Math.max(0,S.linceul.ravenShadow-1);S.ravenMemoryBonus=true;}
     if(kind==='pilgrim')S.linceul.pilgrim=false;
   },'raven');
+  abilityFeedback('resource','POUVOIR DU LINCEUL',kind==='ravenShadow'?'+1d8':'Activé',kind==='ravenShadow'?'Bonus disponible au prochain jet d’attaque ou de sauvegarde.':'Utilisation consommée · effet à résoudre à la table.');
 }
 function shortRest(){companionRestConfirm('short','Économie du tour restaurée et concentration terminée. Le dé psionique et Reconstitution du psi ne reviennent pas au repos court.',()=>{commit('Repos court','Économie du tour restaurée. Le dé psionique et Reconstitution du psi ne se restaurent pas au repos court.',()=>{S.economy={action:true,bonus:true,reaction:true,move:true};S.turnDamage=0;S.pending=null;S.psychicFollowup=false;S.physicalFollowup=false;if(S.concentration){S.concentration=null;S.vision.active=false;}})})}
 function longRest(){companionRestConfirm('long','PV, Chanceux, dé psionique d10, Reconstitution du psi, Vision, Lame du Feu Caché et pouvoirs du Linceul sont restaurés. Concentration et états de tour sont réinitialisés.',()=>{commit('Repos long','PV, Chanceux, dé psionique d10, Reconstitution du psi, Vision, Lame du Feu Caché et ressources / repos long restaurés.',()=>{S.maxHp=veilleWorn(S.inventory)?80:58;S.hp=S.maxHp;S.tempHp=0;S.lucky=3;S.psiDie=10;S.psiReconstitutionReady=true;S.fireBlade={ready:true,armed:false};S.vision={active:false,target:'',uses:0,wisPenalty:0};S.linceul.judgment=true;S.linceul.judgmentCycle=(S.linceul.judgmentCycle||0)+1;S.linceul.ravenShadow=2;S.linceul.pilgrim=true;S.ravenMemoryBonus=false;S.economy={action:true,bonus:true,reaction:true,move:true};S.sneakOwn=false;S.sneakReaction=false;S.sneakArmed=false;S.psychicFollowup=false;S.physicalFollowup=false;S.turnDamage=0;S.concentration=null;S.pending=null;},'raven')})}

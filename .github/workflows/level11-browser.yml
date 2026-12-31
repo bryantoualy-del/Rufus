@@ -36,6 +36,7 @@ jobs:
           RUFUS_CAPTURES: ${{ runner.temp }}/rufus-captures
         run: |
           mkdir -p "$RUFUS_CAPTURES"
+          node e2e/rufus-effect-feedback.mjs
           node e2e/level11-smoke.mjs
           node e2e/rufus-v2.mjs
       - name: Retain visual evidence
