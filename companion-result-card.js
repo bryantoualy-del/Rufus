@@ -70,7 +70,7 @@
   }
   function show(title,parsed,raw){
     if(!parsed.hasValue)return;
-    create();card.classList.remove('crf-effect-mode');body.replaceChildren();
+    create();card.classList?.remove?.('crf-effect-mode');body.replaceChildren();
     heading.textContent=safe(title)||'Résultat de combat';
     if(parsed.roll!==null)body.appendChild(figure('JET D’ATTAQUE',parsed.roll,'roll','attack'));
     if(parsed.damage!==null&&!parsed.parts?.length)body.appendChild(figure(parsed.potential?'DÉGÂTS POTENTIELS':'TOTAL DÉGÂTS',parsed.damage,'damage'));
@@ -132,7 +132,7 @@
     if(id&&renderedActionIds.has(id))return false;
     if(!Array.isArray(action.damages)&&!Array.isArray(action.heals)&&!action.attack&&!Array.isArray(action.protections))return false;
     create();
-    card.classList.remove('crf-effect-mode');
+    card.classList?.remove?.('crf-effect-mode');
     body.replaceChildren();
     heading.textContent=safe(action.title)||'Résultat de combat';
     const roll=action.attack;
