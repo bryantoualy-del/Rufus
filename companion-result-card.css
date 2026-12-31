@@ -36,3 +36,15 @@ body.cc-result-fx-pending :is(#ribbon,#resultRibbon,#kentaro-ribbon,#resultText,
 
 #companion-result-focus .crf-damage-value{display:flex;align-items:center;gap:6px}
 #companion-result-focus .rpg-damage-icon{width:max(30px,calc(var(--crf-number-size) * 0.667));height:auto;aspect-ratio:1;flex:none;object-fit:contain}
+
+/* Explicit, brief ability feedback; never intercept combat controls underneath. */
+#companion-result-focus.crf-effect-mode{width:min(390px,calc(100vw - 28px));pointer-events:none}
+#companion-result-focus.crf-effect-mode .crf-head button{pointer-events:auto}
+#companion-result-focus.crf-effect-mode .crf-note{display:none}
+#companion-result-focus.crf-effect-mode .crf-figure{--crf-effect:var(--crf-accent,#cbb2ff);border-color:var(--crf-effect);padding:11px 13px}
+#companion-result-focus.crf-effect-mode .crf-figure strong{font-size:clamp(23px,3.8vw,38px);line-height:1.13;overflow-wrap:anywhere;color:var(--crf-effect)}
+#companion-result-focus.crf-effect-mode .crf-figure span{color:var(--crf-effect)}
+#companion-result-focus.crf-effect-mode .crf-effect-reaction{--crf-effect:#E879F9}
+#companion-result-focus.crf-effect-mode .crf-effect-bonus{--crf-effect:#67E8F9}
+#companion-result-focus.crf-effect-mode .crf-effect-action{--crf-effect:#E5B963}
+#companion-result-focus.crf-effect-mode .crf-dice-detail{display:block;margin-top:8px;line-height:1.35;color:var(--crf-text,#f2f4f8);font-size:13px;font-weight:500;overflow-wrap:anywhere}

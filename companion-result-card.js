@@ -70,7 +70,7 @@
   }
   function show(title,parsed,raw){
     if(!parsed.hasValue)return;
-    create();body.replaceChildren();
+    create();card.classList?.remove?.('crf-effect-mode');body.replaceChildren();
     heading.textContent=safe(title)||'Résultat de combat';
     if(parsed.roll!==null)body.appendChild(figure('JET D’ATTAQUE',parsed.roll,'roll','attack'));
     if(parsed.damage!==null&&!parsed.parts?.length)body.appendChild(figure(parsed.potential?'DÉGÂTS POTENTIELS':'TOTAL DÉGÂTS',parsed.damage,'damage'));
@@ -132,6 +132,7 @@
     if(id&&renderedActionIds.has(id))return false;
     if(!Array.isArray(action.damages)&&!Array.isArray(action.heals)&&!action.attack&&!Array.isArray(action.protections))return false;
     create();
+    card.classList?.remove?.('crf-effect-mode');
     body.replaceChildren();
     heading.textContent=safe(action.title)||'Résultat de combat';
     const roll=action.attack;
@@ -183,9 +184,29 @@
     revealResult(totalDamage>0,action.fxDuration? action.fxDuration+32:undefined);root.clearTimeout(clock);clock=0;
     return true;
   }
+  // Explicit ability feedback: no inferred rolls, no game-state or journal writes.
+  // Non-blocking, short-lived, and deduplicated with the existing result ledger.
+  function showEffect(effect) {
+    if(!effect||!effect.title||!effect.value||effect.domain==='social')return false;
+    const id=effect.eventId==null?'':String(effect.eventId);
+    if(id&&renderedActionIds.has(id))return false;
+    create();card.classList.add('crf-effect-mode');
+    body.replaceChildren();
+    heading.textContent=safe(effect.title);
+    const kind=['reaction','bonus','action','resource'].includes(effect.kind)?effect.kind:'resource';
+    const entry=figure(safe(effect.label)||'CAPACITÉ',safe(effect.value),'effect');
+    entry.classList.add('crf-effect-'+kind);
+    detailLine(entry,effect.detail);
+    body.appendChild(entry);
+    if(id){renderedActionIds.add(id);if(renderedActionIds.size>300)renderedActionIds.delete(renderedActionIds.values().next().value);}
+    if(source)lastSignature=String(source.textContent||'').trim();
+    revealResult(false);
+    root.clearTimeout(clock);clock=root.setTimeout(hide,5000);
+    return true;
+  }
   function syncHistory() {
     if(source)lastSignature=String(source.textContent||'').trim();
     hide();
   }
-  root.CompanionResultFocus={syncHistory,show:(title,description)=>{if(!isSocial(title))show(title,read(description),description);},read,hide,semanticColors,normalizeType,showStructured};
+  root.CompanionResultFocus={syncHistory,show:(title,description)=>{if(!isSocial(title))show(title,read(description),description);},read,hide,semanticColors,normalizeType,showStructured,showEffect};
 })(typeof window!=='undefined'?window:globalThis);
