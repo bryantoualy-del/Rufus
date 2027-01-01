@@ -45,7 +45,8 @@
       check.setAttribute('aria-label', 'Test de ' + name);
       save.setAttribute('aria-label', 'Jet de sauvegarde de ' + name + (prof ? ' · maîtrisé' : ''));
       check.onclick = () => window.RPGPlayerSaves.prepareLocal(abbr, {check: true, quick: true});
-      save.onclick = () => window.RPGPlayerSaves.prepareLocal(abbr, {quick: true});
+      save.dataset.saveQuick = abbr;
+      save.setAttribute('aria-description','Appui long : choisir le mode du jet');
       abilityHost.append(tile);
       return {tile, score, check, save};
     });

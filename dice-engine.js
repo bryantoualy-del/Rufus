@@ -278,7 +278,7 @@ async function performFallback(opts){
   const o=ensureOverlay(),mode=opts.mode||'normal';
   const rolls=Array.isArray(opts.rolls)&&opts.rolls.length?opts.rolls.slice(0,2):[opts.chosen||1];
   const chosen=opts.chosen??rolls[0];
-  o.className='open fallback';o.dataset.dismissable='0';
+  o.className='open fallback'+(opts.saveBreakdown?' cc-saving':'');o.dataset.dismissable='0';
   o.querySelector('.cc-dice-result').classList.remove('show');
   for(const key of ['verdict','total','detail'])o.querySelector('.cc-dice-'+key).textContent='';
   const heading=o.querySelector('.cc-dice-title'),subtitle=document.createElement('small');
@@ -295,10 +295,11 @@ async function performFallback(opts){
   o.querySelector('.cc-dice-status').textContent=rolls.length===2?'Dé retenu : '+chosen:'Face obtenue : '+chosen;
   await sleep(settings.speed==='fast'?210:470);
   if(currentResolve===null)return;
-  if(chosen===20)o.classList.add('nat20');if(chosen===1)o.classList.add('nat1');
+  if(!opts.saveBreakdown){if(chosen===20)o.classList.add('nat20');if(chosen===1)o.classList.add('nat1');}
   o.querySelector('.cc-dice-verdict').textContent=opts.verdict||(chosen===20?'20 naturel · critique':chosen===1?'1 naturel · échec critique':'Résultat du jet');
   o.querySelector('.cc-dice-total').textContent=opts.total!=null?String(opts.total):String(chosen);
-  o.querySelector('.cc-dice-detail').textContent=opts.detail||('d20 '+chosen);
+  if(opts.saveBreakdown&&window.CompanionSaveUI)window.CompanionSaveUI.render(o,opts);
+  else o.querySelector('.cc-dice-detail').textContent=opts.detail||('d20 '+chosen);
   o.querySelector('.cc-dice-result').classList.add('show');o.classList.add('reveal');
   if(chosen===20){tone('crit');vibrate([22,30,44])}
   o.dataset.dismissable='1';updateQueueBadge();
@@ -307,13 +308,28 @@ async function performFallback(opts){
 
 async function perform(opts,resolve){
   settings=loadSettings();
-  if(settings.speed==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches){resolve();busy=false;pump();return}
+  if(settings.speed==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(opts.saveBreakdown){
+      currentResolve=resolve;
+      const o=ensureOverlay(),chosen=opts.chosen;
+      o.className='open fallback reveal cc-saving';o.dataset.dismissable='1';
+      o.querySelector('.cc-dice-title').textContent=opts.label;
+      o.querySelector('.cc-dice-status').textContent=opts.mode==='adv'?'Avantage · meilleur résultat':opts.mode==='dis'?'Désavantage · résultat le plus faible':'Jet normal';
+      o.querySelector('.cc-dice-fallback span').textContent=String(chosen);
+      o.querySelector('.cc-dice-verdict').textContent=opts.verdict;
+      o.querySelector('.cc-dice-total').textContent=String(opts.total);
+      window.CompanionSaveUI.render(o,opts);
+      o.querySelector('.cc-dice-result').classList.add('show');
+      return;
+    }
+    resolve();busy=false;pump();return;
+  }
   currentResolve=resolve;
   const o=ensureOverlay();
   const ok=ensureThree();
   if(!ok){await performFallback(opts);return}
   clearDice();
-  o.className='';
+  o.className=opts.saveBreakdown?'cc-saving':'';
   o.dataset.dismissable='0';
   o.querySelector('.cc-dice-result').classList.remove('show');
   for(const key of ['verdict','total','detail'])o.querySelector('.cc-dice-'+key).textContent='';
@@ -324,7 +340,7 @@ async function perform(opts,resolve){
   subtitle.textContent=mode==='adv'?'Avantage · meilleur résultat':mode==='dis'?'Désavantage · résultat le plus faible':'Jet normal';
   heading.replaceChildren(document.createTextNode(opts.label||'Jet de d20'),subtitle);
   o.querySelector('.cc-dice-status').textContent=settings.speed==='fast'?'Jet rapide':'Lancer du d20';
-  if(chosen===20)o.classList.add('nat20');if(chosen===1)o.classList.add('nat1');
+  if(!opts.saveBreakdown){if(chosen===20)o.classList.add('nat20');if(chosen===1)o.classList.add('nat1');}
   o.classList.add('open');resizeRenderer();startLoop();vibrate(14);tone('start');
   currentDice=rolls.map((v,i)=>createD20(v,i,rolls.length));
   const duration=settings.speed==='fast'?680:1620;
@@ -336,7 +352,8 @@ async function perform(opts,resolve){
   await sleep(settings.speed==='fast'?90:190);
   o.querySelector('.cc-dice-verdict').textContent=opts.verdict||(chosen===20?'20 naturel · critique':chosen===1?'1 naturel · échec critique':'Résultat du jet');
   o.querySelector('.cc-dice-total').textContent=opts.total!=null?String(opts.total):String(chosen);
-  o.querySelector('.cc-dice-detail').textContent=opts.detail||('d20 '+chosen);
+  if(opts.saveBreakdown&&window.CompanionSaveUI)window.CompanionSaveUI.render(o,opts);
+  else o.querySelector('.cc-dice-detail').textContent=opts.detail||('d20 '+chosen);
   o.querySelector('.cc-dice-result').classList.add('show');
   o.classList.add('reveal');
   if(chosen===20){tone('crit');vibrate([22,30,44])}

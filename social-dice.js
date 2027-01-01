@@ -47,3 +47,86 @@ window.CompanionDiceTheme={"id":"rufus","primary":"#684092","rim":"#b992eb","sec
   function scheduleSettings(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;ensureSettings()})}
   ensureSettings();new MutationObserver(scheduleSettings).observe(document.body,{childList:true,subtree:true});
 })();
+
+/* Voluntary saving throw UX v1: no setup screen on tap, one-shot mode on hold. */
+(function(){
+  'use strict';
+  const signed=n=>n<0?'− '+Math.abs(n):'+ '+n;
+  const create=(tag,cls,content)=>{const el=document.createElement(tag);el.className=cls;if(content!=null)el.textContent=content;return el;};
+  function render(root,options){
+    const detail=root.querySelector('.cc-dice-detail');
+    if(!options.saveBreakdown){detail.textContent=options.detail||('d20 '+options.chosen);return;}
+    const {base,aura=0,bless=false,dc=0}=options.saveBreakdown;
+    const rolls=options.rolls;
+    const formula=create('span','cc-save-formula','d20 '+rolls.join(' / ')+(rolls.length>1?' → '+options.chosen:'')+' '+signed(base));
+    if(aura)formula.append(create('span','cc-save-aura',' + '+aura+' Aura de protection'));
+    formula.append(document.createTextNode(' = '+options.total+(dc?' / DD '+dc:'')));
+    detail.replaceChildren(formula);
+    if(bless)detail.append(create('div','cc-save-bless','Bénédiction active · Lancez un d4 et ajoutez son résultat au total.'));
+  }
+  function show(options){
+    if(window.CompanionDiceEngine)return window.CompanionDiceEngine.roll(options);
+    // Keep the result available if external WebGL/Three cannot load (offline).
+    return new Promise(resolve=>{
+      const dlg=document.createElement('dialog');dlg.className='cc-save-static';
+      dlg.setAttribute('aria-label',options.label);
+      const heading=create('h2','',options.label);
+      const mode=create('p','',options.mode==='adv'?'Avantage · meilleur résultat':options.mode==='dis'?'Désavantage · résultat le plus faible':'Jet normal');
+      const verdict=create('div','cc-dice-verdict',options.verdict);
+      const total=create('div','cc-dice-total',String(options.total));
+      const detail=create('div','cc-dice-detail');
+      const close=create('button','','Continuer');close.type='button';close.onclick=()=>dlg.close();
+      dlg.append(heading,mode,verdict,total,detail,close);render(dlg,options);
+      dlg.addEventListener('close',()=>{dlg.remove();resolve();},{once:true});
+      document.body.append(dlg);dlg.showModal();
+    });
+  }
+  function bind(selector,launch){
+    let gesture=null,menu=null,suppressed=null;
+    const target=e=>e.target.closest?.(selector);
+    function close(restore=false){
+      if(!menu)return;
+      const button=menu.anchor;button.setAttribute('aria-expanded','false');
+      menu.node.remove();menu=null;if(restore&&button.isConnected)button.focus({preventScroll:true});
+    }
+    function open(button){
+      if(!button.isConnected)return;
+      close();const node=create('div','cc-save-mode-menu');
+      node.setAttribute('role','group');node.setAttribute('aria-label','Mode de ce jet de sauvegarde');
+      for(const [mode,label] of [['normal','Normal'],['adv','Avantage'],['dis','Désavantage']]){
+        const choice=create('button','',label);choice.type='button';
+        choice.onclick=()=>{close();launch(button,mode);};
+        node.append(choice);
+      }
+      document.body.append(node);menu={node,anchor:button};button.setAttribute('aria-expanded','true');
+      const box=button.getBoundingClientRect(),width=node.offsetWidth,height=node.offsetHeight;
+      node.style.left=Math.max(8,Math.min(innerWidth-width-8,box.left))+'px';
+      node.style.top=(box.bottom+height+8<=innerHeight?box.bottom+4:Math.max(8,box.top-height-4))+'px';
+      node.firstElementChild.focus({preventScroll:true});
+    }
+    function stop(){if(gesture){clearTimeout(gesture.timer);gesture=null;}}
+    document.addEventListener('pointerdown',e=>{
+      const button=target(e);if(!button||e.button!==0||!e.isPrimary)return;
+      stop();suppressed=null;close();
+      const g={button,x:e.clientX,y:e.clientY,id:e.pointerId};
+      g.timer=setTimeout(()=>{if(gesture===g){suppressed=button;open(button);}},480);gesture=g;
+    },true);
+    document.addEventListener('pointermove',e=>{if(gesture?.id===e.pointerId&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>12)stop();},true);
+    document.addEventListener('pointerup',e=>{if(gesture?.id===e.pointerId)stop();},true);
+    document.addEventListener('pointercancel',stop,true);
+    document.addEventListener('contextmenu',e=>{const b=target(e);if(!b)return;e.preventDefault();stop();suppressed=b;open(b);},true);
+    document.addEventListener('keydown',e=>{const b=target(e);if(e.key==='Escape'&&menu){e.preventDefault();close(true);}else if(b&&((e.shiftKey&&e.key==='F10')||(e.altKey&&e.key==='Enter'))){e.preventDefault();open(b);}},true);
+    document.addEventListener('click',e=>{
+      const b=target(e);
+      if(b){e.preventDefault();e.stopImmediatePropagation();
+        if(suppressed===b){suppressed=null;return;}
+        close();launch(b,'normal');return;
+      }
+      if(menu&&!menu.node.contains(e.target))close();
+    },true);
+    window.addEventListener('resize',()=>close());
+  }
+  window.CompanionSaveUI={render,show,bind};
+})();
+
+window.CompanionSaveUI.bind('[data-save-quick]',(button,mode)=>window.RPGPlayerSaves.prepareLocal(button.dataset.saveQuick,{quick:true,mode}));

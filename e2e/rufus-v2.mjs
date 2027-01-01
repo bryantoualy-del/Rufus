@@ -319,16 +319,28 @@ try{
     ['Test de Sagesse',2,'Test SAG'],['Jet de sauvegarde de Sagesse',2,'JdS SAG'],
     ['Test de Charisme',3,'Test CHA'],['Jet de sauvegarde de Charisme',3,'JdS CHA']
   ]){
+    const previous=await page.evaluate(()=>window.RPGPlayerSaves.lastLocal?.requestId??null);
     await page.getByRole('button',{name,exact:true}).click();
     assert.equal(await roll.isHidden(),true);
-    await $('.rpg-native-dialog p').waitFor({state:'visible'});
-    assert.match(await $('.rpg-native-dialog p').innerText(),new RegExp(label));
+    if(label.startsWith('JdS')){
+      const save=$('.cc-save-static[open]');
+      await save.waitFor({state:'visible'});
+      assert.match(await save.locator('h2').innerText(),new RegExp(label,'i'));
+      const shown=Number(await save.locator('.cc-dice-total').innerText());
+      await save.getByRole('button',{name:'Continuer'}).click();
+      await save.waitFor({state:'detached'});
+      await page.waitForFunction(id=>window.RPGPlayerSaves.lastLocal?.requestId!=null&&window.RPGPlayerSaves.lastLocal.requestId!==id,previous);
+      assert.equal((await page.evaluate(()=>window.RPGPlayerSaves.lastLocal)).total,shown);
+    }else{
+      await $('.rpg-native-dialog p').waitFor({state:'visible'});
+      assert.match(await $('.rpg-native-dialog p').innerText(),new RegExp(label));
+    }
     const direct = await page.evaluate(()=>window.RPGPlayerSaves.lastLocal);
     assert.equal(direct.baseModifier,modifier);
     assert.equal(direct.circumstantialModifier,0);
     assert.equal(direct.rolls.length,1);
     assert.equal(direct.total,direct.natural+modifier);
-    await tap('.rpg-native-dialog [data-dialog-accept]');
+    if(label.startsWith('Test'))await tap('.rpg-native-dialog [data-dialog-accept]');
   }
   await tap('[data-weapon-card=crossbow]');
   await tap('[data-projectile=fire]');

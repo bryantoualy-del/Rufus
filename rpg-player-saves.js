@@ -31,7 +31,7 @@
  function updateEffectLabel() {
   if (!summary) return;
   const effects = [blessingActive() && 'Bénédiction', manualEffects.aura && 'Aura'].filter(Boolean);
-  summary.textContent = ['Réglages des jets', ...effects].join(' · ');
+  summary.textContent = ['États et effets · Jets', ...effects].join(' · ');
  }
  let blessingToggle;
  function updateBlessing() {
@@ -113,7 +113,7 @@
  }
 
  function send(item){if(!item.request.local&&!item.cancelled&&item.result&&!item.refinementPending&&!item.ack&&online())api.emitLocal('player-save:result',item.result,item.request.requestId+':result')}
- async function refine(item){if(item.refining)return;item.refining=true;try{item.result=await bridge.refineSave(item.result,item.request);item.refinementPending=false;persist();finish(item,item.result);}finally{item.refining=false;}}
+ async function refine(item){if(item.refining)return;item.refining=true;try{item.result=await bridge.refineSave(item.result,item.request);if(item.result.provisional)delete item.result.success;item.refinementPending=false;persist();finish(item,item.result);}finally{item.refining=false;}}
  function finish(item,result){if(item.request.local){if(item.finalized)return;item.finalized=true;if(current!==item)return;window.RPGPlayerSaves.lastLocal=result;item.onResult?.(result);localItem=null;current=null;if(dialog.open)dialog.close();queueMicrotask(next);return;}if(item.refinementPending){refine(item);return;}if(item.finalized)return;item.result={requestId:item.request.requestId,combatId:item.request.combatId,targetId:item.request.targetId,ability:item.request.ability,dc:item.request.dc,...result};item.finalized=true;persist();send(item);if(dialog.open)dialog.close();current=null;queueMicrotask(next)}
  function profile(request) {
   if (request.check) return bridge.checkProfile(request.ability);
@@ -123,7 +123,11 @@
     : base;
  }
  function next(){if(current)return;const item=localItem||Object.values(ledger).find(x=>!x.cancelled&&!x.result&&x.request.combatId===currentCombatId);if(!item)return;current=item;const q=item.request,keys=new Set((q.conditions||[]).map(c=>norm(c.name)));
-  if(!q.check&&['FOR','DEX'].includes(q.ability)&&['etourdi','paralyse','inconscient','petrifie'].some(k=>keys.has(k)))return finish(item,{automatic:true,rolls:[],modifier:0,penalties:[],total:0,success:false,mode:'auto-fail'});
+  if(!q.check&&['FOR','DEX'].includes(q.ability)&&['etourdi','paralyse','inconscient','petrifie'].some(k=>keys.has(k))){
+    const result={automatic:true,rolls:[],modifier:0,penalties:[],total:0,success:false,mode:'auto-fail'};
+    if(q.local&&q.quick){Promise.resolve(window.RPGDialogs?.alert('JdS '+q.ability+' · Échec automatique (état actif).')).finally(()=>finish(item,result));return;}
+    return finish(item,result);
+  }
   const native=profile(q),p=native&&bridge.id==='zephyr'?{...native,modifier:native.modifier-4}:native;if(!p||!Number.isFinite(p.modifier)){current=null;throw Error('Profil de JdS absent : demande conservée en attente')}
   if(q.quick){void roll(item);return;}
   dialog.querySelector('[data-save-detail]').textContent=bridge.name+' · '+q.source+' · '+q.ability+(q.dc?' DD '+q.dc:'')+' · bonus '+(p.modifier>=0?'+':'')+p.modifier+(p.advantage?' · avantage':'')+(p.disadvantage?' · désavantage':'');
@@ -146,7 +150,7 @@
   const native=profile(q);
   const p=bridge.id==='zephyr'?{...native,modifier:native.modifier-4}:native;
   const keys=new Set((q.conditions||[]).map(c=>norm(c.name)));
-  const selected=quick?'normal':dialog.querySelector('[data-save-mode]').value;
+  const selected=quick?(q.mode||'normal'):dialog.querySelector('[data-save-mode]').value;
   const adv=selected==='adv'||!!p.advantage;
   const dis=selected==='dis'||!!p.disadvantage||(!q.check&&q.ability==='DEX'&&keys.has('entrave'));
   const mode=adv===dis?'normal':adv?'adv':'dis';
@@ -155,14 +159,22 @@
   const auraConfirmed=!q.check&&(quick?manualEffects.aura===true:(!q.local&&bridge.id==='zephyr')||dialog.querySelector('[data-save-aura]').value==='yes');
   const auraBonus=auraConfirmed?4:0;
   const blessed=quick?blessingActive():q.local?dialog.querySelector('[data-save-bless]').checked:(q.conditions||[]).some(c=>c.effectKind==='bless');
-  const blessRoll=!q.check&&blessed?die(4):0;
+  const provisional=quick&&!q.check&&blessed;
+  const blessRoll=!q.check&&blessed&&!provisional?die(4):0;
   const otherBonuses=q.check?0:(q.conditions||[]).reduce((n,c)=>n+(c.effectKind==='auraProtection'||bridge.id==='zephyr'&&c.origin==='rpg-zephyr-aura'?0:Number(c.saveBonus)||0),0);
   const effectBonus=otherBonuses+auraBonus+blessRoll;
   const modifier=p.modifier+extra+effectBonus;
   const total=natural+modifier,success=total>=q.dc;
   // Store the result before 3D animation: a refresh or lost ACK cannot roll again.
-  item.refinementPending=!quick&&!q.check&&!!bridge.refineSave;item.result={requestId:q.requestId,combatId:q.combatId,targetId:q.targetId,ability:q.ability,dc:q.dc,rolls,natural,modifier,baseModifier:p.modifier,circumstantialModifier:extra,effectBonus,blessRoll,auraBonus,auraConfirmed,penalties:[],total,success,mode};if(!q.local)persist();if(dialog.open)dialog.close();
+  item.refinementPending=(!quick||q.refineLocal)&&!q.check&&!!bridge.refineSave;item.result={requestId:q.requestId,combatId:q.combatId,targetId:q.targetId,ability:q.ability,dc:q.dc,rolls,natural,modifier,baseModifier:p.modifier,circumstantialModifier:extra,effectBonus,blessRoll,auraBonus,auraConfirmed,penalties:[],total,success,mode};if(!q.local)persist();if(dialog.open)dialog.close();
   const presentation={label:(q.check?'Test ':'JdS ')+q.ability+' · '+q.source,verdict:q.check?'TEST DE CARACTÉRISTIQUE':q.local?'JET DE SAUVEGARDE':success?'JET RÉUSSI':'JET RATÉ',rolls,chosen:natural,total,detail:'d20 '+rolls.join(' / ')+' → '+natural+' + '+p.modifier+(extra?' + '+extra+' circonstanciel':'')+(blessRoll?' + Bénédiction (1d4 = '+blessRoll+')':'')+(auraBonus?' + Aura de protection (+4)':'')+(otherBonuses?' + '+otherBonuses+' autres effets':'')+' = '+total+(q.dc?' / DD '+q.dc:''),mode};
+  if(quick&&!q.check){
+    const quickPresentation={...presentation,verdict:provisional?'Total provisoire':'Jet de sauvegarde',
+      saveBreakdown:{base:p.modifier+extra+otherBonuses,aura:auraBonus,bless:provisional,dc:q.dc}};
+    if(provisional){item.result.provisional=true;delete item.result.success;}
+    try{await window.CompanionSaveUI.show(quickPresentation);}finally{if(item.refinementPending)await refine(item);else finish(item,item.result);}
+    return;
+  }
   const dice=window.CompanionDiceEngine;
   let showText=!dice;
   if(dice){
@@ -187,12 +199,8 @@
  setInterval(()=>{for(const item of Object.values(ledger))send(item)},3000);
  window.RPGPlayerSaves={prepareLocal,takeAttackBless,cancelRequests:ids=>{for(const item of Object.values(ledger))if(ids.includes(item.request.requestId)){item.cancelled=true;item.ack=true;item.finalized=true;if(current===item){current=null;if(dialog.open)dialog.close()}}persist()},receive,restore,pending:()=>Object.values(ledger).filter(x=>!x.result).map(x=>x.request)};
 
- function prepareLocal(ability, {dc = 0, onResult, check = false, quick = false} = {}){if(current||(check&&!bridge.checkProfile)||!['FOR','DEX','CON','INT','SAG','CHA'].includes(ability))return false;localItem={onResult,request:{local:true,check,quick,requestId:crypto.randomUUID(),combatId:'local',targetId:bridge.id,source:dc?'Concentration':'Table Libre',ability,dc,conditions:api.getState().statuses.map(name=>({name}))}};next();return true;}
- document.querySelector('[data-combat-saves]')?.addEventListener('click', event => {
-  const button = event.target.closest('[data-combat-save]');
-  if (button && prepareLocal(button.dataset.combatSave)) button.closest('details').open = false;
- });
- document.addEventListener('click',e=>{if(online())return;const el=e.target.closest?.('[data-v3-roll],[data-roll],[data-save],.save-test');if(!el)return;let label=el.dataset.v3Roll||el.dataset.roll||'',ability=null;if(/^JdS /i.test(label))ability=label.slice(4).toUpperCase();if(el.classList.contains('save-test'))ability=({str:'FOR',dex:'DEX',con:'CON',int:'INT',wis:'SAG',cha:'CHA'})[el.dataset.ability];if(el.hasAttribute('data-save'))ability=['FOR','DEX','CON','INT','SAG','CHA'][Number(el.dataset.save)];ability=({FORCE:'FOR',DEXTERITÉ:'DEX',CONSTITUTION:'CON',INTELLIGENCE:'INT',SAGESSE:'SAG',CHARISME:'CHA'})[ability]||ability;if(ability&&prepareLocal(ability)){e.preventDefault();e.stopImmediatePropagation();}},true);
+ function prepareLocal(ability, {dc = 0, onResult, check = false, quick = false, mode = 'normal', refineLocal = false} = {}){if(current||(check&&!bridge.checkProfile)||!['FOR','DEX','CON','INT','SAG','CHA'].includes(ability))return false;localItem={onResult,request:{local:true,check,quick,mode,refineLocal,requestId:crypto.randomUUID(),combatId:'local',targetId:bridge.id,source:dc?'Concentration':'Table Libre',ability,dc,conditions:api.getState().statuses.map(name=>({name}))}};next();return true;}
+ document.addEventListener('click',e=>{const el=e.target.closest?.('[data-v3-roll],[data-roll],[data-save],.save-test');if(!el)return;let label=el.dataset.v3Roll||el.dataset.roll||'',ability=null;if(/^JdS /i.test(label))ability=label.slice(4).toUpperCase();if(el.classList.contains('save-test'))ability=({str:'FOR',dex:'DEX',con:'CON',int:'INT',wis:'SAG',cha:'CHA'})[el.dataset.ability];if(el.hasAttribute('data-save'))ability=['FOR','DEX','CON','INT','SAG','CHA'][Number(el.dataset.save)];ability=({FORCE:'FOR',DEXTERITÉ:'DEX',CONSTITUTION:'CON',INTELLIGENCE:'INT',SAGESSE:'SAG',CHARISME:'CHA'})[ability]||ability;if(ability){e.preventDefault();e.stopImmediatePropagation();prepareLocal(ability,{quick:true,mode:bridge.read().socialMode||'normal',refineLocal:true});}},true);
 
 
  // Guided attacks use Encounter's own effects. Other attacks use the player's declaration.
