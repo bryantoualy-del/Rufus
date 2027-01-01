@@ -8,7 +8,8 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
 const server=createServer(async(req,res)=>{try{
  const path=resolve(root,'.'+new URL(req.url,'http://localhost').pathname.replace(/\/$/,'/index.html'));
  if(!path.startsWith(root+'/'))throw Error('Path');
- res.writeHead(200,{'Content-Type':mime[extname(path)]||'application/octet-stream'}).end(await readFile(path));
+ const data=await readFile(path);
+ res.writeHead(200,{'Content-Type':mime[extname(path)]||'application/octet-stream'}).end(data);
 }catch{res.writeHead(404).end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
@@ -20,7 +21,7 @@ try{
  await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
  await page.goto(url,{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>window.CompanionCompact&&window.CompanionDiceEngine);
+ await page.waitForFunction(()=>window.CompanionCompact&&window.CompanionSaveUI);
  const id=await page.evaluate(()=>window.__CompanionBridge.id);
  const btn=page.locator(id==='rufus'?'[data-save-quick]':'.rpg-ds-characteristic button:last-child').first();
  const effects=page.locator('.cc-turn-effects');
@@ -28,8 +29,8 @@ try{
  const inputs=dlg.locator('fieldset').last().locator('input');
  const base=await page.evaluate(()=>window.__CompanionBridge.saveProfile('FOR',{conditions:[]}).modifier);
  const before=await page.evaluate(()=>window.CompanionAPI.getState().resources);
- const result=page.locator('#ccDiceOverlay.open .cc-dice-result.show');
- async function dismiss(){await page.locator('#ccDiceOverlay').click({position:{x:20,y:20}});await page.waitForTimeout(200)}
+ const result=page.locator('#ccDiceOverlay.open .cc-dice-result.show, .cc-save-static[open]').first();
+ async function dismiss(){if(await page.locator('.cc-save-static[open]').count())await page.locator('.cc-save-static[open]').getByRole('button',{name:'Continuer'}).click();else await page.locator('#ccDiceOverlay').click({position:{x:20,y:20}});await page.waitForTimeout(200)}
  async function setEffects(a,b){await effects.click();await inputs.first().setChecked(b);if(id!=='zephyr')await inputs.last().setChecked(a);await dlg.getByRole('button',{name:'Fermer',exact:true}).click()}
  assert.equal(await page.evaluate(()=>window.CompanionCompact.preference()),'cinematic');
  await effects.click();
@@ -49,7 +50,7 @@ try{
  const box=await btn.boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.waitForTimeout(600);await page.mouse.up();
  await page.locator('.cc-save-mode-menu').getByRole('button',{name:'Désavantage',exact:true}).click();
  await result.waitFor();assert.match(await result.locator('.cc-dice-detail').textContent(),/10 \/ 10/);await dismiss();
- await btn.click();await result.waitFor();assert.match(await page.locator('.cc-dice-status').textContent(),/Jet normal/);await dismiss();
+ await btn.click();await result.waitFor();assert.match(await page.locator('#ccDiceOverlay.open .cc-dice-status, .cc-save-static[open] p').first().textContent(),/Jet normal/);await dismiss();
  assert.deepEqual(await page.evaluate(()=>window.CompanionAPI.getState().resources),before);
  const reaction=page.locator('.cc-turn-reaction'),menu=page.locator('#turn-command-dropdown');
  await reaction.click();await menu.getByRole('button',{name:'Dépenser manuellement'}).click();assert.equal(await page.evaluate(()=>CompanionAPI.getState().turn.reaction),false);
