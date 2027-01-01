@@ -195,6 +195,7 @@ function logEvent(title,detail=''){
 }
 function resultRibbonTone(title,detail){const t=String(title||'').toLowerCase(),x=t+' '+String(detail||'').toLowerCase();if(t==='dégâts reçus'||/pv perdus|pv perdu/.test(x))return'damage';if(t==='soins reçus'||/pv récupérés|pv rendus/.test(x))return'heal';if(/ratée|raté|échec|déjà|aucun|aucune|indisponible|épuis|impossible|invalide|terminée|terminé|annul/.test(x))return'neutral';return'info'}
 function companionRestConfirm(kind,detail,apply){
+ if(window.CompanionCompact?.consumeRestConfirmation(kind)){apply();return;}
  let d=document.getElementById('companionRestConfirm');
  if(!d){
   let s=document.createElement('style');s.id='companionRestConfirmStyle';s.textContent=`
@@ -284,7 +285,7 @@ function toast(msg){
   const el=$('#toast');if(!el)return;el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600);
 }
 function playFx(kind,label,duration){
-  const stage=$('#fxStage');if(!stage||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const stage=$('#fxStage');if(!stage||window.CompanionCompact?.enabled()===false||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const kinds=String(kind||'raven').trim().split(/\s+/).filter(Boolean);
   stage.className='fx-stage '+kinds.join(' ');
   const labelNode=$('#fxLabel');if(labelNode)labelNode.textContent=label===undefined?'Rufus':label;

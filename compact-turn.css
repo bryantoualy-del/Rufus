@@ -1,0 +1,42 @@
+/* Layout and menu presentation mirror the validated compact pilot, with native palette. */
+.cc-compact-dropdown{position:fixed;z-index:10001;display:grid;min-width:195px;max-width:calc(100vw - 16px);gap:4px;padding:5px;border:1px solid var(--ds-nav-edge,#96754e);border-radius:8px;background:var(--ds-nav-surface,#222029);color:var(--ds-nav-ink,#f5eddf);box-shadow:0 12px 28px #000b}
+.cc-compact-dropdown button{display:flex;align-items:center;text-align:left;gap:8px;min-height:44px;padding:7px 10px;background:var(--ds-nav-selected,#3d3034);color:inherit;border:1px solid transparent;border-radius:5px;font:600 13px system-ui}
+.cc-compact-dropdown button img{width:24px;height:24px;object-fit:contain}
+.cc-compact-dropdown button:disabled{opacity:.5}
+.cc-compact-effects{width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--ds-nav-edge,#96754e);border-radius:12px;padding:15px;background:var(--ds-nav-surface,#222029);color:var(--ds-nav-ink,#f5eddf)}
+.cc-compact-effects::backdrop{background:#0009}
+.cc-compact-effects header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cc-compact-effects h2{margin:0;font-size:1.2rem}
+.cc-compact-effects button,.cc-compact-effects label{min-height:44px}
+.cc-compact-effects label{display:flex;align-items:center;gap:8px}
+.cc-compact-effects input{width:20px;height:20px;min-height:0}
+.cc-compact-effects fieldset{margin:8px 0;padding:8px;border:1px solid var(--ds-nav-edge,#96754e);border-radius:6px;min-width:0}
+.cc-compact-effects fieldset:first-of-type{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5px}
+.cc-compact-effects legend{padding:0 6px}
+.cc-compact-visual{margin:8px 0;padding:6px 0;border-top:1px solid var(--ds-nav-edge,#96754e)}
+.cc-compact-visual summary,.cc-compact-visual select{min-height:44px;cursor:pointer}
+.cc-compact-visual label{display:grid;gap:6px}
+.cc-compact-legacy-effects{display:none!important}
+.cc-compact-mobile-effects{min-height:44px}
+.rpg-ds-characteristic button:last-child{-webkit-touch-callout:none;user-select:none;touch-action:manipulation}
+@media(min-width:700px){
+ .cc-compact-mobile-effects{display:none!important}
+ #cc-turnbar-standard[data-compact]{grid-template-columns:minmax(45px,.75fr) repeat(3,minmax(50px,.9fr)) minmax(50px,.85fr) minmax(55px,.9fr) minmax(75px,1.15fr) minmax(90px,1.35fr) minmax(58px,.9fr) minmax(55px,.8fr)!important;gap:4px!important;padding:3px!important;margin-block:3px!important}
+ body.rpg-table-free #cc-turnbar-standard[data-compact]{grid-template-columns:repeat(6,minmax(45px,.85fr)) minmax(70px,1.05fr) minmax(80px,1.2fr) minmax(70px,.9fr) minmax(70px,.9fr) minmax(55px,.8fr)!important}
+ #cc-turnbar-standard[data-compact] .cc-turn-cell{height:44px!important;min-height:44px!important;padding:2px 3px!important}
+ #cc-turnbar-standard[data-compact] .cc-turn-cell[hidden]{display:none!important}
+ #cc-turnbar-standard[data-compact] .cc-turn-label{font-size:10px!important}
+ #cc-turnbar-standard[data-compact] .cc-turn-state{font-size:9px!important}
+ #cc-turnbar-standard[data-compact] .cc-turn-icon .ds-icon{width:15px;height:15px}
+ body.cc-compact-ready [data-opportunity]{display:none!important}
+}
+@media(min-width:960px) and (orientation:landscape){
+ body nav.rpg-ds-nav{gap:5px!important;padding:0!important;margin:0 0 2px!important}
+ .rpg-ds-context:has(> .rpg-ds-secondary[hidden]):not(.rpg-ds-native-context){display:none!important}
+ .rpg-combat-tools:has(> [data-opportunity]:only-child){display:none!important}
+}
+/* Hide only rendered effect layers, never the game-state feedback. */
+html[data-compact-fx=off] :is(#samothFx,#kentaroFxStage,#fxLayer,.nans-fx,.fx-stage){animation:none!important;visibility:hidden!important}
+html[data-compact-fx=light] :is(#samothFx,#kentaroFxStage,#fxLayer,.nans-fx,.fx-stage){opacity:.55!important}
+
+@media(min-width:700px){#cc-turnbar-standard[data-compact]:has(.cc-haste-command){grid-template-columns:repeat(11,minmax(0,1fr))!important}body.rpg-table-free #cc-turnbar-standard[data-compact]:has(.cc-haste-command){grid-template-columns:repeat(12,minmax(0,1fr))!important}}

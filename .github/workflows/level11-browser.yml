@@ -47,3 +47,7 @@ jobs:
           path: ${{ runner.temp }}/rufus-captures
           if-no-files-found: warn
           retention-days: 7
+      - name: Compact cockpit and voluntary saving throws
+        env:
+          E2E_BROWSER: ${{ matrix.browser }}
+        run: node e2e/compact-cockpit.mjs
