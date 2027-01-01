@@ -56,7 +56,7 @@ try{
       await page.screenshot({path:resolve(process.env.RUFUS_CAPTURES,name+'.png')});
     }
   };
-  await page.waitForFunction(()=>document.querySelector('#cc-turnbar-standard'));
+  await page.waitForFunction(()=>document.querySelector('#cc-turnbar-standard[data-compact] .cc-turn-effects'));
   for(const key of ['action','bonus','reaction']) {
     assert.equal(await $('.cc-turn-'+key).getAttribute('data-rpg-economy-glow'),key);
     assert.equal(await $('.cc-turn-'+key).getAttribute('aria-pressed'),'false');
@@ -75,7 +75,9 @@ try{
   const strikeBox = await $('#ammoShoot').boundingBox();
   await page.waitForFunction(()=>[...document.querySelectorAll('img.rpg-asset-icon')].filter(i=>i.getClientRects().length).every(i=>i.complete&&i.naturalWidth>0));
   assert.equal(await $('.top .rpg-stat-label img').count(),6);
-  assert.equal(await $('#cc-turnbar-standard .cc-turn-icon img').count(),11);
+  assert.equal(await $('#cc-turnbar-standard .cc-turn-icon img').count(),12);
+  assert.equal(await $('.cc-turn-rest:visible').count(),1);
+  assert.equal(await $('.cc-turn-effects:visible').count(),1);
   assert.equal(await $('.tactical-category img').count(),4);
   assert.equal(await $('#ammoShoot .cockpit-attack-emblem img').count(),1);
   assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.top .stat')].every(e=>e.scrollWidth<=e.clientWidth+1)),'Stats without horizontal overflow');
@@ -166,10 +168,12 @@ try{
 
   for (const key of ['action','bonus','reaction']) {
     await tap('.cc-turn-'+key);
+    if(key==='reaction')await $('#turn-command-dropdown').getByRole('button',{name:'Dépenser manuellement'}).click();
     assert.equal((await state()).economy[key],false,key);
     await page.waitForFunction(key=>!document.querySelector('.cc-turn-'+key).hasAttribute('data-rpg-economy-glow'),key);
     assert.equal((await state()).pending,null);
     await tap('.cc-turn-'+key);
+    if(key==='reaction')await $('#turn-command-dropdown').getByRole('button',{name:'Restaurer la réaction'}).click();
     assert.equal((await state()).economy[key],true,key);
     await page.waitForFunction(key=>document.querySelector('.cc-turn-'+key).dataset.rpgEconomyGlow===key,key);
   }
