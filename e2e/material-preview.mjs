@@ -31,7 +31,7 @@ try {
       const errors=[];
       page.on('pageerror',e=>errors.push(e.message));
       await page.goto(base+'/',{waitUntil:'load'});
-      await page.waitForFunction(()=>document.querySelector('#cc-turnbar-standard'));
+      await page.waitForFunction(()=>document.querySelector('#cc-turnbar-standard[data-compact] .cc-turn-effects'));
       await page.evaluate(()=>document.fonts.ready);
       const getGeometry=()=>page.evaluate(()=>({
         width:document.documentElement.scrollWidth,

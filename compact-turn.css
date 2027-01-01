@@ -19,12 +19,12 @@
 .cc-compact-legacy-effects{display:none!important}
 .cc-compact-mobile-effects{min-height:44px}
 .rpg-ds-characteristic button:last-child{-webkit-touch-callout:none;user-select:none;touch-action:manipulation}
+#cc-turnbar-standard[data-compact] .cc-turn-cell[hidden]{display:none!important}
 @media(min-width:700px){
  .cc-compact-mobile-effects{display:none!important}
  #cc-turnbar-standard[data-compact]{grid-template-columns:minmax(45px,.75fr) repeat(3,minmax(50px,.9fr)) minmax(50px,.85fr) minmax(55px,.9fr) minmax(75px,1.15fr) minmax(90px,1.35fr) minmax(58px,.9fr) minmax(55px,.8fr)!important;gap:4px!important;padding:3px!important;margin-block:3px!important}
  body.rpg-table-free #cc-turnbar-standard[data-compact]{grid-template-columns:repeat(6,minmax(45px,.85fr)) minmax(70px,1.05fr) minmax(80px,1.2fr) minmax(70px,.9fr) minmax(70px,.9fr) minmax(55px,.8fr)!important}
  #cc-turnbar-standard[data-compact] .cc-turn-cell{height:44px!important;min-height:44px!important;padding:2px 3px!important}
- #cc-turnbar-standard[data-compact] .cc-turn-cell[hidden]{display:none!important}
  #cc-turnbar-standard[data-compact] .cc-turn-label{font-size:10px!important}
  #cc-turnbar-standard[data-compact] .cc-turn-state{font-size:9px!important}
  #cc-turnbar-standard[data-compact] .cc-turn-icon .ds-icon{width:15px;height:15px}
