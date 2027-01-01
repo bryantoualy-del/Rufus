@@ -38,6 +38,7 @@
   if(!active())return;
   const local=e.target.closest('#cc-turnbar-standard .cc-turn-local');
   const end=e.target.closest('#cc-turnbar-standard .cc-turn-next');
+  if(e.target.closest('#cc-turnbar-standard[data-compact] .cc-turn-reaction'))return;
   const reaction=e.target.closest('#cc-turnbar-standard .cc-turn-reaction');
   if(!local&&!end&&!reaction)return;
   e.preventDefault();e.stopImmediatePropagation();

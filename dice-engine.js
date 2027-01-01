@@ -308,7 +308,7 @@ async function performFallback(opts){
 
 async function perform(opts,resolve){
   settings=loadSettings();
-  if(settings.speed==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(settings.speed==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches||(opts.saveBreakdown&&!THREE)){
     if(opts.saveBreakdown){
       currentResolve=resolve;
       const o=ensureOverlay(),chosen=opts.chosen;
