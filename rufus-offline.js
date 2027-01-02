@@ -1,12 +1,12 @@
 /* Cache only Rufus's static shell. Character data stays in localStorage. */
-const CACHE='rufus-shell-tactical-cockpit-v3-2-premium-assets-v1-final-polish-4-mdl-v1-feedback-v1-jds-v1-compact-1';
+const CACHE='rufus-shell-tactical-cockpit-v3-2-premium-assets-v1-final-polish-4-mdl-v1-feedback-v1-jds-v1-compact-1-socle02';
 const scope=new URL(self.registration.scope);
 const home=new URL('index.html',scope).href;
 const icons=['explosive','fire','lightning','poison'].map(name=>'assets/ammo/'+name+'.png');
 icons.push(...['veille-songe','lame-psychique','hexen-blade','arbalete-legere-duergar','arc-standard']
   .map(name=>'assets/weapons/premium-v1/'+name+'.png'));
 
-icons.push('assets/materials/v1.0.0/shadow-steel.webp');
+icons.push('assets/materials/v1.0.0/shadow-steel.webp','assets/icons/shared/v1.0.0/ui.edit.webp');
 icons.push(...['strength','dexterity','constitution','intelligence','wisdom','charisma']
   .map(name=>'assets/icons/gold/v1.0.1/webp/characteristics/'+name+'.webp'));
 

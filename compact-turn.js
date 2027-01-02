@@ -85,7 +85,12 @@ function boot(){
  if(r&&targets.short&&targets.long){r.querySelector('.cc-turn-label').textContent='Repos';r.setAttribute('aria-label','Repos');r.setAttribute('aria-haspopup','true');r.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();rest(r,targets)},true);restCells.slice(1).forEach(b=>b.hidden=true)}
  const react=q('.cc-turn-reaction',bar);if(react){react.classList.remove('passive');react.setAttribute('aria-label','Réaction');react.setAttribute('aria-haspopup','true');react.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();reaction(react)},true)}
  effectButton=el('button','cc-turn-cell cc-turn-effects');effectButton.type='button';effectButton.setAttribute('aria-haspopup','dialog');effectButton.setAttribute('aria-label','États et effets');effectButton.innerHTML='<span class="cc-turn-icon"><img class="ds-icon" alt="" src="assets/icons/shared/v1.0.0/action.concentration.png"></span><span class="cc-turn-label">États et effets</span><span class="cc-turn-state"></span>';effectButton.onclick=showEffects;
- (q('.cc-turn-conc',bar)||q('.cc-turn-damage',bar)).after(effectButton);syncEffects();
+ const anchor=q('.cc-turn-conc',bar)||q('.cc-turn-damage',bar);
+ const tablet=matchMedia('(min-width:1000px) and (orientation:landscape)');
+ const place=()=>{const vitals=q('.top>.vitals');if(tablet.matches&&vitals)vitals.append(effectButton);else anchor.after(effectButton);};
+ place();tablet.addEventListener('change',place);
+ const finish=q('.cc-turn-next',bar);if(finish)bar.append(finish);
+ syncEffects();
  // Keep native opportunities accessible through the menu or Group quick actions, not a second toolbar button.
  document.body.classList.add('cc-compact-ready');
  // Mobile has the native turn bar; keep an effects access point there.
