@@ -40,3 +40,27 @@ html[data-compact-fx=off] :is(#samothFx,#kentaroFxStage,#fxLayer,.nans-fx,.fx-st
 html[data-compact-fx=light] :is(#samothFx,#kentaroFxStage,#fxLayer,.nans-fx,.fx-stage){opacity:.55!important}
 
 @media(min-width:700px){#cc-turnbar-standard[data-compact]:has(.cc-haste-command){grid-template-columns:repeat(11,minmax(0,1fr))!important}body.rpg-table-free #cc-turnbar-standard[data-compact]:has(.cc-haste-command){grid-template-columns:repeat(12,minmax(0,1fr))!important}}
+
+/* Chantier 02 — layout only; retain native cards, actions and material tokens. */
+@media(min-width:1000px) and (orientation:landscape){
+ .app>.top{grid-template-columns:minmax(0,22fr) minmax(0,38fr) minmax(0,40fr)!important;gap:8px!important}
+ .app>.top .vitals{grid-template-rows:66px 43px 44px!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important;padding:5px!important}
+ .app>.top .vitals .hpstat{grid-column:span 3!important;grid-row:1!important;display:grid!important;grid-template-columns:1fr 1.15fr;grid-template-rows:auto auto 4px;gap:2px 6px;align-items:center}
+ .app>.top .vitals .hpstat>.rpg-stat-label{grid-column:1;grid-row:1}
+ .app>.top .vitals .hpstat>.hp-current{grid-column:1;grid-row:2}
+ .app>.top .vitals .hpstat>.hp-actions{grid-column:2;grid-row:1/span 2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+ .app>.top .vitals .hpstat>.hp-actions button{min-height:44px;padding-inline:2px}
+ .app>.top .vitals .hpstat>meter{grid-column:1/-1;grid-row:3;width:100%;height:4px}
+ .app>.top .vitals .temp-hpstat{grid-column:4!important;grid-row:1!important}
+ .app>.top .vitals .stat:not(.hpstat):not(.temp-hpstat){grid-column:auto!important;grid-row:2!important;min-height:43px;justify-content:center;padding:2px}
+ .app>.top .vitals .stat:not(.hpstat):not(.temp-hpstat)>span:not([data-effective-ac]){display:none}
+ .app>.top .vitals .cc-turn-effects{grid-column:1/-1;grid-row:3;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;border:1px solid var(--cc-cell-border,#62575f);color:inherit;background:var(--cc-cell-bg,#17151b);border-radius:6px}
+ .app>.top .vitals .cc-turn-effects img{width:18px;height:18px}
+ #cc-turnbar-standard[data-compact]{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px!important}
+ body.rpg-table-free #cc-turnbar-standard[data-compact]{grid-template-columns:none!important}
+ #cc-turnbar-standard[data-compact] .cc-turn-next{order:10}
+}
+@media(min-width:1000px) and (orientation:landscape){
+ #cc-turnbar-standard[data-compact] .cc-turn-next:not(:disabled){background:linear-gradient(135deg,#e7bd77,#bd8b3c);color:#17110d;border-color:#e5b963}
+ #cc-turnbar-standard[data-compact] .cc-turn-next .cc-turn-label{font-size:12px!important;font-weight:800}
+}

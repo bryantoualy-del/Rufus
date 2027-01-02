@@ -37,7 +37,7 @@ function boot(){
  const move=cell('cc-turn-move','statistics.speed','Mouv.','Disponible');move.title='Mouvement';
  const damage=cell('cc-turn-damage','actions.attack','0 dégâts','ce tour');
  const conc=cell('cc-turn-conc','action.concentration','Concentration','—');
- const next=cell('cc-turn-next','actions.end-turn','Suivant','');
+ const next=cell('cc-turn-next','actions.end-turn','Tour suivant','');
  const local=cell('cc-turn-local','ui.refresh','Nouveau tour local','');local.hidden=true;
  const short=cell('cc-turn-rest','actions.short-rest','Court','');
  const long=cell('cc-turn-rest','actions.long-rest','Long','');
@@ -78,7 +78,7 @@ function boot(){
    const table=window.RPGTable?.active();
    local.hidden=!table;
    next.disabled=!!(table&&window.RPGTable.localEnded());
-   setText(next.querySelector('.cc-turn-label'),table?(next.disabled?'Tour terminé':'Fin de tour'):'Suivant');
+   setText(next.querySelector('.cc-turn-label'),table?(next.disabled?'Tour terminé':'Fin de tour'):'Tour suivant');
    const n=get(cfg.next);if(n){const label=txt(n);setText(next.querySelector('.cc-turn-state'),/spectre/i.test(label)?label.replace(/^↻\s*/,''):'')}
  }
  window.addEventListener('rpg-table:context',sync);

@@ -39,8 +39,13 @@ try{
   const stock=id=>page.evaluate(id=>window.RufusAmmo.stock(window.__CompanionBridge.read().inventory,id),id);
   const state=()=>page.evaluate(()=>window.__CompanionBridge.read());
   const tap=selector=>$(selector).click();
+  const enterManualRoll=async(p,n)=>{
+    const field=p.locator('#manualRoll');
+    if(!await field.isVisible())await p.locator('.tablet-manual summary').click();
+    await field.fill(String(n));
+  };
   const manual=async(n,selector='#ammoShoot')=>{
-    await $('#manualRoll').fill(String(n));
+    await enterManualRoll(page,n);
     await tap(selector);
   };
   const result=async()=>$('#companion-result-focus').waitFor({state:'visible'});
@@ -56,7 +61,8 @@ try{
       await page.screenshot({path:resolve(process.env.RUFUS_CAPTURES,name+'.png')});
     }
   };
-  await page.waitForFunction(()=>document.querySelector('#cc-turnbar-standard[data-compact] .cc-turn-effects'));
+  await $('#cc-turnbar-standard[data-compact]').waitFor();
+  await $('.top>.vitals .cc-turn-effects').waitFor();
   for(const key of ['action','bonus','reaction']) {
     assert.equal(await $('.cc-turn-'+key).getAttribute('data-rpg-economy-glow'),key);
     assert.equal(await $('.cc-turn-'+key).getAttribute('aria-pressed'),'false');
@@ -75,7 +81,7 @@ try{
   const strikeBox = await $('#ammoShoot').boundingBox();
   await page.waitForFunction(()=>[...document.querySelectorAll('img.rpg-asset-icon')].filter(i=>i.getClientRects().length).every(i=>i.complete&&i.naturalWidth>0));
   assert.equal(await $('.top .rpg-stat-label img').count(),6);
-  assert.equal(await $('#cc-turnbar-standard .cc-turn-icon img').count(),12);
+  assert.equal(await $('#cc-turnbar-standard .cc-turn-icon img, .top>.vitals .cc-turn-effects .cc-turn-icon img').count(),12);
   assert.equal(await $('.cc-turn-rest:visible').count(),1);
   assert.equal(await $('.cc-turn-effects:visible').count(),1);
   assert.equal(await $('.tactical-category img').count(),4);
@@ -90,15 +96,18 @@ try{
   assert.deepEqual(headerBezels[0],headerBezels[2],'Identity and characteristics share a bezel');
   assert.equal(headerBezels[0].ornament,'none');
   const assertPolish=async(p)=> {
+    const summary=p.locator('.tablet-manual summary');
+    const open=await p.locator('#manualRoll').isVisible();
+    if(!open)await summary.click();
     const geometry=await p.evaluate(()=>{
       const r=s=>document.querySelector(s).getBoundingClientRect();
-      const controls=[...document.querySelectorAll('.cockpit-rolls > button,.cockpit-rolls > label')];
+      const controls=[...document.querySelectorAll('.cockpit-rolls > button,.tablet-manual > summary')];
       const icon=r('#ammoShoot .cockpit-attack-emblem'),label=r('#ammoShoot .cockpit-attack-label');
-      const roll=r('.cockpit-rolls'),attack=r('#ammoShoot'),manual=r('.cockpit-rolls .manual'),input=r('#manualRoll');
+      const roll=r('.cockpit-rolls'),attack=r('#ammoShoot'),manual=r('.tablet-manual > label'),input=r('#manualRoll');
       return {
         separate:icon.right<=label.left+1,
         rows:roll.bottom<=attack.top+1,
-        contained:input.right<=manual.right+1&&input.left>=manual.left-1,
+        contained:input.width>0&&input.right<=manual.right+1&&input.left>=manual.left-1&&manual.left>=0&&manual.right<=innerWidth,
         rollFit:controls.every(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().height>=44),
         cards:r('#cockpitFire').top-r('#cockpitSneak').bottom,
         aligned:Math.abs(r('#armSneak').width-r('#fireBladeBtn').width)<=1,
@@ -108,9 +117,10 @@ try{
           r('.cockpit-attack-detail').bottom<=attack.bottom-5
       };
     });
+    if(!open)await summary.click();
     assert.ok(geometry.separate,'Attack emblem does not overlap its dynamic label');
     assert.ok(geometry.rows,'Roll controls above full-width attack');
-    assert.ok(geometry.contained&&geometry.rollFit,'Roll and manual input contained');
+    assert.ok(geometry.contained&&geometry.rollFit,'Roll and manual input contained '+JSON.stringify(geometry));
     assert.ok(geometry.cards>=4&&geometry.aligned,'Attack modifiers separated with equal buttons');
     assert.ok(geometry.turnFit&&geometry.attackVisible,'Turnbar and attack without vertical clipping');
     assert.ok(geometry.detailFit,'Dynamic attack detail clear of lower bevel');
@@ -650,7 +660,7 @@ try{
 
   await guided.locator('[data-cond=allyAdjacent]').click();
   await guided.locator('#armSneak').click();
-  await guided.locator('#manualRoll').fill('12');
+  await enterManualRoll(guided,12);
   await guided.locator('#ammoShoot').click();
   await guided.locator('#pendingAttack').waitFor({state:'visible'});
   assert.equal(await guided.locator('#pendingAttack [data-hit]').isHidden(),true);
