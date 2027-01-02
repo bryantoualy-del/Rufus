@@ -96,15 +96,18 @@ try{
   assert.deepEqual(headerBezels[0],headerBezels[2],'Identity and characteristics share a bezel');
   assert.equal(headerBezels[0].ornament,'none');
   const assertPolish=async(p)=> {
+    const summary=p.locator('.tablet-manual summary');
+    const open=await p.locator('#manualRoll').isVisible();
+    if(!open)await summary.click();
     const geometry=await p.evaluate(()=>{
       const r=s=>document.querySelector(s).getBoundingClientRect();
       const controls=[...document.querySelectorAll('.cockpit-rolls > button,.tablet-manual > summary')];
       const icon=r('#ammoShoot .cockpit-attack-emblem'),label=r('#ammoShoot .cockpit-attack-label');
-      const roll=r('.cockpit-rolls'),attack=r('#ammoShoot'),manual=r('.cockpit-rolls .manual'),input=r('#manualRoll');
+      const roll=r('.cockpit-rolls'),attack=r('#ammoShoot'),manual=r('.tablet-manual > label'),input=r('#manualRoll');
       return {
         separate:icon.right<=label.left+1,
         rows:roll.bottom<=attack.top+1,
-        contained:input.right<=manual.right+1&&input.left>=manual.left-1,
+        contained:input.width>0&&input.right<=manual.right+1&&input.left>=manual.left-1&&manual.left>=0&&manual.right<=innerWidth,
         rollFit:controls.every(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().height>=44),
         cards:r('#cockpitFire').top-r('#cockpitSneak').bottom,
         aligned:Math.abs(r('#armSneak').width-r('#fireBladeBtn').width)<=1,
@@ -114,9 +117,10 @@ try{
           r('.cockpit-attack-detail').bottom<=attack.bottom-5
       };
     });
+    if(!open)await summary.click();
     assert.ok(geometry.separate,'Attack emblem does not overlap its dynamic label');
     assert.ok(geometry.rows,'Roll controls above full-width attack');
-    assert.ok(geometry.contained&&geometry.rollFit,'Roll and manual input contained');
+    assert.ok(geometry.contained&&geometry.rollFit,'Roll and manual input contained '+JSON.stringify(geometry));
     assert.ok(geometry.cards>=4&&geometry.aligned,'Attack modifiers separated with equal buttons');
     assert.ok(geometry.turnFit&&geometry.attackVisible,'Turnbar and attack without vertical clipping');
     assert.ok(geometry.detailFit,'Dynamic attack detail clear of lower bevel');
